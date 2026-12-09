@@ -129,12 +129,22 @@ A.parentView = function () {
     '<div class="li">복습할 오답 ' + s.wrong.length + '개</div></div>' +
     '<div class="card list"><h3>과목별 정답률</h3>' + bars + '</div>' +
     '<div class="card list"><h3>더 연습하면 좋은 단원</h3>' + weak + '</div>' +
+    A.giftAdmin() +
     '<div class="card"><h3>설정</h3><input id="pn" class="field" placeholder="아이 이름" maxlength="8" value="' + V.esc(s.name) + '">' +
     '<input id="pp" class="field" placeholder="새 비밀번호 숫자 4자리 (바꿀 때만)" inputmode="numeric" maxlength="4">' +
     '<button class="btn alt" data-act="setinfo">저장</button><div style="height:10px"></div>' +
     '<button class="btn ghost" data-act="togglesound">효과음 ' + (s.sound ? '끄기' : '켜기') + '</button><div style="height:10px"></div><button class="btn ghost" data-act="togglemusic">배경음악 ' + (s.music ? '끄기' : '켜기') + '</button><div style="height:10px"></div>' +
     '<button class="btn ghost" data-act="reset">모든 기록 지우기</button></div>'
   );
+};
+A.giftAdmin = function () {
+  var s = S.s, wait = (s.gifts || []).map(function (g, i) { return { g: g, i: i }; }).filter(function (x) { return !x.g.done; });
+  var w = wait.map(function (x) { return '<div class="li">' + x.g.e + ' ' + V.esc(x.g.n) + ' <span class="hint">(' + x.g.date + ' · 🪙' + x.g.p + ')</span><br><button class="btn mint" style="margin-top:6px" data-act="givedone:' + x.i + '">전달 완료</button></div>'; }).join('') || '<div class="hint">받을 선물이 없어요.</div>';
+  var l = (s.giftList || []).map(function (g, i) { return '<div class="li">' + g.e + ' ' + V.esc(g.n) + ' · 🪙' + g.p + ' <button class="mini" data-act="giftdel:' + i + '">지우기</button></div>'; }).join('');
+  return '<div class="card list"><h3>선물 신청</h3>' + w + '</div>' +
+    '<div class="card list"><h3>선물 목록 관리</h3>' + l + '<div style="height:8px"></div>' +
+    '<input id="ge" class="field" placeholder="그림 (이모지 1개, 비워도 돼요)" maxlength="2"><input id="gn" class="field" placeholder="선물 이름" maxlength="20"><input id="gp" class="field" placeholder="필요한 코인 (숫자)" inputmode="numeric" maxlength="5">' +
+    '<button class="btn alt" data-act="giftadd">선물 추가</button></div>';
 };
 A.setinfo = function () {
   var n = document.getElementById('pn').value.trim(), p = document.getElementById('pp').value.trim();
@@ -162,7 +172,7 @@ A.acts = {
   say: function () { var q = A.B && A.B.q; if (q && q.say) V.say(q.say); },
   coll: function () { A.coll(); }, ctab: function (t) { A.ctab = t; A.coll(); }, card: function (id) { A.card(id); },
   claimweek: function () { var c = R.claimWeek(); if (c) { S.save(); V.beep('win'); V.toast('주간 보상 🪙' + c + ' 받았어요!'); } A.home(); },
-  shop: A.shop, tab: function (t) { A.tab = t; A.shop(); }, buy: A.buy,
+  shop: A.shop, tab: function (t) { A.tab = t; A.shop(); }, buy: A.buy, buyok: A.buyok, gift: A.gift, giftok: A.giftok, givedone: A.givedone, giftdel: A.giftdel, giftadd: A.giftadd,
   reading: A.reading, readlog: A.readlog, readsave: A.readsave,
   star: function (n) { A.readStar = +n; var t = document.getElementById('rt').value, p = document.getElementById('rp').value, m = document.getElementById('rm').value; A.readlog(); document.getElementById('rt').value = t; document.getElementById('rp').value = p; document.getElementById('rm').value = m; },
   timer: A.timerMenu, tstart: function (m) { A.tstart(+m); },

@@ -39,7 +39,7 @@ S.fresh = function () {
     totals: { solved: 0, right: 0, bestCombo: 0 },
     att: { last: '' }, week: { key: '', solved: 0, reads: 0, claimed: false },
     day: { date: '', math: 0, lang: 0, read: 0, bonus: false, logs: 0 },
-    pin: '1234', sound: true, music: true, best: {}, seenIntro: false, log: []
+    pin: '1234', gifts: [], giftList: [{e:'🍦',n:'아이스크림',p:200},{e:'🍪',n:'좋아하는 간식',p:300},{e:'📺',n:'영상 30분 더 보기',p:400},{e:'🎬',n:'가족 영화 보기',p:800},{e:'🍗',n:'먹고 싶은 메뉴 고르기',p:1500},{e:'🎁',n:'작은 문구·장난감',p:2000}], sound: true, music: true, best: {}, seenIntro: false, log: []
   };
 };
 

@@ -141,20 +141,32 @@ A.card = function (id) {
 /* ---------- 상점 ---------- */
 A.shop = function () {
   Snd.music('home');
-  var tabs = [['pet', '친구'], ['hat', '모자'], ['face', '얼굴'], ['side', '소품'], ['bg', '배경']];
+  var tabs = [['pet', '친구'], ['hat', '모자'], ['face', '얼굴'], ['side', '소품'], ['bg', '배경'], ['gift', '🎁 선물']];
   var th = tabs.map(function (t) { return '<button class="' + (A.tab === t[0] ? 'on' : '') + '" data-act="tab:' + t[0] + '">' + t[1] + '</button>'; }).join('');
-  var items = S.ITEMS.filter(function (x) { return x.type === A.tab; }).map(function (it) {
+  var items = A.tab === 'gift' ? A.giftHtml() : (S.ITEMS.filter(function (x) { return x.type === A.tab; }).map(function (it) {
     var own = S.s.owned.indexOf(it.id) >= 0, on = S.s.eq[it.type] === it.id;
     return '<button class="item ' + (on ? 'eq' : '') + (own ? '' : ' lock') + '" data-act="buy:' + it.id + '"><span class="e">' + Art.itemIcon(it.id) + '</span>' + it.name + '<br>' +
       (on ? '착용 중' : own ? '내 것' : '🪙 ' + it.price) + '</button>';
-  }).join('');
+  }).join(''));
   V.render(
     V.top('home', '상점') +
     '<div class="stage" style="background:' + V.bgCss() + '"><div class="stage-av">' + V.avatar() + '</div><div class="nm">' + V.esc(S.s.name) + '</div></div>' +
-    '<div class="tabs">' + th + '</div><div class="shop">' + items + '</div>'
+    '<div class="tabs">' + th + '</div>' + (A.tab === 'gift' ? items : '<div class="shop">' + items + '</div>')
   );
 };
 A.buy = function (id) {
+  var it = S.item(id); if (!it) return;
+  var s = S.s, own = s.owned.indexOf(id) >= 0;
+  if (!own) {
+    if (s.coins < it.price) { V.toast('코인이 부족해요. 문제를 풀어서 모아 봐요!'); return; }
+    V.modal('<div class="intro-mon" style="font-size:54px">' + Art.itemIcon(it.id) + '</div><h3>' + V.esc(it.name) + '</h3>' +
+      '<div class="hint">🪙 ' + it.price + ' 코인으로 살까요?<br>(지금 코인 ' + s.coins + ' → ' + (s.coins - it.price) + ')</div>' +
+      '<button class="btn" data-act="buyok:' + id + '" data-close>구매하기</button><div style="height:8px"></div><button class="btn ghost" data-close>취소</button>');
+    return;
+  }
+  A.buyok(id);
+};
+A.buyok = function (id) {
   var it = S.item(id); if (!it) return;
   var s = S.s, own = s.owned.indexOf(id) >= 0;
   if (!own) {
@@ -165,3 +177,37 @@ A.buy = function (id) {
   else s.eq[it.type] = id;
   S.save(); A.shop();
 };
+
+/* ---------- 부모님 선물 ---------- */
+A.giftHtml = function () {
+  var s = S.s, wait = (s.gifts || []).map(function (g, i) { return { g: g, i: i }; }).filter(function (x) { return !x.g.done; });
+  var h = '<div class="card"><h3>부모님께 선물 받기</h3><div class="hint">코인을 내면 부모님이 선물을 준비해 줘요. 내 코인 🪙 ' + s.coins + '</div></div>';
+  if (wait.length) h += '<div class="card list"><h3>받을 선물</h3>' + wait.map(function (x) { return '<div class="li">' + x.g.e + ' ' + V.esc(x.g.n) + '<div class="meta">' + x.g.date + ' 신청 · 보호자에게 보여 주면 받을 수 있어요</div></div>'; }).join('') + '</div>';
+  h += '<div class="glist">' + (s.giftList || []).map(function (g, i) {
+    return '<button class="gift' + (s.coins < g.p ? ' lock' : '') + '" data-act="gift:' + i + '"><span class="e">' + g.e + '</span><span class="gn">' + V.esc(g.n) + '</span><span class="gp">🪙 ' + g.p + '</span></button>';
+  }).join('') + '</div>';
+  return h;
+};
+A.gift = function (i) {
+  var s = S.s, g = (s.giftList || [])[+i]; if (!g) return;
+  if (s.coins < g.p) { V.toast('코인이 부족해요. 문제를 풀어서 모아 봐요!'); return; }
+  V.modal('<div class="intro-mon" style="font-size:54px">' + g.e + '</div><h3>' + V.esc(g.n) + '</h3>' +
+    '<div class="hint">🪙 ' + g.p + ' 코인을 내고 부모님께 선물을 받을까요?<br>(지금 코인 ' + s.coins + ' → ' + (s.coins - g.p) + ')</div>' +
+    '<button class="btn" data-act="giftok:' + i + '" data-close>선물 받기</button><div style="height:8px"></div><button class="btn ghost" data-close>취소</button>');
+};
+A.giftok = function (i) {
+  var s = S.s, g = (s.giftList || [])[+i]; if (!g) return;
+  if (s.coins < g.p) { V.toast('코인이 부족해요. 문제를 풀어서 모아 봐요!'); return; }
+  s.coins -= g.p; s.gifts = s.gifts || [];
+  s.gifts.push({ e: g.e, n: g.n, p: g.p, date: S.today(), done: false });
+  S.save(); V.beep('coin'); V.toast('선물을 신청했어요! 부모님께 말해요 🎁'); A.shop();
+};
+A.givedone = function (i) { var g = (S.s.gifts || [])[+i]; if (g) { g.done = true; S.save(); V.toast('전달 완료로 표시했어요'); A.parentView(); } };
+A.giftdel = function (i) { var l = S.s.giftList; if (l && l[+i]) { l.splice(+i, 1); S.save(); A.parentView(); } };
+A.giftadd = function () {
+  var n = document.getElementById('gn').value.trim(), p = parseInt(document.getElementById('gp').value, 10), e = document.getElementById('ge').value.trim() || '🎁';
+  if (!n || !(p > 0)) { V.toast('선물 이름과 코인(숫자)을 적어 주세요'); return; }
+  S.s.giftList = S.s.giftList || []; S.s.giftList.push({ e: e.slice(0, 2), n: n.slice(0, 20), p: Math.min(p, 99999) });
+  S.save(); V.toast('선물을 추가했어요'); A.parentView();
+};
+

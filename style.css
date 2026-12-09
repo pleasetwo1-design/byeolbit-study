@@ -219,3 +219,12 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .wlist { grid-template-columns: repeat(2, 1fr); }
   .cgrid { grid-template-columns: repeat(6, 1fr); }
 }
+
+/* 부모님 선물 */
+.glist { display: grid; gap: 10px; }
+.gift { display: flex; align-items: center; gap: 12px; background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 12px 14px; font-family: var(--font); font-size: 18px; color: var(--ink); cursor: pointer; text-align: left; }
+.gift .e { font-size: 32px; } .gift .gn { flex: 1; } .gift .gp { background: var(--gold); color: #4a3200; border-radius: 999px; padding: 4px 12px; font-size: 16px; }
+.gift.lock { opacity: .6; }
+.mini { border: 0; background: #efeaff; border-radius: 10px; padding: 4px 10px; font-family: var(--font); font-size: 14px; cursor: pointer; margin-left: 6px; }
+@media (min-width: 900px) { #app:has(.glist) { max-width: 760px; } }
+.tabs button { min-width: 54px; padding: 9px 2px; font-size: 15px; white-space: nowrap; }
