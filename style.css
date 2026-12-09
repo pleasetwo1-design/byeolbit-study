@@ -207,3 +207,15 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* 가족 연결 */
 .linkbtn { display: block; margin: 18px auto 0; background: none; border: 0; color: #fff; text-decoration: underline; font-size: 15px; opacity: .85; cursor: pointer; font-family: var(--body); padding: 10px; }
 .bigcode { font-family: var(--font); font-size: 30px; letter-spacing: 2px; text-align: center; background: #f3f0ff; border-radius: 14px; padding: 14px 6px; margin: 8px 0; color: var(--ink); user-select: all; word-break: break-all; }
+
+/* 컴퓨터 화면: 넓게 2단으로 (폰 화면은 그대로) */
+@media (min-width: 900px) {
+  #app:has(.hm), #app:has(.wlist), #app:has(.cgrid) { max-width: 1040px; }
+  .hm { display: flex; gap: 20px; align-items: flex-start; }
+  .hm-l, .hm-r { flex: 1; min-width: 0; }
+  .hm-l .stage { min-height: 260px; }
+  .hm2 .grid2.m5 { grid-template-columns: repeat(4, 1fr); }
+  .hm2 .grid2.m6 { max-width: 520px; margin: 0 auto; }
+  .wlist { grid-template-columns: repeat(2, 1fr); }
+  .cgrid { grid-template-columns: repeat(6, 1fr); }
+}

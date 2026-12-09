@@ -58,17 +58,18 @@ A.home = function () {
     (R.weekDone() && !w.claimed ? '<button class="btn mint" data-act="claimweek">주간 보상 받기 🪙' + R.weekGoal.coins + '</button>' : w.claimed ? '<div class="hint">이번 주 보상을 받았어요!</div>' : '');
   V.render(
     V.top(null) +
-    '<div class="stage" style="background:' + V.bgCss() + '"><div class="stage-av">' + V.avatar() + '</div>' +
+    '<div class="hm"><div class="hm-l">' +
+    '<div class="stage m1" style="background:' + V.bgCss() + '"><div class="stage-av">' + V.avatar() + '</div>' +
     '<div class="nm">' + V.esc(s.name) + ' · Lv.' + S.level() + '</div><div class="bar"><div style="width:' + pct + '%"></div></div></div>' +
-    '<button class="btn go" data-act="world:' + nx.world + '"><span class="go-mon">' + Art.monsterOf(nx) + '</span><span class="go-t">이어서 모험!<small>' + V.esc(nx.name) + '</small></span></button>' +
-    '<div class="card"><h3>오늘의 미션</h3>' + ms + bonus + '</div>' +
-    '<div class="card"><h3>이번 주 목표</h3>' + wk + '</div>' +
-    '<div class="grid2" style="margin-bottom:12px">' +
+    '<button class="btn go m2" data-act="world:' + nx.world + '"><span class="go-mon">' + Art.monsterOf(nx) + '</span><span class="go-t">이어서 모험!<small>' + V.esc(nx.name) + '</small></span></button>' +
+    '</div><div class="hm-r"><div class="card m3"><h3>오늘의 미션</h3>' + ms + bonus + '</div>' +
+    '<div class="card m4"><h3>이번 주 목표</h3>' + wk + '</div>' +
+    '</div></div><div class="hm2"><div class="grid2 m5" style="margin-bottom:12px">' +
     '<button class="sub-tile" data-act="map"><span>🗺️</span>월드 지도<small>클리어 ' + S.cleared() + '/' + W.allStages().length + '</small></button>' +
     '<button class="sub-tile" data-act="reading"><span>📖</span>독서<small>기록 · 타이머</small></button>' +
     '<button class="sub-tile" data-act="wrong"><span>🗒️</span>오답 복습<small>오늘 할 문제 ' + due + '개</small></button>' +
     '<button class="sub-tile" data-act="coll"><span>🏅</span>도감과 칭호<small>칭호 ' + s.titles.length + '/' + R.titles.length + '</small></button></div>' +
-    '<div class="grid2"><button class="btn alt" data-act="shop">🛍️ 꾸미기 상점</button><button class="btn ghost" data-act="parent">👪 보호자</button></div>'
+    '<div class="grid2 m6"><button class="btn alt" data-act="shop">🛍️ 꾸미기 상점</button><button class="btn ghost" data-act="parent">👪 보호자</button></div></div>'
   );
 };
 
