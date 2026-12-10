@@ -4,7 +4,8 @@ var W = {};
 W.m = function (id) { return function (lv) { return G.fromMath(id, lv); }; };
 W.pickOf = function (list) { return function (lv) { return G.pick(list)(lv); }; };
 
-W.worlds = [
+W.byGrade = {};
+W.byGrade[5] = [
   {
     id: 'math', name: '수학 왕국', sub: '숫자의 성', hue: 255, skyA: '#5b3fd1', skyB: '#241b5e', adaptive: true,
     stages: [
@@ -57,11 +58,57 @@ W.worlds = [
   }
 ];
 
+/* 4·6학년: 수학은 학년 단원, 국어·영어·과학사회·독해는 우선 공통 문제를 같이 써요(학년별 문제는 추가 예정).
+   스테이지·보스 id에 학년을 붙여 진행 기록이 학년끼리 섞이지 않게 해요 */
+W.cloneFor = function (g, w, stages) {
+  var o = {}; for (var k in w) o[k] = w[k];
+  o.bossId = 'g' + g + '-' + w.id + '-boss';
+  o.stages = (stages || w.stages).map(function (s) { var c = {}; for (var j in s) c[j] = s[j]; c.id = 'g' + g + s.id; return c; });
+  return o;
+};
+W.mathFor = function (g, list, bossName) {
+  var base = W.byGrade[5][0];
+  var o = W.cloneFor(g, base, list.map(function (x, i) { return { id: 'm' + (i + 1), name: x[0], mon: x[1], gen: W.m(x[2]) }; }));
+  o.boss = { name: bossName, kind: 'owl' };
+  return o;
+};
+/* 과학·사회는 학년별 문제 은행을 써요 */
+W.knowFor = function (g, w) {
+  if (w.id !== 'know') return null;
+  return [
+    { id: 's1', name: g + '학년 과학', mon: ['실험로봇', 'bug'], gen: function () { return G.knowQ('과학', 'know' + g); } },
+    { id: 's2', name: g + '학년 사회', mon: ['지도도깨비', 'tall'], gen: function () { return G.knowQ('사회', 'know' + g); } }
+  ];
+};
+W.byGrade[4] = [W.mathFor(4, [
+  ['큰 수', ['억만이', 'blob'], 'g4big'],
+  ['각도', ['각도깨비', 'tall'], 'g4angle'],
+  ['곱셈과 나눗셈', ['몫돌이', 'round'], 'g4muldiv'],
+  ['막대그래프', ['막대곰', 'bug'], 'g4graph'],
+  ['규칙 찾기', ['규칙냥', 'octo'], 'g4pattern'],
+  ['분수의 덧셈과 뺄셈', ['분수토', 'bug'], 'g4frac'],
+  ['소수의 덧셈과 뺄셈', ['소수점이', 'octo'], 'g4dec'],
+  ['다각형', ['다각몬', 'round'], 'g4poly']
+], '수학대왕 4')].concat(W.byGrade[5].slice(1).map(function (w) { return W.cloneFor(4, w, W.knowFor(4, w)); }));
+W.byGrade[6] = [W.mathFor(6, [
+  ['분수의 나눗셈', ['나눗셈토', 'bug'], 'g6fracdiv'],
+  ['각기둥과 각뿔', ['각뿔몬', 'tall'], 'g6prism'],
+  ['소수의 나눗셈', ['소수점이', 'octo'], 'g6decdiv'],
+  ['비와 비율', ['비율이', 'blob'], 'g6ratio'],
+  ['직육면체의 부피와 겉넓이', ['상자괴물', 'round'], 'g6volume'],
+  ['비례식과 비례배분', ['비례곰', 'owl'], 'g6prop'],
+  ['원의 넓이', ['동글몬', 'round'], 'g6circle']
+], '수학대왕 6')].concat(W.byGrade[5].slice(1).map(function (w) { return W.cloneFor(6, w, W.knowFor(6, w)); }));
+W.grade = 5;
+W.useGrade = function (g) { W.grade = W.byGrade[g] ? +g : 5; W.worlds = W.byGrade[W.grade]; };
+W.useGrade(5);
+W.bossId = function (w) { return w.bossId || (w.id + '-boss'); };
+
 /* 스테이지 정보를 id로 찾기. 보스는 '<월드>-boss' */
 W.world = function (id) { for (var i = 0; i < W.worlds.length; i++) if (W.worlds[i].id === id) return W.worlds[i]; return null; };
 W.stageList = function (w) {
   var out = w.stages.map(function (s) { return { id: s.id, name: s.name, mon: s.mon, gen: s.gen, n: 5, boss: false, world: w.id }; });
-  out.push({ id: w.id + '-boss', name: w.boss.name, mon: [w.boss.name, w.boss.kind], gen: null, n: 7, boss: true, world: w.id });
+  out.push({ id: W.bossId(w), name: w.boss.name, mon: [w.boss.name, w.boss.kind], gen: null, n: 7, boss: true, world: w.id });
   out.forEach(function (x, i) { x.idx = i; });
   return out;
 };

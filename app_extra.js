@@ -160,6 +160,8 @@ A.reset = function () {
 
 /* ---------- 버튼 처리와 시작 ---------- */
 A.acts = {
+  grade: function (g) { var f = document.getElementById('nm'); if (f && f.value.trim()) S.s.name = f.value.trim(); S.s.grade = +g; W.useGrade(+g); S.save(); A.intro(); },
+  gradeset: function (g) { S.s.grade = +g; W.useGrade(+g); S.save(); A.map(); },
   introgo: function () { var n = document.getElementById('nm').value.trim(); if (n) S.s.name = n; S.s.seenIntro = true; S.save(); Snd.init(); A.home(); },
   home: function () { A.stopTimer(); A.B = null; A.home(); },
   map: function () { A.map(); },
@@ -183,7 +185,7 @@ A.acts = {
   reset: A.reset
 };
 A.boot = function () {
-  S.load(); V.stars();
+  S.load(); if (S.s.grade) W.useGrade(S.s.grade); V.stars();
   V.app().addEventListener('click', function (ev) {
     var el = ev.target.closest('[data-act]'); if (!el || el.disabled) return;
     Snd.init(); V.beep('click');

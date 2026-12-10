@@ -32,7 +32,7 @@ S.item = function (id) { for (var i = 0; i < S.ITEMS.length; i++) if (S.ITEMS[i]
 
 S.fresh = function () {
   return {
-    name: '별이', coins: 0, xp: 0, streak: 0, lastDay: '', maxStreak: 0,
+    name: '별이', grade: 0, coins: 0, xp: 0, streak: 0, lastDay: '', maxStreak: 0,
     owned: ['pet-rabbit', 'bg-night'],
     eq: { pet: 'pet-rabbit', hat: '', face: '', side: '', bg: 'bg-night' },
     news: [], stats: {}, items: {}, mast: {}, prog: {}, titles: [], wrong: [], reads: [],

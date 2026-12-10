@@ -35,12 +35,29 @@ A.mission = function (go) {
 };
 
 /* 처음 한 번: 이름 정하기 */
+A.isPublic = function () { return true; };
+/* 학년 고르기 (준비된 학년만 누를 수 있어요) */
+A.gradePick = function () {
+  var gs = APP_CFG.grades, cur = S.s.grade || 0;
+  if (!cur) { cur = 5; S.s.grade = cur; W.useGrade(cur); }
+  return '<div class="card"><h3>몇 학년이에요?</h3><div class="grid2">' + gs.map(function (x) {
+    return '<button class="btn ' + (x.g === cur ? '' : 'ghost') + '" ' + (x.ready ? 'data-act="grade:' + x.g + '"' : 'disabled') + '>' + x.g + '학년</button>';
+  }).join('') + '</div></div>';
+};
+/* 월드 지도 위에서 학년 바꾸기 */
+A.gradeBar = function () {
+  return '<div class="grid2" style="margin-bottom:12px">' + APP_CFG.grades.filter(function (x) { return x.ready; }).map(function (x) {
+    return '<button class="btn ' + (x.g === W.grade ? '' : 'ghost') + '" data-act="gradeset:' + x.g + '">' + x.g + '학년</button>';
+  }).join('') + '</div>';
+};
+
 A.intro = function () {
   Snd.want = 'home';
   V.render(
     '<div class="intro"><div class="intro-av">' + V.avatar('big') + '</div>' +
     '<h1>별빛공부</h1><p class="hint light">문제를 풀어 몬스터를 물리치고, 별을 모아 나만의 캐릭터를 꾸며요!</p>' +
-    '<div class="card"><h3>내 이름을 알려 주세요</h3><input id="nm" class="field" maxlength="8" placeholder="이름 (최대 8글자)" value="' + V.esc(S.s.name === '별이' ? '' : S.s.name) + '">' +
+    A.gradePick() +
+    '<div class="card"><h3>별명을 정해 주세요</h3><p class="hint">진짜 이름 말고 별명을 써 주세요. 이 기기 안에만 저장돼요.</p><input id="nm" class="field" maxlength="8" placeholder="별명 (최대 8글자)" value="' + V.esc(S.s.name === '별이' ? '' : S.s.name) + '">' +
     '<button class="btn" data-act="introgo">모험 시작!</button></div></div>'
   );
 };
@@ -79,10 +96,10 @@ A.map = function () {
   var cards = W.worlds.map(function (w) {
     var list = W.stageList(w), st = 0, cl = 0;
     list.forEach(function (s) { st += W.stars(s.id); if (W.stars(s.id) > 0) cl++; });
-    return '<button class="wcard" data-act="world:' + w.id + '"><div class="wscene">' + Art.scene(w.id) + '<div class="wmon">' + Art.monsterOf(list[list.length - 1], { shadow: W.stars(w.id + '-boss') === 0 }) + '</div></div>' +
+    return '<button class="wcard" data-act="world:' + w.id + '"><div class="wscene">' + Art.scene(w.id) + '<div class="wmon">' + Art.monsterOf(list[list.length - 1], { shadow: W.stars(W.bossId(w)) === 0 }) + '</div></div>' +
       '<div class="wtxt"><b>' + w.name + '</b><small>' + w.sub + '</small><div class="wprog"><div style="width:' + Math.round(cl / list.length * 100) + '%"></div></div><small>' + cl + '/' + list.length + ' 클리어 · ★ ' + st + '/' + (list.length * 3) + '</small></div></button>';
   }).join('');
-  V.render(V.top('home', '월드 지도') + '<div class="wlist">' + cards + '</div>');
+  V.render(V.top('home', '월드 지도') + A.gradeBar() + '<div class="wlist">' + cards + '</div>');
 };
 
 A.world = function (id) {

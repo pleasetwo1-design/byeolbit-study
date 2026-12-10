@@ -2,7 +2,7 @@
 var R = {};
 
 R.bossCount = function () {
-  var n = 0; W.worlds.forEach(function (w) { if (W.stars(w.id + '-boss') > 0) n++; }); return n;
+  var n = 0; W.worlds.forEach(function (w) { if (W.stars(W.bossId(w)) > 0) n++; }); return n;
 };
 R.allMathMax = function () {
   var w = W.world('math');

@@ -55,16 +55,17 @@ G.engQ = function (lo, hi) {
   rest.forEach(function (x) { why[x[0]] = x[0] + ' = ' + x[1]; });
   return G.mk('english', '영어 단어', '<span class="big">' + it[1] + '</span><div class="sub">알맞은 영어 단어를 골라요</div>', it[0], rest.map(function (x) { return x[0]; }), it[1] + ' = ' + it[0] + '. 소리 내어 읽어 보면 더 오래 기억나요!', { say: it[0], sayAfter: true, ik: 'eng:' + i, why: why });
 };
-G.knowQ = function (cat) {
-  var idx = [];
-  BANK.know.forEach(function (x, i) { if (!cat || x[4] === cat) idx.push(i); });
+G.knowQ = function (cat, bank) {
+  bank = bank || 'know';
+  var B = BANK[bank], idx = [];
+  B.forEach(function (x, i) { if (!cat || x[4] === cat) idx.push(i); });
   var i = idx[Math.floor(Math.random() * idx.length)];
   /* 숙련도 가중치: 후보 중 가장 덜 익숙한 쪽을 우선해서 두 번 뽑아 비교 */
   var j = idx[Math.floor(Math.random() * idx.length)];
-  var sc = function (k) { var st = S.s && S.s.items && S.s.items['know:' + k]; return st ? st.c - st.w : -1; };
+  var sc = function (k) { var st = S.s && S.s.items && S.s.items[bank + ':' + k]; return st ? st.c - st.w : -1; };
   if (sc(j) < sc(i)) i = j;
-  var it = BANK.know[i];
-  return G.mk('know', it[4], it[0], it[1], it[2], it[3], { ik: 'know:' + i });
+  var it = B[i];
+  return G.mk('know', it[4], it[0], it[1], it[2], it[3], { ik: bank + ':' + i });
 };
 G.readQ = function (from, to) {
   var flat = [];
