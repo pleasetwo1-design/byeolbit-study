@@ -215,7 +215,7 @@ A.pStamp = function (id) {
   Object.assign(A.acts, {
     reading: function () { A.reading(); },
     news: function () { A.news(); }, newsnew: function () { A.newsNew(); }, newssave: function () { A.newsSave(); },
-    newsview: function (id) { A.newsView(id); }, newssend: function (id) { A.newsSend(id); }, newsdel: function (id) { A.newsDel(id); },
+    newsview: function (id) { A.newsView(id); }, newssend: function (id) { V.pin('보호자 비밀번호를 넣으면 보낼 수 있어요', function (v) { if (v === S.s.pin) A.newsSend(id); else V.toast('비밀번호가 달라요'); }); }, newsdel: function (id) { A.newsDel(id); },
     pnews: function () { A.pnews(); }, pback: function () { A.parentView(); }, pnview: function (id) { A.pnView(id); },
     pcoin: function (a) { var p = a.split(':'); A.coinSel = +p[0]; A.pnView(p[1]); }, pstamp: function (id) { A.pStamp(id); }
   });
