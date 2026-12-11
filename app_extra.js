@@ -130,11 +130,12 @@ A.parentView = function () {
     '<div class="card list"><h3>과목별 정답률</h3>' + bars + '</div>' +
     '<div class="card list"><h3>더 연습하면 좋은 단원</h3>' + weak + '</div>' +
     A.giftAdmin() +
-    '<div class="card"><h3>설정</h3><input id="pn" class="field" placeholder="아이 이름" maxlength="8" value="' + V.esc(s.name) + '">' +
+    '<div class="card"><h3>설정</h3><input id="pn" class="field" placeholder="아이 별명" maxlength="8" value="' + V.esc(s.name) + '">' +
     '<input id="pp" class="field" placeholder="새 비밀번호 숫자 4자리 (바꿀 때만)" inputmode="numeric" maxlength="4">' +
     '<button class="btn alt" data-act="setinfo">저장</button><div style="height:10px"></div>' +
     '<button class="btn ghost" data-act="togglesound">효과음 ' + (s.sound ? '끄기' : '켜기') + '</button><div style="height:10px"></div><button class="btn ghost" data-act="togglemusic">배경음악 ' + (s.music ? '끄기' : '켜기') + '</button><div style="height:10px"></div>' +
-    '<button class="btn ghost" data-act="reset">모든 기록 지우기</button></div>'
+    '<button class="btn ghost" data-act="reset">모든 기록 지우기</button>' +
+    '<p class="hint" style="margin-top:12px">기록은 이 기기 안에만 저장돼요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p></div>'
   );
 };
 A.giftAdmin = function () {
