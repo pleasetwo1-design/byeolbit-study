@@ -67,12 +67,12 @@ G.knowQ = function (cat, bank) {
   var it = B[i];
   return G.mk('know', it[4], it[0], it[1], it[2], it[3], { ik: bank + ':' + i });
 };
-G.readQ = function (from, to) {
-  var flat = [];
-  BANK.passages.forEach(function (p, pi) { p.qs.forEach(function (q, qi) { flat.push([pi, qi]); }); });
-  var i = G.item('read', flat, from || 0, to == null ? flat.length : to), pq = flat[i];
-  var p = BANK.passages[pq[0]], it = p.qs[pq[1]];
-  var o = G.mk('reading', '독해', it[0], it[1], it[2], it[3], { ik: 'read:' + i });
+G.readQ = function (from, to, bank) {
+  var flat = [], PB = BANK[bank || 'passages'], key = bank ? 'read' + bank.replace('passages', '') : 'read';
+  PB.forEach(function (p, pi) { p.qs.forEach(function (q, qi) { flat.push([pi, qi]); }); });
+  var i = G.item(key, flat, from || 0, to == null ? flat.length : to), pq = flat[i];
+  var p = PB[pq[0]], it = p.qs[pq[1]];
+  var o = G.mk('reading', '독해', it[0], it[1], it[2], it[3], { ik: key + ':' + i });
   o.passage = '<b>' + p.title + '</b><br>' + p.text;
   return o;
 };

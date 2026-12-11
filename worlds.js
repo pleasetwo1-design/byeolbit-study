@@ -74,6 +74,10 @@ W.mathFor = function (g, list, bossName) {
 };
 /* 과학·사회는 학년별 문제 은행을 써요 */
 W.knowFor = function (g, w) {
+  if (w.id === 'reading') return [
+    { id: 'r1', name: g + '학년 독해', mon: ['책벌레', 'bug'], gen: function () { return G.readQ(0, null, 'passages' + g); } },
+    { id: 'r2', name: '독해 더하기', mon: ['책갈피 요정', 'tall'], gen: function () { return G.readQ(0, 24); } }
+  ];
   if (w.id !== 'know') return null;
   return [
     { id: 's1', name: g + '학년 과학', mon: ['실험로봇', 'bug'], gen: function () { return G.knowQ('과학', 'know' + g); } },
