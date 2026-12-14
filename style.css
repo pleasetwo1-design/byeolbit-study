@@ -228,3 +228,15 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .mini { border: 0; background: #efeaff; border-radius: 10px; padding: 4px 10px; font-family: var(--font); font-size: 14px; cursor: pointer; margin-left: 6px; }
 @media (min-width: 900px) { #app:has(.glist) { max-width: 760px; } }
 .tabs button { min-width: 54px; padding: 9px 2px; font-size: 15px; white-space: nowrap; }
+
+/* 연습장 */
+.padov { position: fixed; inset: 0; z-index: 50; background: #fffdf5; display: flex; flex-direction: column; color: var(--ink); }
+.padq { padding: 10px 14px; font-size: 17px; line-height: 1.5; background: #fff; border-bottom: 3px solid var(--line); max-height: 26vh; overflow: auto; }
+.padtools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: #efeaff; }
+.padtools .pc { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line); cursor: pointer; }
+.padtools .pc.on { box-shadow: 0 0 0 3px #6a3fc4; }
+.padtools .pt { border: 0; border-radius: 12px; padding: 8px 10px; font-family: var(--font); font-size: 15px; background: #fff; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.padtools .pt.on { background: var(--mint); color: #05362a; }
+.padtools .pt.close { margin-left: auto; background: #6a3fc4; color: #fff; }
+.padwrap { flex: 1; position: relative; min-height: 0; }
+.padwrap canvas { position: absolute; inset: 0; touch-action: none; background-image: linear-gradient(#e8e2fb 1px, transparent 1px); background-size: 100% 34px; cursor: crosshair; }
