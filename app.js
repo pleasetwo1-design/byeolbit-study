@@ -6,7 +6,7 @@ A.lvLabel = function (stage) {
   var w = W.world(stage.world);
   if (stage.boss || !w.adaptive) return '';
   var lv = W.level(stage);
-  return '<span class="lvtag lv' + lv + '">난이도 ' + ['', '★☆☆', '★★☆', '★★★'][lv] + '</span>';
+  return '<span class="lvtag lv' + lv + '">난이도 ' + ['', '쉬움', '보통', '어려움'][lv] + '</span>';
 };
 A.nextStage = function () {
   var all = W.allStages(), i, best = null;
