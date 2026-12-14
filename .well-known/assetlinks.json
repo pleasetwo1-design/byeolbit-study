@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.gotganlink.study",
+      "sha256_cert_fingerprints": [
+        "66:65:78:70:E6:20:7B:89:D9:59:89:33:3F:60:32:F4:0D:C5:99:27:72:BF:74:15:86:CB:EC:9C:3B:EF:18:55",
+        "7C:38:ED:03:A7:B4:4D:D4:6E:89:05:18:36:CC:E2:83:03:7F:51:DD:0D:A2:F2:41:43:50:4B:18:4B:3A:61:56"
+      ]
+    }
+  }
+]
