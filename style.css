@@ -240,3 +240,20 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .padtools .pt.close { margin-left: auto; background: #6a3fc4; color: #fff; }
 .padwrap { flex: 1; position: relative; min-height: 0; }
 .padwrap canvas { position: absolute; inset: 0; touch-action: none; background-image: linear-gradient(#e8e2fb 1px, transparent 1px); background-size: 100% 34px; cursor: crosshair; }
+
+/* 경시대회 */
+.btn.contest { background: linear-gradient(135deg, #ffcf4a, #ff8a3c); color: #4a2a00; }
+.btn.contest small { font-size: 14px; opacity: .8; margin-left: 6px; }
+.cbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ctimer { font-size: 22px; background: #fff; color: var(--ink); border-radius: 999px; padding: 4px 14px; }
+.ctimer.late { background: #e0353f; color: #fff; }
+.cprog { height: 8px; background: rgba(255,255,255,.25); border-radius: 99px; margin-bottom: 12px; overflow: hidden; }
+.cprog div { height: 100%; background: var(--mint); }
+.choice.sel { outline: 4px solid #6a3fc4; }
+.cert { background: #fffbe8; border: 6px double #d9a520; border-radius: 18px; padding: 18px 14px; text-align: center; color: #4a3200; }
+.cert-t { font-size: 30px; letter-spacing: 12px; }
+.cert-aw { font-size: 40px; margin: 6px 0; }
+.cert-n { font-size: 26px; margin: 6px 0; }
+.cert-d { font-size: 16px; line-height: 1.7; }
+.cert-f { margin-top: 10px; font-size: 14px; opacity: .7; }
+.wq .fb { margin-top: 6px; }
