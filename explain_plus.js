@@ -28,6 +28,7 @@
     } else if (subject === 'know') {
       o.exp = '① 정답: ' + c + '<br>② 이유: ' + base + '<br>③ 헷갈린 보기: ' + wl.join(', ') + '은(는) 정답과 달라요.<br>💡 개념을 내 말로 한 번 설명해 보면 오래 기억돼요.';
     }
+    o.exp = G.josa(o.exp);
     return o;
   };
 })();
