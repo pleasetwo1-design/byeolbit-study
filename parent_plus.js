@@ -75,6 +75,7 @@
     try { navigator.clipboard.writeText(t).then(function () { V.toast('복사했어요. 카톡에 붙여 넣어 보내요'); }, fallback); } catch (e) { fallback(); }
   };
   A.acts.wkcopy = A.wkCopy;
+  A.wkData = weekData; A.wkCause = CAUSE;
 
   var opv = A.parentView;
   A.parentView = function () {

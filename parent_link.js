@@ -1,0 +1,237 @@
+/* 부모 연결: 보호자가 만든 가족 코드로 아이 폰의 학습 요약을 부모 폰에서 보고, 칭찬 메시지를 보내요.
+   서버로 가는 정보는 별명과 학습 통계뿐이에요. 연결하기 전의 기록은 이 기기에만 있고, 연결하면 요약만 올라가요. */
+(function () {
+  var CFG = window.SYNC_CFG || {};
+  var AL = 'abcdefghjkmnpqrstuvwxyz23456789';
+  var PAR = 'bb_parent_v1';
+  var lastSend = 0, timer = null;
+
+  function rpc(fn, body) {
+    return fetch(CFG.url + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.status === 204 ? null : r.json();
+    });
+  }
+  function newCode() {
+    var a = new Uint8Array(12), o = '';
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    for (var i = 0; i < 12; i++) o += AL.charAt(a[i] % AL.length);
+    return o;
+  }
+  function fmt(c) { return c.replace(/(.{4})(?=.)/g, '$1-'); }
+  function clean(c) { return String(c || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function errMsg(e) {
+    if (e === 'denied') return '코드나 비밀번호가 달라요';
+    if (e === 'locked') return '너무 많이 틀렸어요. 1시간 뒤에 다시 해 주세요';
+    return '인터넷 연결을 확인해 주세요';
+  }
+  function ago(ts) {
+    var m = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
+    if (m < 1) return '방금'; if (m < 60) return m + '분 전';
+    var h = Math.round(m / 60); if (h < 24) return h + '시간 전';
+    return Math.round(h / 24) + '일 전';
+  }
+
+  /* ---------- 아이 폰: 요약 올리기 ---------- */
+  function payload() {
+    var s = S.s, tr = 0, tw = 0, subs = {}, list = [];
+    Object.keys(s.stats || {}).forEach(function (k) {
+      var x = s.stats[k]; tr += x.r; tw += x.w;
+      var b = subs[x.sub] = subs[x.sub] || { r: 0, w: 0 }; b.r += x.r; b.w += x.w;
+      if (x.r + x.w >= 3) list.push({ t: x.topic, sub: x.sub, r: x.r, w: x.w });
+    });
+    var w = A.wkData ? A.wkData() : { n: 0, rate: 0, weak: [], good: [] };
+    var last = s.wk && s.wk.last;
+    return {
+      nick: s.name, grade: s.grade || (window.W && W.grade) || null, streak: s.streak, level: S.level(),
+      tot: { r: tr, w: tw }, subs: subs,
+      weak: list.filter(function (t) { return t.r / (t.r + t.w) < 0.7; }).sort(function (a, b) { return a.r / (a.r + a.w) - b.r / (b.r + b.w); }).slice(0, 6),
+      week: {
+        n: w.n, rate: w.rate,
+        subs: w.d ? w.d.subs : {},
+        good: w.good.map(function (t) { return { t: t.t, rate: Math.round(t.rate * 100) }; }),
+        weak: w.weak.map(function (t) { return { t: t.t, rate: Math.round(t.rate * 100) }; })
+      },
+      lastWeek: last ? { r: last.r, w: last.w } : null
+    };
+  }
+  A.linkSync = function (force) {
+    var l = S.s && S.s.link; if (!l || !CFG.url) return Promise.resolve(false);
+    if (!force && Date.now() - lastSend < 60000) return Promise.resolve(false);
+    lastSend = Date.now();
+    return rpc('bb_put', { p_code: l.code, p_v: payload() }).then(function () { l.at = Date.now(); S.save(); return true; }, function () { lastSend = 0; return false; });
+  };
+  var osave = S.save;
+  S.save = function () {
+    var r = osave.apply(this, arguments);
+    if (S.s && S.s.link && !timer) timer = setTimeout(function () { timer = null; A.linkSync(); }, 25000);
+    return r;
+  };
+
+  /* ---------- 아이 폰: 칭찬 받기 ---------- */
+  function fetchPraises() {
+    var l = S.s && S.s.link; if (!l || !CFG.url) return;
+    rpc('bb_praises', { p_code: l.code }).then(function (list) {
+      if (!list || !list.length) return;
+      l.seen = l.seen || [];
+      var fresh = list.filter(function (p) { return l.seen.indexOf(p.id) < 0; });
+      l.msgs = list.slice(0, 5).map(function (p) { return { id: p.id, t: p.v && p.v.t, ts: p.ts }; });
+      if (fresh.length) {
+        fresh.forEach(function (p) { l.seen.push(p.id); }); l.seen = l.seen.slice(-40);
+        S.save();
+        V.modal('<h3>💌 부모님이 보낸 메시지</h3>' + fresh.slice(0, 3).map(function (p) { return '<div class="li" style="font-size:18px">' + V.esc(p.v && p.v.t || '') + '</div>'; }).join('') + '<button class="btn" data-close style="margin-top:10px">고마워요!</button>');
+        if (window.Snd && Snd.play) { try { Snd.play('ok'); } catch (e) {} }
+      } else S.save();
+      drawMsg();
+    }, function () {});
+  }
+  function drawMsg() {
+    var l = S.s && S.s.link, app = document.getElementById('app');
+    if (!app || !l || !l.msgs || !l.msgs.length || !app.querySelector('#diagbtn,.mission')) return;
+    if (app.querySelector('#lnkmsg')) return;
+    var first = app.querySelector('.card'); if (!first) return;
+    var d = document.createElement('div'); d.className = 'card'; d.id = 'lnkmsg';
+    d.innerHTML = '💌 ' + V.esc(l.msgs[0].t || '');
+    first.parentNode.insertBefore(d, first);
+  }
+  var oh = A.home;
+  A.home = function () {
+    oh.apply(this, arguments);
+    var app = document.getElementById('app'); if (!app) return;
+    drawMsg();
+    if (S.s.link) { fetchPraises(); A.linkSync(); }
+    if (!app.querySelector('#plbtn')) {
+      var b = document.createElement('div'); b.id = 'plbtn'; b.style.cssText = 'text-align:center;margin:14px 0 6px';
+      b.innerHTML = '<button class="mini" data-act="plview">👪 부모 폰에서 아이 기록 보기</button>';
+      app.appendChild(b);
+    }
+  };
+
+  /* ---------- 아이 폰 보호자 화면: 연결 만들기 ---------- */
+  function linkCard() {
+    var l = S.s.link;
+    if (!l) {
+      return '<div class="card"><h3>👪 부모 폰과 연결</h3>' +
+        '<div class="hint">연결하면 아이의 별명과 학습 통계(푼 문제·정답률)가 서버에 올라가고, 부모 폰에서 볼 수 있어요. 칭찬 메시지도 보낼 수 있어요. 문제 내용·사진·글은 올라가지 않아요.</div>' +
+        '<input id="lnkpw" class="field" type="password" placeholder="부모 폰에서 쓸 비밀번호 (6자 이상)" maxlength="40" autocomplete="new-password">' +
+        '<button class="btn mint" data-act="lnkmake">연결 코드 만들기</button></div>';
+    }
+    return '<div class="card"><h3>👪 부모 폰과 연결됨</h3>' +
+      '<div class="li">연결 코드 <b>' + fmt(l.code) + '</b><div class="meta">마지막 전송: ' + (l.at ? ago(l.at) : '아직 없음') + '</div></div>' +
+      '<div class="hint">부모 폰에서 앱을 열고 맨 아래 “부모 폰에서 아이 기록 보기”에 이 코드와 비밀번호를 넣어요.</div>' +
+      '<button class="btn alt" data-act="lnksend" style="margin-top:8px">지금 보내기</button><div style="height:8px"></div>' +
+      '<input id="lnkpw" class="field" type="password" placeholder="비밀번호 (연결을 끊을 때만)" maxlength="40" autocomplete="current-password">' +
+      '<button class="btn ghost" data-act="lnkoff">연결 끊고 서버 기록 지우기</button></div>';
+  }
+  var opv = A.parentView;
+  A.parentView = function () {
+    opv.apply(this, arguments);
+    var app = document.getElementById('app'), cards = app.querySelectorAll('.card'), anchor = null;
+    cards.forEach(function (c) { var h = c.querySelector('h3'); if (h && h.textContent === '설정') anchor = c; });
+    if (!anchor || !CFG.url) return;
+    var d = document.createElement('div'); d.innerHTML = linkCard();
+    anchor.parentNode.insertBefore(d.firstChild, anchor);
+    if (S.s.link) {
+      var hs = app.querySelectorAll('p.hint');
+      hs.forEach(function (h) { if (h.textContent.indexOf('이 기기 안에만') >= 0) h.firstChild.textContent = '연결 전 기록은 이 기기 안에 저장돼요. 연결하면 별명과 학습 통계만 서버로 올라가요. '; });
+    }
+  };
+  A.acts.lnkmake = function () {
+    var pw = (document.getElementById('lnkpw') || {}).value || '';
+    if (pw.length < 6) { V.toast('비밀번호는 6자 이상이에요'); return; }
+    var code = newCode();
+    rpc('bb_create', { p_code: code, p_pkey: pw }).then(function (ok) {
+      if (!ok) { V.toast('다시 눌러 주세요'); return; }
+      S.s.link = { code: code, seen: [] }; S.save();
+      return A.linkSync(true).then(function () {
+        V.modal('<h3>✅ 연결 코드가 만들어졌어요</h3><div class="li" style="font-size:24px;letter-spacing:1px;text-align:center"><b>' + fmt(code) + '</b></div>' +
+          '<div class="hint">부모 폰에서 이 앱(study.gotganlink.com)을 열고 맨 아래 “부모 폰에서 아이 기록 보기”에 이 코드와 방금 정한 비밀번호를 넣어요. 코드는 보호자 화면에서 다시 볼 수 있어요.</div>' +
+          '<button class="btn" data-close>확인</button>', function () { A.parentView(); });
+      });
+    }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
+  };
+  A.acts.lnksend = function () { A.linkSync(true).then(function (ok) { V.toast(ok ? '보냈어요' : '보내지 못했어요. 인터넷을 확인해 주세요'); A.parentView(); }); };
+  A.acts.lnkoff = function () {
+    var pw = (document.getElementById('lnkpw') || {}).value || '', l = S.s.link; if (!l) return;
+    if (!pw) { V.toast('비밀번호를 넣어 주세요'); return; }
+    rpc('bb_delete', { p_code: l.code, p_pkey: pw }).then(function (r) {
+      if (r && r.err) { V.toast(errMsg(r.err)); return; }
+      delete S.s.link; S.save(); V.toast('연결을 끊고 서버 기록을 지웠어요'); A.parentView();
+    }, function () { V.toast(errMsg()); });
+  };
+
+  /* ---------- 부모 폰: 아이 기록 보기 ---------- */
+  function getPar() { try { return JSON.parse(localStorage.getItem(PAR) || 'null'); } catch (e) { return null; } }
+  function setPar(v) { try { if (v) localStorage.setItem(PAR, JSON.stringify(v)); else localStorage.removeItem(PAR); } catch (e) {} }
+  function app() { return document.getElementById('app'); }
+  function shell(inner) {
+    app().innerHTML = '<div class="top"><button class="iconbtn" data-act="home" aria-label="뒤로">←</button><div class="grow"><span class="chip">부모 폰으로 보기</span></div></div>' + inner;
+  }
+  A.plView = function () {
+    var p = getPar();
+    if (!p) {
+      shell('<div class="card"><h3>👪 아이 기록 보기</h3><div class="hint">아이 폰의 보호자 화면에서 만든 연결 코드와 비밀번호를 넣어요.</div>' +
+        '<input id="plc" class="field" placeholder="연결 코드 (예: abcd-efgh-jkmn)" autocapitalize="none" autocomplete="off" maxlength="20">' +
+        '<input id="plk" class="field" type="password" placeholder="비밀번호" maxlength="40" autocomplete="current-password">' +
+        '<button class="btn mint" data-act="plgo">연결하기</button></div>');
+      return;
+    }
+    shell('<div class="card"><div class="hint">불러오는 중이에요…</div></div>');
+    rpc('bb_parent_get', { p_code: p.code, p_pkey: p.key }).then(function (r) {
+      if (r.err) { if (r.err === 'denied') setPar(null); shell('<div class="card"><div class="li">' + errMsg(r.err) + '</div><button class="btn alt" data-act="plview">다시 입력하기</button></div>'); return; }
+      render(r);
+    }, function () { shell('<div class="card"><div class="li">' + errMsg() + '</div><button class="btn alt" data-act="plview">다시 시도</button></div>'); });
+  };
+  A.acts.plview = A.plView;
+  A.acts.plgo = function () {
+    var c = clean((document.getElementById('plc') || {}).value), k = (document.getElementById('plk') || {}).value || '';
+    if (c.length !== 12 || !k) { V.toast('코드(12자)와 비밀번호를 넣어 주세요'); return; }
+    setPar({ code: c, key: k }); A.plView();
+  };
+  A.acts.plout = function () { setPar(null); A.plView(); };
+  function render(r) {
+    var sm = r.sum && r.sum.v, wCause = A.wkCause || {};
+    if (!sm) { shell('<div class="card"><div class="li">아직 아이 폰에서 받은 기록이 없어요. 아이가 앱을 한 번 열면 올라와요.</div><button class="btn alt" data-act="plview">새로고침</button></div>'); return; }
+    var SN = A.subName, tot = sm.tot.r + sm.tot.w, wk = sm.week || {};
+    var bars = ['math', 'korean', 'english', 'know', 'reading'].filter(function (k) { return sm.subs && sm.subs[k]; }).map(function (k) {
+      var b = sm.subs[k], pc = Math.round(b.r / (b.r + b.w) * 100);
+      return '<div class="li">' + SN(k) + ' ' + pc + '%<div class="tbar"><div style="width:' + pc + '%"></div></div><div class="meta">' + (b.r + b.w) + '문제</div></div>';
+    }).join('') || '<div class="hint">아직 푼 문제가 없어요.</div>';
+    var weak = (sm.weak || []).map(function (t) {
+      var c = wCause[t.t];
+      return '<div class="li">' + V.esc(t.t) + ' ' + Math.round(t.r / (t.r + t.w) * 100) + '%' + (c ? '<div class="meta" style="line-height:1.5">🔎 ' + V.esc(c[0]) + '<br>💡 ' + V.esc(c[1]) + '</div>' : '') + '</div>';
+    }).join('') || '<div class="hint">약한 단원이 아직 없어요.</div>';
+    var wsub = ['math', 'korean', 'english', 'know', 'reading'].filter(function (k) { return wk.subs && wk.subs[k]; }).map(function (k) { var b = wk.subs[k]; return SN(k) + ' ' + Math.round(b.r / (b.r + b.w) * 100) + '%'; }).join(' · ');
+    var lw = sm.lastWeek && (sm.lastWeek.r + sm.lastWeek.w) ? '지난주 ' + (sm.lastWeek.r + sm.lastWeek.w) + '문제 · 정답률 ' + Math.round(sm.lastWeek.r / (sm.lastWeek.r + sm.lastWeek.w) * 100) + '%' : '';
+    var quick = ['🌟 오늘도 잘했어!', '👏 끝까지 해냈구나', '💪 어려운 단원도 도전해 보자', '🎉 정말 자랑스러워'];
+    var sent = (r.praises || []).map(function (p) { return '<div class="li">' + V.esc(p.v && p.v.t || '') + ' <span class="hint">' + ago(p.ts) + '</span></div>'; }).join('') || '<div class="hint">아직 보낸 메시지가 없어요.</div>';
+    shell(
+      '<div class="card"><h3>📚 ' + V.esc(sm.nick || '아이') + '의 별빛공부</h3>' +
+      '<div class="li">푼 문제 ' + tot + '개 · 연속 출석 ' + (sm.streak || 0) + '일 · 레벨 ' + (sm.level || 1) + '</div>' +
+      '<div class="meta">아이 폰에서 ' + ago(r.sum.ts) + ' 받은 기록</div></div>' +
+      '<div class="card"><h3>📅 이번 주</h3><div class="li">푼 문제 ' + (wk.n || 0) + '개 · 정답률 ' + (wk.rate || 0) + '%' + (lw ? '<div class="meta">' + lw + '</div>' : '') + '</div>' +
+      (wsub ? '<div class="li">과목별: ' + V.esc(wsub) + '</div>' : '') +
+      ((wk.good || []).length ? '<div class="li">👍 잘한 단원: ' + V.esc(wk.good.map(function (t) { return t.t; }).join(', ')) + '</div>' : '') + '</div>' +
+      '<div class="card list"><h3>과목별 정답률</h3>' + bars + '</div>' +
+      '<div class="card list"><h3>더 연습하면 좋은 단원</h3>' + weak + '</div>' +
+      '<div class="card"><h3>💌 칭찬 메시지 보내기</h3>' +
+      quick.map(function (q, i) { return '<button class="btn mint" style="margin-bottom:8px" data-act="plsend:' + i + '">' + q + '</button>'; }).join('') +
+      '<input id="plm" class="field" placeholder="직접 쓰기 (최대 100자)" maxlength="100"><button class="btn alt" data-act="plsend:x">보내기</button></div>' +
+      '<div class="card list"><h3>보낸 메시지</h3>' + sent + '</div>' +
+      '<div class="card"><button class="btn ghost" data-act="plview">새로고침</button><div style="height:8px"></div><button class="btn ghost" data-act="plout">이 폰에서 연결 해제</button></div>'
+    );
+    A._plQuick = quick;
+  }
+  A.acts.plsend = function (i) {
+    var p = getPar(), t = i === 'x' ? ((document.getElementById('plm') || {}).value || '').trim() : (A._plQuick || [])[+i];
+    if (!p || !t) { V.toast('메시지를 골라 주세요'); return; }
+    rpc('bb_praise', { p_code: p.code, p_pkey: p.key, p_id: Date.now().toString(36), p_text: t.slice(0, 100) }).then(function (r) {
+      if (r && r.err) { V.toast(errMsg(r.err)); return; }
+      V.toast('아이에게 보냈어요 💌'); A.plView();
+    }, function () { V.toast(errMsg()); });
+  };
+})();
