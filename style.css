@@ -257,3 +257,22 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .cert-d { font-size: 16px; line-height: 1.7; }
 .cert-f { margin-top: 10px; font-size: 14px; opacity: .7; }
 .wq .fb { margin-top: 6px; }
+
+/* 홈: 오늘의 길 · 오늘의 목표 */
+.pathc h3 small, .goalc h3 small { font-family: var(--body); font-size: 13px; color: var(--mute); margin-left: 6px; }
+.pline { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; margin: 8px 0 6px; overflow: hidden; }
+.pn { flex: 1; min-width: 0; border: 0; background: transparent; font-family: var(--font); padding: 4px 0; cursor: pointer; text-align: center; color: var(--ink); }
+.pn .pf { display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; width: 44px; height: 44px; border-radius: 50%; background: #efeaff; font-size: 20px; overflow: hidden; }
+.pn .pf svg { width: 40px; height: 40px; }
+.pn.done .pf { background: #dff7e7; }
+.pn.lk .pf { background: #ececec; opacity: .7; }
+.pn.cur .pf { width: 62px; height: 62px; background: #ffe9a8; box-shadow: 0 0 0 4px #ffc93c; animation: pnpulse 1.6s ease-in-out infinite; }
+.pn.cur .pf svg { width: 54px; height: 54px; }
+.pn small { display: block; font-family: var(--body); font-size: 11px; color: var(--mute); line-height: 1.2; word-break: keep-all; }
+.pn.cur small { color: var(--ink); font-weight: 700; }
+.pk { font-style: normal; font-weight: 400; }
+@keyframes pnpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+.goalbar { height: 14px; margin: 8px 0; }
+.gmeta { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 4px; }
+.goalbar { background: #ece8fb; border-radius: 8px; overflow: hidden; }
+.goalbar > div { height: 100%; border-radius: 8px; }
