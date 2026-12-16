@@ -276,3 +276,5 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .gmeta { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 4px; }
 .goalbar { background: #ece8fb; border-radius: 8px; overflow: hidden; }
 .goalbar > div { height: 100%; border-radius: 8px; }
+.concept { background: #fff8dc; border-radius: 12px; padding: 10px 12px; margin: 8px 0; text-align: left; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.concept > b:first-child { display: block; margin-bottom: 2px; }
