@@ -106,7 +106,7 @@
     if (S.s.link) { fetchPraises(); A.linkSync(); }
     if (!app.querySelector('#plbtn')) {
       var b = document.createElement('div'); b.id = 'plbtn'; b.style.cssText = 'text-align:center;margin:14px 0 6px';
-      b.innerHTML = '<button class="mini" data-act="plview">👪 부모 폰에서 아이 기록 보기</button>';
+      b.innerHTML = '<button class="mini" style="padding:10px 14px;min-height:38px;font-size:15px" data-act="plview">👪 부모 폰에서 아이 기록 보기</button>';
       app.appendChild(b);
     }
   };

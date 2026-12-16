@@ -41,8 +41,14 @@ G.josa = function (t) {
     if (p[0] === '으로') return (d === 0 || d === 3 || d === 6) ? '으로' : '로';
     return has ? p[0] : p[1];
   }
-  var re = /(\d)(<\/b><\/span>|<\/b>)?(으로|이에요|예요|을|를|은|는|이|가|과|와|로)(?=[ ,.?!)·<]|$)/g;
-  return String(t).replace(re, function (m, d, tag, j) { return d + (tag || '') + fix(+d, j); });
+  var P = '(으로|이에요|예요|을|를|은|는|이|가|과|와|로)(?=[ ,.?!)·<]|$)';
+  /* 분수는 분자를 마지막에 읽어요 (14분의 10을 → 십+을). 분수 모양(위아래)과 3/4 모양 모두 분자 기준으로 고쳐요 */
+  var re = new RegExp('(<i>(\\d+)<\\/i><b>\\d+<\\/b><\\/span>)' + P + '|(\\d+)\\/(\\d+)' + P + '|(\\d)(<\\/b><\\/span>|<\\/b>)?' + P, 'g');
+  return String(t).replace(re, function (m, f, num, j1, n2, d2, j2, d3, tag, j3) {
+    if (f) return f + fix(+num.slice(-1), j1);
+    if (n2 !== undefined) return n2 + '/' + d2 + fix(+n2.slice(-1), j2);
+    return d3 + (tag || '') + fix(+d3, j3);
+  });
 };
 G.mk = function (subject, topic, q, correct, wrongs, exp, extra) {
   var seen = {}; seen[correct] = 1;

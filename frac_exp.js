@@ -16,6 +16,7 @@
   G.mk = function () {
     var o = mk.apply(this, arguments);
     if (o && typeof o.exp === 'string') o.exp = conv(o.exp);
+    if (o && typeof o.q === 'string') o.q = G.josa(o.q);
     return o;
   };
 })();
