@@ -165,6 +165,7 @@
   };
 
   /* ---------- 부모 폰: 아이 기록 보기 ---------- */
+  A.getPar = function () { return getPar(); };
   function getPar() { try { return JSON.parse(localStorage.getItem(PAR) || 'null'); } catch (e) { return null; } }
   function setPar(v) { try { if (v) localStorage.setItem(PAR, JSON.stringify(v)); else localStorage.removeItem(PAR); } catch (e) {} }
   function app() { return document.getElementById('app'); }
@@ -222,9 +223,11 @@
       quick.map(function (q, i) { return '<button class="btn mint" style="margin-bottom:8px" data-act="plsend:' + i + '">' + q + '</button>'; }).join('') +
       '<input id="plm" class="field" placeholder="직접 쓰기 (최대 100자)" maxlength="100"><button class="btn alt" data-act="plsend:x">보내기</button></div>' +
       '<div class="card list"><h3>보낸 메시지</h3>' + sent + '</div>' +
+      '<div id="plpush"></div>' +
       '<div class="card"><button class="btn ghost" data-act="plview">새로고침</button><div style="height:8px"></div><button class="btn ghost" data-act="plout">이 폰에서 연결 해제</button></div>'
     );
     A._plQuick = quick;
+    if (A.pushCard) A.pushCard();
   }
   A.acts.plsend = function (i) {
     var p = getPar(), t = i === 'x' ? ((document.getElementById('plm') || {}).value || '').trim() : (A._plQuick || [])[+i];
