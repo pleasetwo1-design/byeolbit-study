@@ -27,7 +27,7 @@ begin
   if pg !~ '^[a-z0-9_]{1,20}$' then return; end if;
   if s !~ '^[a-z0-9.\-]{1,60}$' then s := 'other'; end if;
   if u = '' then u := '-'; end if;
-  if u !~ '^[a-z0-9_\-]{1,40}$' then u := 'other'; end if;
+  if u !~ '^[a-z0-9_\-/]{1,61}$' then u := 'other'; end if;
   insert into public.bb_visit_day as v (day, page, src, utm, n)
   values ((now() at time zone 'Asia/Seoul')::date, pg, s, u, 1)
   on conflict (day, page, src, utm) do update set n = v.n + 1;

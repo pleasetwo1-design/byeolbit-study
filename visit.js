@@ -10,9 +10,11 @@
   try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
   var ref = document.referrer || '', src = 'direct';
   if (ref.indexOf('android-app://') === 0) src = 'play-app';
-  else if (ref) { try { var h = new URL(ref).hostname.replace(/^www\./, ''); src = h === location.hostname ? 'self' : h; } catch (e) { src = 'other'; } }
+  else if (ref) { try { var h = new URL(ref).hostname.replace(/^(www|m)\./, ''); src = h === location.hostname ? 'self' : h; } catch (e) { src = 'other'; } }
   var q = new URLSearchParams(location.search);
-  var utm = (q.get('utm_campaign') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_\-]/g, '').slice(0, 40);
+  var cl = function (v) { return (v || '').toLowerCase().replace(/[^a-z0-9_\-]/g, '').slice(0, 30); };
+  var us = cl(q.get('utm_source')), uc = cl(q.get('utm_campaign'));
+  var utm = (us || uc) ? us + '/' + uc : ''; // 데이터 팀과 같은 형식: source/campaign
   try {
     fetch(CFG.url + '/rest/v1/rpc/bb_visit', {
       method: 'POST', keepalive: true,
