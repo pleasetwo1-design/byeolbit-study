@@ -3,7 +3,8 @@
    1) 열린 창(.modal, 종료 확인 창)이 있으면 그 창만 닫는다.
    2) 안쪽 화면이면 화면 위 '뒤로'(←) 버튼을 누른 것처럼 이전 화면으로 간다.
    3) 첫 화면이면 "앱을 종료할까요?"(취소/종료)를 띄운다. 종료 = 방문 기록을 끝까지 되돌려 플레이 앱(TWA)을 닫는다.
-   - 플레이 앱·홈 화면 설치·휴대폰에서만 작동(PC 브라우저 탭은 그대로).
+   - 휴대폰이면 모두 작동(플레이 앱·홈 화면 설치·휴대폰 브라우저). PC 브라우저는 그대로.
+   - '종료'를 눌러도 안 꺼지는 폰은 "뒤로가기를 한 번 더 누르면 종료됩니다" 안내 뒤 다음 뒤로가기에 꺼짐.
    - 크롬은 손길 없이 쌓은 기록을 뒤로가기에서 건너뛰므로, 보호용 기록은 화면을 누를 때 쌓는다.
    - 주소에 ?noexit 를 붙이면 끔(검수용). */
 (function () {
@@ -13,10 +14,10 @@
     document.referrer.indexOf('android-app://') === 0 || mm('(pointer: coarse)') || /Android|iPhone|iPad/i.test(navigator.userAgent);
   if (!installed) return;
   var GUARD = 'appBackGuard', BRAND = '#4b2fb0';
-  var armed = !!(history.state && history.state[GUARD]), leaving = false, box = null;
+  var armed = !!(history.state && history.state[GUARD]), leaving = false, exitNext = false, box = null;
 
   function arm() {
-    if (armed || leaving) return;
+    if (armed || leaving || exitNext) return;
     var st = {}; try { if (history.state) for (var k in history.state) st[k] = history.state[k]; } catch (e) {}
     st[GUARD] = true; history.pushState(st, ''); armed = true;
   }
@@ -26,6 +27,17 @@
     var tries = 0;
     (function step() { if (document.visibilityState === 'hidden' || tries++ > 6) return; history.back(); setTimeout(step, 250); })();
     setTimeout(function () { try { window.close(); } catch (e) {} }, 1800);
+    // 그래도 안 꺼지는 폰: 안내를 띄우고, 다음 뒤로가기로 꺼지게 보호 기록을 더 쌓지 않음
+    setTimeout(function () {
+      if (document.visibilityState === 'hidden') return;
+      exitNext = true; leaving = false; toast('뒤로가기를 한 번 더 누르면 종료됩니다');
+    }, 2200);
+  }
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483100;background:rgba(17,17,17,.88);color:#fff;font:600 14px/1.4 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:10px 16px;border-radius:8px;white-space:nowrap;text-align:center';
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2500);
   }
   // 1) 열린 안내 창 닫기
   function closeModal() {
@@ -59,7 +71,7 @@
   }
   window.addEventListener('popstate', function () {
     armed = false;
-    if (leaving) return;
+    if (leaving || exitNext) return;
     if (box) { closeBox(); return; }        // 팝업이 떠 있으면 팝업만 닫기
     if (closeModal() || innerBack()) return;
     ask(); arm(); // 팝업이 떠 있을 때 뒤로가기는 팝업만 닫도록 한 번 더 보호
