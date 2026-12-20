@@ -44,11 +44,15 @@ A.gradePick = function () {
     return '<button class="btn ' + (x.g === cur ? '' : 'ghost') + '" ' + (x.ready ? 'data-act="grade:' + x.g + '"' : 'disabled') + '>' + x.g + '학년</button>';
   }).join('') + '</div></div>';
 };
-/* 월드 지도 위에서 학년 바꾸기 */
+/* 월드 지도 위: 지금 학년만 보여 줌. 학년 바꾸기는 보호자 화면(비밀번호) 설정에서 */
 A.gradeBar = function () {
-  return '<div class="grid2" style="margin-bottom:12px">' + APP_CFG.grades.filter(function (x) { return x.ready; }).map(function (x) {
+  return '<p class="hint light" style="margin:0 0 10px">' + W.grade + '학년 공부 중 · 학년은 보호자 화면에서 바꿀 수 있어요</p>';
+};
+/* 보호자 화면 설정 안의 학년 버튼 */
+A.gradeSet = function () {
+  return '<div style="margin:4px 0 12px"><b>학년</b><div class="grid2" style="margin-top:6px">' + APP_CFG.grades.filter(function (x) { return x.ready; }).map(function (x) {
     return '<button class="btn ' + (x.g === W.grade ? '' : 'ghost') + '" data-act="gradeset:' + x.g + '">' + x.g + '학년</button>';
-  }).join('') + '</div>';
+  }).join('') + '</div></div>';
 };
 
 A.intro = function () {
