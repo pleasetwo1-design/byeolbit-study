@@ -56,7 +56,8 @@
         good: w.good.map(function (t) { return { t: t.t, rate: Math.round(t.rate * 100) }; }),
         weak: w.weak.map(function (t) { return { t: t.t, rate: Math.round(t.rate * 100) }; })
       },
-      lastWeek: last ? { r: last.r, w: last.w } : null
+      lastWeek: last ? { r: last.r, w: last.w } : null,
+      req: A.reqData ? A.reqData() : null
     };
   }
   A.linkSync = function (force) {
@@ -192,8 +193,9 @@
     if (c.length !== 12 || !k) { V.toast('코드(12자)와 비밀번호를 넣어 주세요'); return; }
     setPar({ code: c, key: k }); A.plView();
   };
-  A.acts.plout = function () { setPar(null); A.plView(); };
+  A.acts.plout = function () { var p = getPar(); if (p) rpc('bb_unplink', { p_code: p.code, p_pkey: p.key }).catch(function () {}); setPar(null); A.plView(); };
   function render(r) {
+    A._plR = r;
     var sm = r.sum && r.sum.v, wCause = A.wkCause || {};
     if (!sm) { shell('<div class="card"><div class="li">아직 아이 폰에서 받은 기록이 없어요. 아이가 앱을 한 번 열면 올라와요.</div><button class="btn alt" data-act="plview">새로고침</button></div>'); return; }
     var SN = A.subName, tot = sm.tot.r + sm.tot.w, wk = sm.week || {};

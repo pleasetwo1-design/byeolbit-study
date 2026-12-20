@@ -278,7 +278,7 @@
 (function () {
   /* 아이 폰 보호자 화면과 같은 탭·같은 순서(사장님 12/21 '같은 양식으로') */
   var TABS = [['link', '👪', '아이 폰과 연결'], ['gift', '🎁', '선물·칭찬'], ['set', '⚙️', '설정'], ['news', '📰', '신문 요약'], ['learn', '📊', '학습 활동']];
-  var EMPTY = { set: '학년 바꾸기와 보호자 비밀번호는 아이 폰의 보호자 화면(부모님 연결)에서 바꿔요.', news: '신문 요약 확인과 도장은 아이 폰의 보호자 화면(부모님 연결)에서 해요.', gift: '아이 폰과 연결하면 칭찬을 보낼 수 있어요.' };
+  var EMPTY = {};
   function cat(h) {
     if (!h) return 'link';
     if (/칭찬|보낸 메시지/.test(h)) return 'gift';
@@ -303,5 +303,151 @@
   };
   var ops = A.acts.plsend;
   if (ops) A.acts.plsend = function () { A.pltab = 'gift'; return ops.apply(this, arguments); };
+})();
+
+/* 12/21 사장님 결정('연결 전까지만 아이 폰에'): 부모 폰과 연결되면 선물·학년·신문 도장은 부모 폰에서.
+   부모 폰이 서버에 명령을 남기고(bb_cmd), 아이 폰이 열릴 때 가져가 적용한 뒤 지움(bb_cmds·bb_cmd_done). 사진은 서버로 안 보냄. */
+(function () {
+  var CFG = window.SYNC_CFG || {}, PAR = 'bb_parent_v1', COINS = [10, 20, 30, 50];
+  function rpc(fn, body) {
+    return fetch(CFG.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text().then(function (t) { return t ? JSON.parse(t) : null; }); });
+  }
+  function getPar() { try { return JSON.parse(localStorage.getItem(PAR) || 'null'); } catch (e) { return null; } }
+  function gid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function esc(t) { return V.esc(String(t == null ? '' : t)); }
+  function grades() { return (window.APP_CFG && APP_CFG.grades || []).filter(function (x) { return x.ready; }).map(function (x) { return +x.g; }); }
+  function plLinked() { return !!(S.s && S.s.link && S.s.link.pl); }
+
+  /* ---------- 아이 폰: 부모 폰이 볼 요청 목록 ---------- */
+  function ensureIds() { (S.s.gifts || []).forEach(function (g) { if (!g.id) g.id = gid(); }); }
+  A.reqData = function () {
+    ensureIds();
+    return {
+      gifts: (S.s.gifts || []).filter(function (g) { return !g.done; }).slice(0, 20).map(function (g) { return { id: g.id, e: g.e, n: g.n, p: g.p, date: g.date, wish: !!g.wish }; }),
+      news: (S.s.news || []).filter(function (e) { return e.status === 'wait'; }).slice(0, 10).map(function (e) { return { id: e.id, title: e.title, date: e.date, w: e.w, hasPhoto: !!e.hasPhoto }; }),
+      grade: S.s.grade || W.grade
+    };
+  };
+  function apply(c) {
+    var s = S.s;
+    if (c.t === 'gift') {
+      ensureIds();
+      var g = (s.gifts || []).filter(function (x) { return x.id === c.id; })[0]; if (!g || g.done) return;
+      g.done = true; if (c.no && g.wish) { g.no = true; s.coins += g.p; }
+    } else if (c.t === 'grade') {
+      var gr = +c.g; if (grades().indexOf(gr) >= 0) { s.grade = gr; W.useGrade(gr); }
+    } else if (c.t === 'news') {
+      var e = A.entry && A.entry(c.id); if (!e || e.status === 'ok') return;
+      e.msg = String(c.msg || '').slice(0, 60); e.coins = COINS.indexOf(+c.coins) >= 0 ? +c.coins : 20;
+      e.status = 'ok'; e.seen = false; S.addCoins(e.coins); if (window.R && R.check) R.check();
+    }
+  }
+  A.cmdSync = function () {
+    var l = S.s && S.s.link; if (!l || !CFG.url) return Promise.resolve();
+    return rpc('bb_cmds', { p_code: l.code }).then(function (r) {
+      if (!r) return;
+      var was = !!l.pl, ids = []; l.pl = !!r.linked; l.done = l.done || [];
+      (r.cmds || []).forEach(function (x) {
+        if (l.done.indexOf(x.id) < 0) { try { apply(x.c || {}); } catch (e) {} l.done.push(x.id); }
+        ids.push(x.id);
+      });
+      l.done = l.done.slice(-80); S.save();
+      if (ids.length) {
+        rpc('bb_cmd_done', { p_code: l.code, p_ids: ids }).catch(function () {});
+        if (A.linkSync) A.linkSync(true);
+        V.toast('부모님 폰에서 보낸 내용을 반영했어요');
+      }
+      if ((ids.length || was !== l.pl) && document.querySelector('#app #plbtn')) A.home();
+    }, function () {});
+  };
+  var oh = A.home, busy = false;
+  A.home = function () {
+    oh.apply(this, arguments);
+    if (busy || !S.s.link) return;
+    busy = true; A.cmdSync().then(function () { busy = false; }, function () { busy = false; });
+  };
+
+  /* ---------- 아이 폰: 연결되면 보호자 화면 숨김 ---------- */
+  var opar = A.parent;
+  A.parent = function (then) {
+    if (plLinked() && !A._plm) {
+      V.modal('<h3>👪 부모님 폰과 연결되어 있어요</h3><div class="hint">선물 들어주기, 학년 바꾸기, 신문 요약 도장은 부모님 폰의 별빛공부에서 해요.</div><div style="height:12px"></div>' +
+        '<button class="btn ghost" data-act="plmanage">연결 관리 (보호자 비밀번호)</button><div style="height:8px"></div><button class="btn" data-close>닫기</button>');
+      return;
+    }
+    return opar.apply(this, arguments);
+  };
+  A.acts.plmanage = function () { A._plm = true; A.parent('link'); A._plm = false; };
+  var opv = A.parentView;
+  A.parentView = function () {
+    if (plLinked()) A.ptab = 'link';
+    opv.apply(this, arguments);
+    if (!plLinked()) return;
+    [].slice.call(document.querySelectorAll('#app .pnav button')).forEach(function (b) { if (b.getAttribute('data-act') !== 'ptab:link') b.remove(); });
+    var body = document.querySelector('#app .pbody');
+    if (body) { var n = document.createElement('div'); n.className = 'card'; n.innerHTML = '<div class="hint">부모님 폰과 연결되어 있어서 선물·학년·신문 도장은 부모님 폰에서 해요. 아래에서 연결을 끊으면 이 폰에서 다시 할 수 있어요.</div>'; body.insertBefore(n, body.firstChild); }
+  };
+
+  /* ---------- 부모 폰: 선물·설정·신문 탭 채우기 ---------- */
+  A._plCoin = A._plCoin || {};
+  function pending(r, t, id) { return (r.cmds || []).some(function (x) { return x.c && x.c.t === t && (id == null || x.c.id === id); }); }
+  var WAIT = '<div class="meta">보냈어요 · 아이가 앱을 열면 반영돼요</div>';
+  function giftCard(r, q) {
+    var rows = (q.gifts || []).map(function (g) {
+      var head = '<div class="li">' + esc(g.e) + ' ' + esc(g.n) + ' <span class="hint">(' + esc(g.date) + ' · 🪙' + esc(g.p) + ')</span>';
+      if (pending(r, 'gift', g.id)) return head + WAIT + '</div>';
+      if (g.wish) return head + '<div class="meta">아이가 직접 적은 요청</div><button class="btn mint" style="margin-top:6px" data-act="plc:gift:' + esc(g.id) + ':ok">들어주기</button><div style="height:6px"></div><button class="btn ghost" data-act="plc:gift:' + esc(g.id) + ':no">거절 (코인 돌려주기)</button></div>';
+      return head + '<br><button class="btn mint" style="margin-top:6px" data-act="plc:gift:' + esc(g.id) + ':ok">전달 완료</button></div>';
+    }).join('') || '<div class="hint">기다리는 선물 신청이 없어요.</div>';
+    return '<div class="card list"><h3>🎁 선물 신청</h3>' + rows + '</div>';
+  }
+  function setCard(r, q) {
+    var cur = +q.grade, waitG = (r.cmds || []).filter(function (x) { return x.c && x.c.t === 'grade'; }).pop();
+    var btns = grades().map(function (g) { return '<button class="btn ' + (g === cur ? '' : 'ghost') + '" data-act="plc:grade:' + g + '">' + g + '학년</button>'; }).join('');
+    return '<div class="card"><h3>⚙️ 학년</h3><div class="hint">지금 ' + (cur || '?') + '학년 공부 중</div><div class="grid2" style="margin-top:8px">' + btns + '</div>' + (waitG ? '<div class="meta">' + esc(waitG.c.g) + '학년으로 바꾸기를 보냈어요 · 아이가 앱을 열면 반영돼요</div>' : '') +
+      '<div class="hint" style="margin-top:10px">별명·보호자 비밀번호·효과음은 아이 폰에서 바꿔요.</div></div>';
+  }
+  function newsCard(r, q) {
+    var W6 = A.W6 || [];
+    var rows = (q.news || []).map(function (e) {
+      var f = (e.w || []).map(function (t, i) { return t ? '<div class="li"><b>' + esc(W6[i] || '') + '</b> ' + esc(t) + '</div>' : ''; }).join('');
+      var head = '<div class="card"><h3>📰 ' + esc(e.title) + '</h3><div class="meta">' + esc(e.date) + (e.hasPhoto ? ' · 손글씨 사진은 아이 폰에서 볼 수 있어요' : '') + '</div><div class="list">' + f + '</div>';
+      if (pending(r, 'news', e.id)) return head + WAIT + '</div>';
+      var sel = A._plCoin[e.id] || 20;
+      var chips = COINS.map(function (c) { return '<button class="chipbtn ' + (c === sel ? 'on' : '') + '" data-act="plcoin:' + c + ':' + esc(e.id) + '">🪙 ' + c + '</button>'; }).join('');
+      return head + '<input id="plnm-' + esc(e.id) + '" class="field" maxlength="60" placeholder="칭찬 한마디 (선택)"><div class="chips">' + chips + '</div><div style="height:10px"></div><button class="btn mint" data-act="plc:news:' + esc(e.id) + '">도장 찍기</button></div>';
+    }).join('');
+    return rows || '<div class="card"><div class="hint">확인을 기다리는 신문 요약이 없어요.</div></div>';
+  }
+  var opt = A.plTabs;
+  A.plTabs = function () {
+    opt.apply(this, arguments);
+    var r = A._plR, body = document.querySelector('#app .pbody'), cur = A.pltab || 'learn';
+    if (!r || !body || ['gift', 'set', 'news'].indexOf(cur) < 0) return;
+    var q = r.sum && r.sum.v && r.sum.v.req;
+    var empty = body.querySelector('.card .hint'); if (empty && body.children.length === 1 && !body.querySelector('h3')) body.innerHTML = '';
+    if (!q) { body.insertAdjacentHTML('afterbegin', '<div class="card"><div class="hint">아이 폰에서 별빛공부를 한 번 새로 열면 여기서 선물·학년·신문 도장을 할 수 있어요.</div></div>'); return; }
+    var h = cur === 'gift' ? giftCard(r, q) : cur === 'set' ? setCard(r, q) : newsCard(r, q);
+    body.insertAdjacentHTML('afterbegin', h);
+  };
+  A.acts.plcoin = function (a) {
+    var p = a.split(':'), keep = {};
+    [].slice.call(document.querySelectorAll('#app [id^="plnm-"]')).forEach(function (i) { keep[i.id] = i.value; });
+    A._plCoin[p.slice(1).join(':')] = +p[0]; A.acts.pltab('news');
+    Object.keys(keep).forEach(function (k) { var i = document.getElementById(k); if (i) i.value = keep[k]; });
+  };
+  A.acts.plc = function (a) {
+    var p = a.split(':'), par = getPar(); if (!par) return;
+    var c;
+    if (p[0] === 'gift') c = { t: 'gift', id: p[1], no: p[2] === 'no' };
+    else if (p[0] === 'grade') c = { t: 'grade', g: +p[1] };
+    else if (p[0] === 'news') { var m = document.getElementById('plnm-' + p[1]); c = { t: 'news', id: p[1], coins: A._plCoin[p[1]] || 20, msg: m ? m.value.trim().slice(0, 60) : '' }; }
+    if (!c) return;
+    rpc('bb_cmd', { p_code: par.code, p_pkey: par.key, p_id: gid(), p_c: c }).then(function (r) {
+      if (r && r.err) { V.toast(r.err === 'denied' ? '연결이 끊겼어요. 다시 연결해 주세요' : '잠시 뒤에 다시 해 주세요'); return; }
+      V.toast('보냈어요. 아이가 앱을 열면 반영돼요'); A.plView();
+    }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
+  };
 })();
 A.boot();

@@ -61,7 +61,7 @@ A.w6html = function (e) {
   return h;
 };
 
-/* ---------- 따님 화면 ---------- */
+/* ---------- 아이 화면 ---------- */
 A.news = function () {
   A.stopTimer && A.stopTimer();
   var l = S.s.news || [];
@@ -170,7 +170,7 @@ A.pnews = function () {
   var rows = l.slice(0, 30).map(function (e) {
     return '<button class="li newsrow" data-act="pnview:' + e.id + '"><b>' + V.esc(e.title) + '</b> ' + A.badge(e) + '<div class="meta">' + e.date + (e.hasPhoto ? ' · 사진 있음' : '') + '</div></button>';
   }).join('') || '<div class="hint">아직 신문 요약이 없어요.</div>';
-  V.render(V.top('pback', '신문 요약 확인') + '<div class="card list"><h3>따님의 요약</h3>' + rows + '</div>');
+  V.render(V.top('pback', '신문 요약 확인') + '<div class="card list"><h3>아이의 요약</h3>' + rows + '</div>');
 };
 A.pnView = function (id) {
   var e = A.entry(id); if (!e) return A.pnews();
