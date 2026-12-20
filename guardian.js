@@ -15,9 +15,10 @@
     if (S.s.eq && !('cloth' in S.s.eq)) S.s.eq.cloth = '';
   }
 
-  /* 3) 비밀번호 창: 기본 번호 안내 문구 없앰 */
+  /* 3) 비밀번호 창: 아직 처음 번호(1234)를 쓰는 기기만 안내, 보호자가 직접 정했으면 안 보여 줌 */
   A.parent = function (then) {
-    V.pin('보호자 비밀번호', function (v) {
+    var dflt = S.s.pin === '1234' && S.s.setBy !== 'parent';
+    V.pin(dflt ? '보호자 비밀번호 (처음은 1234)' : '보호자 비밀번호', function (v) {
       if (v === S.s.pin) { A.ptab = then || A.ptab || 'link'; A.parentView(); } else V.toast('비밀번호가 달라요');
     });
   };
