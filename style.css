@@ -291,3 +291,18 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .crs .ci { font-size: 22px; }
 .crs .ct b { display: block; font-size: 16px; }
 .crs .ct small { font-family: var(--body); font-size: 12px; color: var(--mute); }
+
+/* 보호자 화면 카테고리(왼쪽) */
+.pbox { display: flex; gap: 10px; align-items: flex-start; }
+.pnav { flex: none; width: 86px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 8px; }
+.pnav button { border: 0; border-radius: 12px; background: rgba(255,255,255,.14); color: #fff; font-family: var(--font); font-size: 13px; line-height: 1.25; padding: 9px 4px; cursor: pointer; word-break: keep-all; min-height: 58px; }
+.pnav button span { display: block; font-size: 20px; margin-bottom: 2px; }
+.pnav button.on { background: #fff; color: var(--ink); }
+.pbody { flex: 1; min-width: 0; }
+@media (min-width: 700px) { .pnav { width: 130px; } .pnav button { font-size: 15px; } }
+/* 상점 장바구니 */
+.cartbar { display: flex; align-items: center; gap: 8px; background: #fff; color: var(--ink); border-radius: 16px; padding: 10px 12px; margin: 10px 0; font-family: var(--font); }
+.cartbar > div { flex: 1; font-size: 16px; }
+.cartbar .meta { font-family: var(--body); font-size: 12px; color: var(--mute); }
+.cartbar .btn { width: auto; padding: 10px 16px; margin: 0; }
+.item.incart { outline: 4px solid #ffc93c; }

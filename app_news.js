@@ -229,5 +229,5 @@ A.pStamp = function (id) {
   });
 })();
 
-A.boot();
+/* 시작은 guardian.js 맨 끝에서 */
 
