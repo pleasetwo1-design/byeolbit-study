@@ -66,10 +66,12 @@ Snd.tick = function () {
     Snd.nt += spb; Snd.step++;
   }
 };
+/* 12/20 사장님: 배경음악 없앰(효과음은 그대로). 다시 켜려면 Snd.OFF = false */
+Snd.OFF = true;
 Snd.music = function (theme) {
   Snd.want = theme;
   var s = S.s;
-  if (!s || !s.music || !Snd.init()) return;
+  if (Snd.OFF || !s || !s.music || !Snd.init()) return;
   if (Snd.theme === theme && Snd.timer) return;
   Snd.stop();
   Snd.theme = theme; Snd.step = 0; Snd.nt = Snd.ctx.currentTime + 0.1;
