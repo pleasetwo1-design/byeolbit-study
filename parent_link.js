@@ -225,6 +225,7 @@
       '<div class="card"><button class="btn ghost" data-act="plview">새로고침</button><div style="height:8px"></div><button class="btn ghost" data-act="plout">이 폰에서 연결 해제</button></div>'
     );
     A._plQuick = quick;
+    if (A.plTabs) A.plTabs();
   }
   A.acts.plsend = function (i) {
     var p = getPar(), t = i === 'x' ? ((document.getElementById('plm') || {}).value || '').trim() : (A._plQuick || [])[+i];

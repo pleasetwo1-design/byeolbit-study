@@ -273,4 +273,33 @@
   var ob = A.boot;
   A.boot = function () { ob.apply(this, arguments); if (!S.s.seenIntro && linked()) A.plView(); };
 })();
+
+/* 12/20 사장님: 부모 폰 화면도 왼쪽 카테고리 탭으로 */
+(function () {
+  var TABS = [['sum', '📚', '요약'], ['learn', '📊', '학습 기록'], ['praise', '💌', '칭찬하기'], ['set', '⚙️', '설정']];
+  function cat(h) {
+    if (!h) return 'set';
+    if (/이번 주|의 별빛공부/.test(h)) return 'sum';
+    if (/칭찬|보낸 메시지/.test(h)) return 'praise';
+    return 'learn';
+  }
+  A.plTabs = function () {
+    var app = document.getElementById('app'); if (!app) return;
+    var top = app.querySelector('.top'), cur = A.pltab || 'sum';
+    var cards = [].slice.call(app.children).filter(function (c) { return c !== top; });
+    A._plHtml = (top ? top.outerHTML : '') + cards.map(function (c) { return c.outerHTML; }).join('');
+    var box = document.createElement('div'), nav = document.createElement('div'), body = document.createElement('div');
+    box.className = 'pbox'; nav.className = 'pnav'; body.className = 'pbody';
+    nav.innerHTML = TABS.map(function (t) { return '<button class="' + (t[0] === cur ? 'on' : '') + '" data-act="pltab:' + t[0] + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
+    cards.forEach(function (c) { var h = c.querySelector('h3'); if (cat(h && h.textContent) === cur) body.appendChild(c); else c.remove(); });
+    box.appendChild(nav); box.appendChild(body); app.appendChild(box);
+  };
+  A.acts.pltab = function (t) {
+    A.pltab = t;
+    var app = document.getElementById('app');
+    if (A._plHtml && app && app.querySelector('.pnav [data-act^="pltab"]')) { app.innerHTML = A._plHtml; A.plTabs(); window.scrollTo(0, 0); } else A.plView();
+  };
+  var ops = A.acts.plsend;
+  if (ops) A.acts.plsend = function () { A.pltab = 'praise'; return ops.apply(this, arguments); };
+})();
 A.boot();
