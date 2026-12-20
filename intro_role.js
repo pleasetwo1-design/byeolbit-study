@@ -29,7 +29,7 @@
     }
     V.render(head('문제를 풀어 몬스터를 물리치고, 별을 모아 나만의 캐릭터를 꾸며요!') +
       '<div class="card"><h3>누가 앱을 열었나요?</h3><div class="grid2">' +
-      '<button class="btn" data-act="introrole:parent">보호자예요</button>' +
+      '<button class="btn" data-act="pwhich">보호자예요</button>' +
       '<button class="btn alt" data-act="introrole:child">학생이에요</button></div></div></div>');
   };
   function keep() { var a = document.getElementById('ip1'), b = document.getElementById('ip2'); if (a) tmp.p1 = a.value.replace(/\D/g, ''); if (b) tmp.p2 = b.value.replace(/\D/g, ''); }

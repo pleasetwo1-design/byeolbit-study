@@ -242,4 +242,35 @@
   var ohome = A.acts.home; A.acts.home = function () { A.cart = []; return ohome.apply(this, arguments); };
   A.acts.shop = function () { A.shop(); };
 })();
+
+/* 12/20 사장님: 부모 폰이면 부모 화면으로 바로 갈 수 있어야 함 */
+(function () {
+  var PAR = 'bb_parent_v1';
+  function linked() { try { return !!JSON.parse(localStorage.getItem(PAR) || 'null'); } catch (e) { return false; } }
+  /* 첫 화면 '보호자예요' → 어느 폰인지 묻기 */
+  A.acts.pwhich = function () {
+    V.render('<div class="intro"><div class="intro-av">' + V.avatar('big') + '</div><h1>별빛공부</h1>' +
+      '<p class="hint light">보호자님, 지금 들고 계신 폰은 누구 폰인가요?</p>' +
+      '<div class="card"><h3>어느 폰인가요?</h3>' +
+      '<button class="btn" data-act="introrole:parent">아이가 쓸 폰이에요</button><div class="hint" style="margin:6px 0 12px">학년·별명·보호자 비밀번호를 정하고 아이가 공부해요.</div>' +
+      '<button class="btn alt" data-act="plview">내(부모) 폰이에요</button><div class="hint" style="margin:6px 0 12px">아이 폰과 연결해서 공부 기록을 봐요. 아이 폰의 \'부모님 연결\'에서 코드를 받아 넣어요.</div>' +
+      '<button class="btn ghost" data-act="introrole:">처음으로</button></div></div>');
+  };
+  /* 아이 정보가 없는 부모 폰에서 ← 누르면 첫 화면으로 */
+  var oh2 = A.acts.home;
+  A.acts.home = function () { if (!S.s.seenIntro) { A.intro(); return; } return oh2.apply(this, arguments); };
+  /* 홈 맨 위: 연결된 부모 폰이면 부모 화면 버튼 */
+  var oh = A.home;
+  A.home = function () {
+    oh.apply(this, arguments);
+    if (!linked()) return;
+    var app = document.getElementById('app'); if (!app || app.querySelector('#pphone')) return;
+    var b = document.createElement('div'); b.id = 'pphone'; b.style.cssText = 'margin:0 0 12px';
+    b.innerHTML = '<button class="btn mint" data-act="plview">👪 부모 화면으로 (아이 기록 보기)</button>';
+    var top = app.querySelector('.top'); if (top && top.nextSibling) app.insertBefore(b, top.nextSibling); else app.insertBefore(b, app.firstChild);
+  };
+  /* 아이 정보 없이 연결만 된 부모 폰은 열면 바로 부모 화면 */
+  var ob = A.boot;
+  A.boot = function () { ob.apply(this, arguments); if (!S.s.seenIntro && linked()) A.plView(); };
+})();
 A.boot();
