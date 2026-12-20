@@ -57,7 +57,7 @@
         weak: w.weak.map(function (t) { return { t: t.t, rate: Math.round(t.rate * 100) }; })
       },
       lastWeek: last ? { r: last.r, w: last.w } : null,
-      req: A.reqData ? A.reqData() : null
+      req: A.reqData && s.link && s.link.cons ? A.reqData() : null
     };
   }
   A.linkSync = function (force) {

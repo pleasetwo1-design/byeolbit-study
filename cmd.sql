@@ -6,6 +6,25 @@ language sql security definer set search_path = public as $$
   on conflict (code, k) do update set ts = now() $$;
 revoke all on function public.bb_plink_touch(text) from public, anon, authenticated;
 
+-- 오래된 것 지우기: 30일 넘게 처리 안 된 선물 신청·신문 글(req)과 명령
+create or replace function public.bb_cleanup() returns void
+language sql security definer set search_path = public as $$
+  update bb_kv set v = v - 'req' where k = 'sum' and ts < now() - interval '30 days' and v ? 'req';
+  delete from bb_kv where k like 'cmd:%' and ts < now() - interval '30 days' $$;
+revoke all on function public.bb_cleanup() from public, anon, authenticated;
+
+-- 보호자 폰: 늘어난 항목(선물 신청·신문 글·처리 내용) 동의. 동의 전에는 아이 폰이 req를 올리지 않음
+create or replace function public.bb_consent(p_code text, p_pkey text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a text;
+begin
+  a := bb_auth(p_code, p_pkey);
+  if a <> 'ok' then return jsonb_build_object('err', a); end if;
+  insert into bb_kv(code, k, v, ts) values (p_code, 'plink', '{"c":2}'::jsonb, now())
+  on conflict (code, k) do update set v = '{"c":2}'::jsonb, ts = now();
+  return jsonb_build_object('err', null);
+end $$;
+
 -- 보호자 폰: 기록 보기 (연결 표시 갱신 추가)
 create or replace function public.bb_parent_get(p_code text, p_pkey text) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -14,7 +33,9 @@ begin
   a := bb_auth(p_code, p_pkey);
   if a <> 'ok' then return jsonb_build_object('err', a); end if;
   perform bb_plink_touch(p_code);
+  perform bb_cleanup();
   select jsonb_build_object('err', null,
+    'consent', exists (select 1 from bb_kv where code = p_code and k = 'plink' and v->>'c' = '2'),
     'sum', (select jsonb_build_object('v', v, 'ts', ts) from bb_kv where code = p_code and k = 'sum'),
     'praises', bb_praises(p_code),
     'cmds', (select coalesce(jsonb_agg(jsonb_build_object('id', substr(k, 5), 'c', v, 'ts', ts) order by ts), '[]'::jsonb) from bb_kv where code = p_code and k like 'cmd:%')) into r;
@@ -28,6 +49,7 @@ declare a text;
 begin
   a := bb_auth(p_code, p_pkey);
   if a <> 'ok' then return jsonb_build_object('err', a); end if;
+  if not exists (select 1 from bb_kv where code = p_code and k = 'plink' and v->>'c' = '2') then return jsonb_build_object('err', 'consent'); end if;
   if length(p_id) < 1 or length(p_id) > 24 or octet_length(p_c::text) > 600 or coalesce(p_c->>'t', '') not in ('gift', 'grade', 'news') then raise exception 'bad input'; end if;
   insert into bb_kv(code, k, v, ts) values (p_code, 'cmd:' || p_id, p_c, now()) on conflict do nothing;
   delete from bb_kv where code = p_code and k like 'cmd:%' and k not in
@@ -43,7 +65,8 @@ declare a text;
 begin
   a := bb_auth(p_code, p_pkey);
   if a <> 'ok' then return jsonb_build_object('err', a); end if;
-  delete from bb_kv where code = p_code and k = 'plink';
+  delete from bb_kv where code = p_code and (k = 'plink' or k like 'cmd:%');
+  update bb_kv set v = v - 'req' where code = p_code and k = 'sum';
   return jsonb_build_object('err', null);
 end $$;
 
@@ -52,6 +75,7 @@ create or replace function public.bb_cmds(p_code text) returns jsonb
 language sql security definer set search_path = public as $$
   select jsonb_build_object(
     'linked', exists (select 1 from bb_kv where code = p_code and k = 'plink' and ts > now() - interval '30 days'),
+    'consent', exists (select 1 from bb_kv where code = p_code and k = 'plink' and v->>'c' = '2' and ts > now() - interval '30 days'),
     'cmds', (select coalesce(jsonb_agg(jsonb_build_object('id', substr(k, 5), 'c', v) order by ts), '[]'::jsonb) from bb_kv where code = p_code and k like 'cmd:%')) $$;
 
 -- 아이 폰: 적용한 명령 지우기
@@ -59,4 +83,4 @@ create or replace function public.bb_cmd_done(p_code text, p_ids text[]) returns
 language sql security definer set search_path = public as $$
   delete from bb_kv where code = p_code and k = any (select 'cmd:' || x from unnest(p_ids) x) $$;
 
-grant execute on function public.bb_parent_get(text, text), public.bb_cmd(text, text, text, jsonb), public.bb_unplink(text, text), public.bb_cmds(text), public.bb_cmd_done(text, text[]) to anon, authenticated;
+grant execute on function public.bb_parent_get(text, text), public.bb_cmd(text, text, text, jsonb), public.bb_unplink(text, text), public.bb_consent(text, text), public.bb_cmds(text), public.bb_cmd_done(text, text[]) to anon, authenticated;

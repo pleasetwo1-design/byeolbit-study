@@ -156,7 +156,7 @@
   var ogh = A.giftHtml;
   A.giftHtml = function () {
     return ogh() + '<div class="card"><h3>✍️ 직접 적어서 요청하기</h3><div class="hint">목록에 없는 선물을 적어서 부모님께 부탁해요. 🪙 ' + WISH + ' 코인이 들어요. 들어줄지는 부모님이 정해요. 안 들어주면 코인은 돌려받아요.</div>' +
-      '<input id="wish" class="field" maxlength="30" placeholder="예: 핸드폰 바꾸기"><button class="btn" data-act="wish">요청하기</button></div>';
+      '<input id="wish" class="field" maxlength="30" placeholder="예: 핸드폰 바꾸기"><div class="hint" style="margin:-4px 0 8px">이름, 학교, 전화번호는 적지 마세요.</div><button class="btn" data-act="wish">요청하기</button></div>';
   };
   A.acts.wish = function () {
     var t = ((document.getElementById('wish') || {}).value || '').trim(), s = S.s;
@@ -347,7 +347,8 @@
     var l = S.s && S.s.link; if (!l || !CFG.url) return Promise.resolve();
     return rpc('bb_cmds', { p_code: l.code }).then(function (r) {
       if (!r) return;
-      var was = !!l.pl, ids = []; l.pl = !!r.linked; l.done = l.done || [];
+      var was = !!l.pl, wasC = !!l.cons, ids = []; l.pl = !!r.linked; l.cons = !!r.consent; l.done = l.done || [];
+      if (l.cons !== wasC && A.linkSync) A.linkSync(true);
       (r.cmds || []).forEach(function (x) {
         if (l.done.indexOf(x.id) < 0) { try { apply(x.c || {}); } catch (e) {} l.done.push(x.id); }
         ids.push(x.id);
@@ -420,11 +421,25 @@
     }).join('');
     return rows || '<div class="card"><div class="hint">확인을 기다리는 신문 요약이 없어요.</div></div>';
   }
+  function consentCard() {
+    return '<div class="card"><h3>📝 보호자 동의</h3><div class="hint" style="line-height:1.6">부모 폰에서 선물·학년·신문 도장을 처리하려면 아래 정보가 서버(Supabase, 서울)에 저장돼요. 목적은 보호자 확인뿐이에요.</div>' +
+      '<div class="li">① 확인을 기다리는 선물 신청(선물 이름, 코인, 아이가 직접 적은 요청 글)</div><div class="li">② 확인을 기다리는 신문 요약 글(육하원칙 칸의 글, 사진은 보내지 않아요)</div><div class="li">③ 부모 폰에서 보낸 처리 내용(들어주기·거절, 학년, 도장과 칭찬 한마디)</div>' +
+      '<div class="hint" style="line-height:1.6;margin:8px 0">처리하면 바로 지워지고, 처리하지 않은 것은 30일 뒤 자동으로 지워져요. 이 폰에서 연결을 해제하면 바로 지워져요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>' +
+      '<button class="btn mint" data-act="plconsent">동의하고 쓰기</button></div>';
+  }
+  A.acts.plconsent = function () {
+    var par = getPar(); if (!par) return;
+    rpc('bb_consent', { p_code: par.code, p_pkey: par.key }).then(function (r) {
+      if (r && r.err) { V.toast('잠시 뒤에 다시 해 주세요'); return; }
+      V.toast('동의했어요. 아이가 앱을 한 번 열면 목록이 보여요'); A.plView();
+    }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
+  };
   var opt = A.plTabs;
   A.plTabs = function () {
     opt.apply(this, arguments);
     var r = A._plR, body = document.querySelector('#app .pbody'), cur = A.pltab || 'learn';
     if (!r || !body || ['gift', 'set', 'news'].indexOf(cur) < 0) return;
+    if (!r.consent) { body.insertAdjacentHTML('afterbegin', consentCard()); return; }
     var q = r.sum && r.sum.v && r.sum.v.req;
     var empty = body.querySelector('.card .hint'); if (empty && body.children.length === 1 && !body.querySelector('h3')) body.innerHTML = '';
     if (!q) { body.insertAdjacentHTML('afterbegin', '<div class="card"><div class="hint">아이 폰에서 별빛공부를 한 번 새로 열면 여기서 선물·학년·신문 도장을 할 수 있어요.</div></div>'); return; }
@@ -445,7 +460,7 @@
     else if (p[0] === 'news') { var m = document.getElementById('plnm-' + p[1]); c = { t: 'news', id: p[1], coins: A._plCoin[p[1]] || 20, msg: m ? m.value.trim().slice(0, 60) : '' }; }
     if (!c) return;
     rpc('bb_cmd', { p_code: par.code, p_pkey: par.key, p_id: gid(), p_c: c }).then(function (r) {
-      if (r && r.err) { V.toast(r.err === 'denied' ? '연결이 끊겼어요. 다시 연결해 주세요' : '잠시 뒤에 다시 해 주세요'); return; }
+      if (r && r.err) { V.toast(r.err === 'denied' ? '연결이 끊겼어요. 다시 연결해 주세요' : r.err === 'consent' ? '먼저 보호자 동의를 해 주세요' : '잠시 뒤에 다시 해 주세요'); return; }
       V.toast('보냈어요. 아이가 앱을 열면 반영돼요'); A.plView();
     }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
   };

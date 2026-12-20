@@ -81,7 +81,7 @@ A.newsNew = function () {
   V.render(
     V.top('news', '새 요약') +
     '<div class="card"><h3>기사 제목</h3><input id="nt" class="field" maxlength="50" placeholder="신문 기사 제목"></div>' +
-    '<div class="card"><h3>육하원칙으로 정리해요</h3><div class="hint">알고 있는 것만 적어도 괜찮아요.</div><div style="height:6px"></div>' + inputs + '</div>' +
+    '<div class="card"><h3>육하원칙으로 정리해요</h3><div class="hint">알고 있는 것만 적어도 괜찮아요. 이름, 학교, 전화번호는 적지 마세요.</div><div style="height:6px"></div>' + inputs + '</div>' +
     '<div class="card"><h3>손글씨 요약 사진</h3><div class="hint">공책에 쓴 요약을 사진으로 찍어요.</div><div style="height:8px"></div>' +
     '<div class="grid2"><label class="btn alt filebtn">📷 사진 찍기<input id="np1" type="file" accept="image/*" capture="environment"></label>' +
     '<label class="btn ghost filebtn">🖼️ 앨범에서 고르기<input id="np2" type="file" accept="image/*"></label></div>' +
