@@ -29,8 +29,7 @@
     mig();
     oh.apply(this, arguments);
     var b = document.querySelector('#plbtn');
-    if (b) b.innerHTML = '<button class="mini" style="padding:10px 14px;min-height:38px;font-size:15px" data-act="plink">👪 부모님 연결</button>' +
-      ' <button class="mini" style="padding:10px 14px;min-height:38px;font-size:15px" data-act="kidset">⚙️ 설정</button>';
+    if (b) b.innerHTML = '<button class="mini" style="padding:10px 14px;min-height:38px;font-size:15px" data-act="kidset">⚙️ 설정</button>';
   };
   A.acts.plink = function () { A.parent('link'); };
   A.acts.kidset = function () {

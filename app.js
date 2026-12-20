@@ -90,7 +90,7 @@ A.home = function () {
     '<button class="sub-tile" data-act="reading"><span>📖</span>독서<small>기록 · 타이머</small></button>' +
     '<button class="sub-tile" data-act="wrong"><span>🗒️</span>오답 복습<small>오늘 할 문제 ' + due + '개</small></button>' +
     '<button class="sub-tile" data-act="coll"><span>🏅</span>도감과 칭호<small>칭호 ' + s.titles.length + '/' + R.titles.length + '</small></button></div>' +
-    '<div class="grid2 m6"><button class="btn alt" data-act="shop">🛍️ 꾸미기 상점</button><button class="btn ghost" data-act="parent">👪 보호자</button></div></div>'
+    '<div class="grid2 m6"><button class="btn alt" data-act="shop">🛍️ 꾸미기 상점</button><button class="btn ghost" data-act="plink">👪 부모님 연결</button></div></div>'
   );
 };
 

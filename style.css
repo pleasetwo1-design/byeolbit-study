@@ -1,3 +1,5 @@
+/* 12/20 코인 그림(🪙)이 윈도우 일부에서 네모로 깨져서, 이 글자 하나만 담은 작은 글꼴을 씀 */
+@font-face{font-family:"BBCoin";src:url(data:font/woff2;base64,d09GMgABAAAAAAJUAAwAAAAABRgAAAIIAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIiQjGgZgAFAKhCCDZAE2AiQDDgsOAAQgBV0HPxv1A0AeBW5rc5W8qlRBa4HzoVy5iOLH2M++e4hJIopW6xY6IRJCohIKWSxk+//nj+W7xhxeVtKi26rBR0cDOzta0Rqj+Tcfoikz+Mems++7pu5kZVNnKuWlaoFfwy9PEJb4OsX0c1lBcOAIdjM+05bVLYTf3q5CMIl5XdA1lJz6gMSFqny3E/eXaGeE5vtBqr4wewZ0CDU6M+D/QI0gsTkwA+62Yu3uuhJPo/6xbnm4afAfsR+MG9YliHyfG9JlkLrDB/CIZ0AHRKOp5KV5Dsf+cxUOhyUSCQRCoVjM5nKpdDoej8/X69Vutz0eD4eDwWjU6nQqtVpuR8wACiwYMGFDBQs2auyYMWJF6TGZ8wxJZJBJMrHEllxmGSWF+Zt0F4uFYqlQLpWtqzHTMX3k3bJ+T9JW29urWtL9uuV9hH5syowbmj7JyUNMtf0WPXlx9R417p6f7xpHva6Xk+jbtorvgoOZWNNE7StF/ZUsD3u9YTn5tb6Q+qpNNFHoiu0kvyfDL9plk9CT568MR5+11rfx8wCCcPB2UWwmO/6Hq74An1chlu53+786ax9AaSD8xfgr78jkCCTJpeRVbHmKG4JB+wIa1LvTm6QWkGQopkb6iBg3sZY1k1Yuff7h3qH5Yd8BfHz8hvUaktOp26QBrcZgYbVB0lLpGchgvxvuHcIOaARtR4cd0AM=) format("woff2");unicode-range:U+1FA99;font-display:block}
 /* 별빛 공부 퀘스트: 밤하늘 무대 위의 연습생 느낌. 한 화면에 한 가지 일만 하도록 구성 */
 :root {
   --bg: #1b1740;
@@ -10,8 +12,8 @@
   --mint: #3ddcb0;
   --bad: #ff6b6b;
   --line: #e6e1fb;
-  --font: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-  --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font: "BBCoin", "Jua", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --body: "BBCoin", "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; }
