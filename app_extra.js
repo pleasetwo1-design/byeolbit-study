@@ -171,7 +171,7 @@ A.acts = {
   stage: function (id) { A.stageIntro(id); },
   go: function (id) { A.startStage(id); },
   pick: A.pick, next: A.next,
-  quit: function () { A.B = null; var w = null; A.map(); },
+  quit: function () { /* 싸우는 중 ← : 하던 월드의 스테이지 목록으로(복습·특수 모드는 홈) */ var B = A.B, st = B && B.stage, w = st && st.world && W.world(st.world); A.B = null; if (B && B.mode === 'stage' && w) A.world(st.world); else A.home(); },
   say: function () { var q = A.B && A.B.q; if (q && q.say) V.say(q.say); },
   coll: function () { A.coll(); }, ctab: function (t) { A.ctab = t; A.coll(); }, card: function (id) { A.card(id); },
   claimweek: function () { var c = R.claimWeek(); if (c) { S.save(); V.beep('win'); V.toast('주간 보상 🪙' + c + ' 받았어요!'); } A.home(); },
