@@ -276,22 +276,24 @@
 
 /* 12/20 사장님: 부모 폰 화면도 왼쪽 카테고리 탭으로 */
 (function () {
-  var TABS = [['sum', '📚', '요약'], ['learn', '📊', '학습 기록'], ['praise', '💌', '칭찬하기'], ['set', '⚙️', '설정']];
+  /* 아이 폰 보호자 화면과 같은 탭·같은 순서(사장님 12/21 '같은 양식으로') */
+  var TABS = [['link', '👪', '아이 폰과 연결'], ['gift', '🎁', '선물·칭찬'], ['set', '⚙️', '설정'], ['news', '📰', '신문 요약'], ['learn', '📊', '학습 활동']];
+  var EMPTY = { set: '학년 바꾸기와 보호자 비밀번호는 아이 폰의 보호자 화면(부모님 연결)에서 바꿔요.', news: '신문 요약 확인과 도장은 아이 폰의 보호자 화면(부모님 연결)에서 해요.', gift: '아이 폰과 연결하면 칭찬을 보낼 수 있어요.' };
   function cat(h) {
-    if (!h) return 'set';
-    if (/이번 주|의 별빛공부/.test(h)) return 'sum';
-    if (/칭찬|보낸 메시지/.test(h)) return 'praise';
+    if (!h) return 'link';
+    if (/칭찬|보낸 메시지/.test(h)) return 'gift';
     return 'learn';
   }
   A.plTabs = function () {
     var app = document.getElementById('app'); if (!app) return;
-    var top = app.querySelector('.top'), cur = A.pltab || 'sum';
+    var top = app.querySelector('.top'), cur = A.pltab || 'learn';
     var cards = [].slice.call(app.children).filter(function (c) { return c !== top; });
     A._plHtml = (top ? top.outerHTML : '') + cards.map(function (c) { return c.outerHTML; }).join('');
     var box = document.createElement('div'), nav = document.createElement('div'), body = document.createElement('div');
     box.className = 'pbox'; nav.className = 'pnav'; body.className = 'pbody';
     nav.innerHTML = TABS.map(function (t) { return '<button class="' + (t[0] === cur ? 'on' : '') + '" data-act="pltab:' + t[0] + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
     cards.forEach(function (c) { var h = c.querySelector('h3'); if (cat(h && h.textContent) === cur) body.appendChild(c); else c.remove(); });
+    if (!body.children.length) body.innerHTML = '<div class="card"><div class="hint">' + (EMPTY[cur] || '아직 내용이 없어요.') + '</div></div>';
     box.appendChild(nav); box.appendChild(body); app.appendChild(box);
   };
   A.acts.pltab = function (t) {
@@ -300,6 +302,6 @@
     if (A._plHtml && app && app.querySelector('.pnav [data-act^="pltab"]')) { app.innerHTML = A._plHtml; A.plTabs(); window.scrollTo(0, 0); } else A.plView();
   };
   var ops = A.acts.plsend;
-  if (ops) A.acts.plsend = function () { A.pltab = 'praise'; return ops.apply(this, arguments); };
+  if (ops) A.acts.plsend = function () { A.pltab = 'gift'; return ops.apply(this, arguments); };
 })();
 A.boot();
