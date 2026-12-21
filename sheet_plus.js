@@ -18,7 +18,7 @@
   /* 아이 폰: 기기 기록에서 약한 단원 */
   A.weakList = function () {
     var out = [];
-    Object.keys(S.s.stats || {}).forEach(function (k) { var x = S.s.stats[k]; if (x.r + x.w >= 10) out.push({ t: x.topic, r: x.r, w: x.w }); });
+    Object.keys(S.s.stats || {}).forEach(function (k) { var x = S.s.stats[k]; if (x.r + x.w >= 10 && x.r / (x.r + x.w) < 0.8) out.push({ t: x.topic, r: x.r, w: x.w }); });
     return out.sort(function (a, b) { return rate(a) - rate(b); }).slice(0, 3);
   };
   function cardHtml(list, few) {
@@ -26,7 +26,7 @@
     var rows = list.filter(function (t) { return m[t.t]; }).map(function (t) {
       return '<button class="li sheetrow" data-act="sheet:' + encodeURIComponent(t.t) + '"><b>' + V.esc(t.t) + '</b> <span class="hint">' + Math.round(rate(t) * 100) + '%</span><div class="meta">🖨️ 20문제 연습지 만들기</div></button>';
     }).join('');
-    return '<div class="card list"><h3>🖨️ 약한 단원 연습지</h3>' + (rows || '<div class="hint">' + (few ? '단원마다 10문제 넘게 풀면 약한 단원을 골라 줄게요.' : '아직 고를 단원이 없어요.') + '</div>') +
+    return '<div class="card list"><h3>🖨️ 약한 단원 연습지</h3>' + (rows || '<div class="hint">' + (few ? '단원마다 10문제 넘게 풀면 정답률 80%가 안 되는 단원을 골라 줄게요.' : '아직 고를 단원이 없어요.') + '</div>') +
       '<div class="hint" style="margin-top:6px">A4 1장 문제 + 정답지. 인쇄 창에서 \'PDF로 저장\'도 돼요.</div></div>';
   }
   /* 인쇄용 화면 */
@@ -74,7 +74,7 @@
     var sm = r.sum && r.sum.v; if (!sm) return;
     var g = +sm.grade, mine = S.s.grade || W.grade;
     if (g && g !== W.grade) W.useGrade(g);
-    var l = (sm.weak || []).filter(function (t) { return t.r + t.w >= 10; }).slice(0, 3);
+    var l = (sm.weak || []).filter(function (t) { return t.r + t.w >= 10 && t.r / (t.r + t.w) < 0.8; }).slice(0, 3);
     body.insertAdjacentHTML('beforeend', cardHtml(l, !l.length));
     A._sheetMine = mine;
   };
