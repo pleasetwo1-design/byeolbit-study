@@ -81,6 +81,8 @@
     var wait = w ? (w.c.clear ? '목표 지우기를 보냈어요' : '목표(정답 ' + w.c.n + '개 → 🪙' + w.c.c + ')를 보냈어요') + ' · 아이가 앱을 열면 반영돼요' : '';
     var g = q.goal && q.goal.wk === S.weekKey() ? q.goal : null;
     body.insertAdjacentHTML('afterbegin', card(g, g ? g.p : 0, 'plgoal:set', 'plgoal:clear', wait));
+    var seen = false; try { seen = !!localStorage.getItem('bb_goal_note'); } catch (e) {}
+    if (!seen) body.insertAdjacentHTML('afterbegin', '<div class="card" id="gnote"><div class="hint" style="line-height:1.6">📢 \'이번 주 목표\' 기능이 생겨서, 목표의 숫자(정답 개수·보상 코인·진행 개수)도 다른 처리 내용과 함께 서버에 저장돼요. 지우는 규칙은 같아요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div><div style="height:8px"></div><button class="btn ghost" data-act="gnoteok">확인했어요</button></div>');
   };
   function send(c) {
     var CFG = window.SYNC_CFG || {}, par = null; try { par = JSON.parse(localStorage.getItem(PAR) || 'null'); } catch (e) {}
@@ -96,6 +98,7 @@
   Object.assign(A.acts, {
     gsel: function (a) { var p = a.split(':'); A._gsel = A._gsel || { n: 30, c: 300 }; A._gsel[p[0]] = +p[1]; if (document.querySelector('#app [data-act^="pltab:"]')) A.acts.pltab('gift'); else A.parentView(); },
     gset: function () { var s = A._gsel || { n: 30, c: 300 }; A.goalSet(s.n, s.c, 'kid'); V.toast('이번 주 목표를 정했어요'); A.parentView(); },
+    gnoteok: function () { try { localStorage.setItem('bb_goal_note', '1'); } catch (e) {} var n = document.getElementById('gnote'); if (n) n.remove(); },
     gclr: function () { A.goalClear(); V.toast('목표를 지웠어요'); A.parentView(); },
     plgoal: function (a) { var s = A._gsel || { n: 30, c: 300 }; send(a === 'clear' ? { t: 'goal', clear: true } : { t: 'goal', n: s.n, c: s.c }); }
   });
