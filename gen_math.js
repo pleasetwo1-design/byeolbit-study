@@ -8,13 +8,13 @@ G.divisor = function () {
   var divs = [], non = [];
   for (var i = 1; i <= n; i++) { if (n % i === 0) divs.push(i); else if (i < n) non.push(i); }
   var c = G.pick(non);
-  return G.mk('math', '약수와 배수', n + '의 약수가 <b>아닌</b> 것은?', c, G.shuffle(divs), '① 약수는 나누어떨어지게 하는 수예요.<br>② ' + n + ' ÷ ' + c + ' = ' + Math.floor(n / c) + ' … ' + (n % c) + ' 로 나머지가 ' + (n % c) + '이라서 ' + c + '은 ' + n + '의 약수가 아니에요.<br>💡 나머지가 0이면 약수, 0이 아니면 약수가 아니에요. ' + n + '의 약수: ' + divs.join(', '));
+  return G.mk('math', '약수와 배수', n + '의 약수가 <b>아닌</b> 것은?', c, G.shuffle(divs), '① 약수는 나누어떨어지게 하는 수예요.<br>② ' + n + ' ÷ ' + c + ' = ' + Math.floor(n / c) + ' … ' + (n % c) + ' → 나머지가 ' + (n % c) + '이라서 ' + c + '은 ' + n + '의 약수가 아니에요.<br>💡 나머지가 0이면 약수, 0이 아니면 약수가 아니에요. ' + n + '의 약수: ' + divs.join(', '));
 };
 G.multiple = function () {
   var k = G.lv(G.rnd(2, 5), G.rnd(3, 9), G.rnd(6, 13)), i, mult = [];
   for (i = 1; i <= 9; i++) mult.push(k * i);
   var c = k * G.rnd(2, 9) + G.rnd(1, k - 1);
-  return G.mk('math', '약수와 배수', k + '의 배수가 <b>아닌</b> 것은?', c, G.shuffle(mult), '① 배수는 ' + k + '에 1, 2, 3, …을 곱한 수예요: ' + mult.slice(0, 5).join(', ') + ', …<br>② ' + c + ' ÷ ' + k + ' = ' + Math.floor(c / k) + ' … ' + (c % k) + ' 로 나머지가 있어서 배수가 아니에요.');
+  return G.mk('math', '약수와 배수', k + '의 배수가 <b>아닌</b> 것은?', c, G.shuffle(mult), '① 배수는 ' + k + '에 1, 2, 3, …을 곱한 수예요: ' + mult.slice(0, 5).join(', ') + ', …<br>② ' + c + ' ÷ ' + k + ' = ' + Math.floor(c / k) + ' … ' + (c % k) + ' → 나머지가 있어서 배수가 아니에요.');
 };
 G.gcdQ = function () {
   var g = G.pick(G.lv([2, 3], [2, 3, 4, 5, 6], [4, 6, 7, 8, 9]));
