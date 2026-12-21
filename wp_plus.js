@@ -35,9 +35,10 @@
     var k = G.rnd(4, 9), per = G.rnd(5, 12), r = G.rnd(1, k - 1), n = k * per + r, who = G.pick(['사탕', '구슬', '스티커']);
     var ask = G.pick(['한 명이 받는 ' + who, '남는 ' + who]);
     var ans = ask.indexOf('남는') === 0 ? r : per;
-    return mk(who + ' ' + n + '개를 ' + k + '명에게 똑같이 나누어 주려고 해요. <b>' + ask + '</b>는 몇 개일까요?',
+    var nun = (who.charCodeAt(who.length - 1) - 0xAC00) % 28 ? '은' : '는';
+    return mk(who + ' ' + n + '개를 ' + k + '명에게 똑같이 나누어 주려고 해요. <b>' + ask + '</b>' + nun + ' 몇 개일까요?',
       ans + '개', [per + 1, r + 1, k, Math.floor(n / (k + 1))].map(function (x) { return x + '개'; }),
-      '① ' + n + ' ÷ ' + k + ' = ' + per + ' … ' + r + '<br>② 한 명이 받는 ' + who + '는 ' + per + '개, 남는 ' + who + '는 ' + r + '개예요.');
+      '① ' + n + ' ÷ ' + k + ' = ' + per + ' … ' + r + '<br>② 한 명이 받는 ' + who + nun + ' ' + per + '개, 남는 ' + who + nun + ' ' + r + '개예요.');
   });
   g4.push(function () { /* 시간 계산 */
     var sh = G.rnd(1, 4), sm = G.pick([10, 20, 30, 40, 50]), lh = G.rnd(1, 2), lm = G.pick([20, 30, 40, 50]);
