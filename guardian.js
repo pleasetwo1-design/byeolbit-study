@@ -341,7 +341,7 @@
       var e = A.entry && A.entry(c.id); if (!e || e.status === 'ok') return;
       e.msg = String(c.msg || '').slice(0, 60); e.coins = COINS.indexOf(+c.coins) >= 0 ? +c.coins : 20;
       e.status = 'ok'; e.seen = false; S.addCoins(e.coins); if (window.R && R.check) R.check();
-    }
+    } else if (A.cmdExt) A.cmdExt(c);
   }
   A.cmdSync = function () {
     var l = S.s && S.s.link; if (!l || !CFG.url) return Promise.resolve();
@@ -423,7 +423,7 @@
   }
   function consentCard() {
     return '<div class="card"><h3>📝 보호자 동의</h3><div class="hint" style="line-height:1.6">부모 폰에서 선물·학년·신문 도장을 처리하려면 아래 정보가 서버(Supabase, 서울)에 저장돼요. 목적은 보호자 확인뿐이에요.</div>' +
-      '<div class="li">① 확인을 기다리는 선물 신청(선물 이름, 코인, 아이가 직접 적은 요청 글)</div><div class="li">② 확인을 기다리는 신문 요약 글(육하원칙 칸의 글, 사진은 보내지 않아요)</div><div class="li">③ 부모 폰에서 보낸 처리 내용(들어주기·거절, 학년, 도장과 칭찬 한마디)</div>' +
+      '<div class="li">① 확인을 기다리는 선물 신청(선물 이름, 코인, 아이가 직접 적은 요청 글)</div><div class="li">② 확인을 기다리는 신문 요약 글(육하원칙 칸의 글, 사진은 보내지 않아요)</div><div class="li">③ 부모 폰에서 보낸 처리 내용(들어주기·거절, 학년, 도장과 칭찬 한마디, 이번 주 목표)</div>' +
       '<div class="hint" style="line-height:1.6;margin:8px 0">처리하면 바로 지워지고, 처리하지 않은 것은 30일 뒤 자동으로 지워져요. 이 폰에서 연결을 해제하면 바로 지워져요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>' +
       '<button class="btn mint" data-act="plconsent">동의하고 쓰기</button></div>';
   }
@@ -465,4 +465,5 @@
     }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
   };
 })();
-A.boot();
+
+/* 시작은 boot.js(맨 마지막)에서 */
