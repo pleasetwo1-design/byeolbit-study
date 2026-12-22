@@ -135,7 +135,7 @@ A.parentView = function () {
     '<button class="btn alt" data-act="setinfo">저장</button><div style="height:10px"></div>' +
     '<button class="btn ghost" data-act="togglesound">효과음 ' + (s.sound ? '끄기' : '켜기') + '</button><div style="height:10px"></div>' +
     '<button class="btn ghost" data-act="reset">모든 기록 지우기</button>' +
-    '<p class="hint" style="margin-top:12px">기록은 이 기기 안에 저장돼요(부모 연결을 켠 경우만 별명·학습 통계가 서버로 올라가요). <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p></div>'
+    '<p class="hint" style="margin-top:12px">기록은 이 기기 안에 저장돼요(부모 연결을 켠 경우만 별명·학습 통계가 서버로 올라가요). <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a><br>일부 그림은 AI 도구로 만들었습니다.</p></div>'
   );
 };
 A.giftAdmin = function () {
