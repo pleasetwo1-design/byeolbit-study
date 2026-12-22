@@ -81,6 +81,7 @@
     return '<g transform="translate(0 ' + y + ')">' + Art.hats[id] + '</g>';
   }
   Art.clothes = CL;
+  Art.hatSeat = SEAT;
   Art.avatar = function (eq, cls) {
     eq = eq || S.s.eq;
     var pet = Art.pets[eq.pet] || Art.pets['pet-rabbit'], ph = eq.side === 'side-phones';
