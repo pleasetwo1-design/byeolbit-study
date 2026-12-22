@@ -11,15 +11,16 @@
   /* 영어 음성이 없는 기기에서는 듣고 고르기를 내지 않아요 */
   function canHear() { return !!(window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined' && V.enVoice()); }
 
+  function near(a, b) { return BANK.vocaNear.some(function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); }); }
   function exp(it) { return it[0] + ' = ' + it[1] + '<br>예문: ' + it[2] + '<br>뜻: ' + it[3]; }
-  function others(s, i, k) { var o = []; for (var j = s.lo; j < s.hi; j++) if (j !== i) o.push(BANK.voca[j]); return G.shuffle(o).map(function (x) { return x[k]; }); }
+  function others(s, i, k) { var o = []; for (var j = s.lo; j < s.hi; j++) if (j !== i && !near(BANK.voca[i][0], BANK.voca[j][0])) o.push(BANK.voca[j]); return G.shuffle(o).map(function (x) { return x[k]; }); }
   function whyOf(s, k) { var w = {}; for (var j = s.lo; j < s.hi; j++) { var x = BANK.voca[j]; w[x[k]] = x[0] + ' = ' + x[1]; } return w; }
 
   G.vocaQ = function (s, i, kind) {
     var it = BANK.voca[i], q, ex = { say: it[0], ik: 'voca:' + i };
     if (kind === 'spell') {
       ex.sayAfter = true; ex.spell = it[0];
-      q = G.mk('english', '영어 단어', '<span class="big vko">' + it[1] + '</span><div class="sub">글자를 차례로 눌러 영어 단어를 만들어요</div><div class="vex">' + it[2].replace(new RegExp('\\b' + it[0] + '\\b', 'i'), '____') + '</div>', it[0], [], '', ex);
+      q = G.mk('english', '영어 단어', '<span class="big vko">' + it[1] + '</span><div class="sub">글자를 눌러 단어를 만들어요</div><div class="vex">' + it[2].replace(new RegExp('\\b' + it[0] + '\\b', 'i'), '____') + '</div>', it[0], [], '', ex);
     } else if (kind === 'listen') {
       ex.auto = true; ex.why = whyOf(s, 0);
       q = G.mk('english', '영어 단어', '<div class="sub vq">소리를 듣고 알맞은 단어를 골라요</div><details class="vhint"><summary>소리가 안 들려요</summary>뜻: ' + it[1] + '</details>', it[0], others(s, i, 0), '', ex);
@@ -44,9 +45,10 @@
 
   A.voca = function () {
     Snd.music('home');
-    var cards = sets().map(function (s) {
-      var k = known(s), n = s.hi - s.lo;
-      return '<button class="wcard" data-act="vset:' + s.id + '"><div class="wscene wread">' + s.ico + '</div><div class="wtxt"><b>' + s.name + '</b><small>' + s.lv + ' · 단어 ' + n + '개</small><div class="wprog"><div style="width:' + Math.round(k / n * 100) + '%"></div></div><small>외운 단어 ' + k + '/' + n + '</small></div></button>';
+    var lv = '', cards = sets().map(function (s) {
+      var k = known(s), n = s.hi - s.lo, hd = s.lv === lv ? '' : '<h3 class="wh">' + s.lv + ' 단어</h3>';
+      lv = s.lv;
+      return hd + '<button class="wcard" data-act="vset:' + s.id + '"><div class="wscene wread">' + s.ico + '</div><div class="wtxt"><b>' + s.name + '</b><small>단어 ' + n + '개</small><div class="wprog"><div style="width:' + Math.round(k / n * 100) + '%"></div></div><small>외운 단어 ' + k + '/' + n + '</small></div></button>';
     }).join('');
     V.render(V.top('world:english', '영어 단어장') + '<div class="card vsum"><b>외운 단어 ' + total() + '개</b><small>뜻 고르기, 듣고 고르기, 철자 넣기까지 맞히면 외운 단어가 돼요.</small></div><div class="wlist">' + cards + '</div>');
   };
@@ -60,7 +62,7 @@
   };
   A.vocaGo = function (id) {
     var s = setOf(id); if (!s) return;
-    var ids = plan(s), st = { id: 'voca-' + s.id, name: '단어 · ' + s.name, mon: ['단어펭귄', 'round'], world: 'english', boss: false, n: ids.length };
+    var ids = plan(s), st = { id: 'voca-' + s.id, name: s.name, mon: ['단어펭귄', 'round'], world: 'english', boss: false, n: ids.length };
     var list = ids.map(function (i) { var p = step(i); return G.vocaQ(s, i, p === 0 ? 'mean' : p === 1 ? (canHear() ? 'listen' : 'word') : 'spell'); });
     A.B = { stage: st, mode: 'voca', set: s.id, list: list, n: list.length, i: 0, hearts: HEARTS, maxHearts: HEARTS, hp: list.length, ok: 0, coins: 0, xp: 0, combo: 0, maxCombo: 0, q: null, seen: {}, picked: false, prevLv: S.level() };
     S.touch();
@@ -78,7 +80,7 @@
   }
   function drawSpell() {
     var box = document.getElementById('choices'); if (!box || !SP) return;
-    var full = SP.put.length === SP.w.length, h = '<div class="vslots">';
+    var full = SP.put.length === SP.w.length, h = '<div class="vslots' + (SP.w.length > 9 ? ' long' : '') + '">';
     for (var i = 0; i < SP.w.length; i++) h += '<span class="vslot' + (SP.mark ? (SP.t[SP.put[i]] === SP.w[i] ? ' ok' : ' no') : '') + '">' + (i < SP.put.length ? SP.t[SP.put[i]] : '') + '</span>';
     h += '</div>';
     if (!SP.mark) h += '<div class="vtiles">' + SP.t.map(function (c, k) { return '<button class="vtile" data-act="vput:' + k + '"' + (SP.put.indexOf(k) >= 0 || full ? ' disabled' : '') + '>' + c + '</button>'; }).join('') + '</div>' +
@@ -132,10 +134,10 @@
     '.vsay{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:#efeaff;font-size:18px;cursor:pointer}' +
     '.vw{flex:1;min-width:0}.vw b{display:block;font-size:19px}.vw small{color:var(--mute);font-size:14px}' +
     '.vdots{display:flex;gap:5px}.vdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.vdots i.on{background:var(--mint)}' +
-    '.vex{margin-top:8px;font-size:17px;text-align:center}.arow .hearts{white-space:nowrap}.vhint{font-size:15px;color:var(--mute);margin-top:8px;text-align:center}.vhint summary{cursor:pointer;padding:6px}' +
+    '.vex{margin-top:8px;font-size:17px;text-align:center}.vhint{font-size:15px;color:var(--mute);margin-top:8px;text-align:center}.vhint summary{cursor:pointer;padding:6px}' +
     '.vslots{display:flex;justify-content:center;gap:5px;margin:4px 0 14px}' +
     '#app .qbox .vko{font-size:28px;line-height:1.35;word-break:keep-all}#app .vko~.sub,.vq{text-align:center}.vslot{flex:0 1 34px;min-width:0;height:44px;border-radius:10px;background:#fff;border:2px solid var(--line);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:23px}' +
-    '.vslot.ok{background:#d9fbef;border-color:var(--mint)}.vslot.no{background:#ffe3e3;border-color:var(--bad)}' +
+    '.vslots.long{gap:3px}.vslots.long .vslot{font-size:19px}.vslot.ok{background:#d9fbef;border-color:var(--mint)}.vslot.no{background:#ffe3e3;border-color:var(--bad)}' +
     '.vtiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}' +
     '.vtile{width:48px;height:48px;border:0;border-radius:14px;background:#fff;color:var(--ink);font-size:23px;font-family:var(--body);box-shadow:0 4px 0 rgba(0,0,0,.16);cursor:pointer}' +
     '.vtile[disabled]{opacity:.3;box-shadow:none}#choices .btn[disabled]{opacity:.45}';
