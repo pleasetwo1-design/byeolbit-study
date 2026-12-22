@@ -5,6 +5,8 @@ window.APP_CFG = {
     { g: 5, ready: true },
     { g: 6, ready: true }
   ],
+  parentGift: false,  /* 부모 폰의 약속·깜짝 선물. goal.sql을 서버에 적용하고 방침·동의 문구가 나간 뒤 true */
+  donePush: false,    /* 부모 폰의 '오늘 공부 끝' 알림. done.sql·bb-done-push·vapid를 준비하고 방침이 나간 뒤 true */
   contest: false   /* 12/22 사장님: 경시대회 버튼 숨김. true로 바꾸면 다시 보여요(기능과 기록은 그대로) */
 };
 

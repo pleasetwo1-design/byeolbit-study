@@ -28,6 +28,10 @@
   }
   /* '오늘의 미션' 한 칸: 틀린 문제(있을 때만) → 오늘의 단원 → 문제 10개 → 책 읽기, 맨 아래 이번 주 목표.
      보상 조건은 합치기 전과 같아요. 위 두 줄은 상자(course_plus.js), 아래 두 줄은 미션 보너스(S.allDone) */
+  A.todayDone = function () {
+    var d = S.s.day;
+    return A.course().steps.every(function (x) { return !!A.course().done[x.id]; }) && Math.min(d.math, 5) + Math.min(d.lang, 5) >= 10 && d.read >= 1;
+  };
   function missionHtml() {
     var s = S.s, d = s.day, c = A.course(), m = Math.min(d.math, 5), l = Math.min(d.lang, 5), rows = [];
     c.steps.forEach(function (x) {

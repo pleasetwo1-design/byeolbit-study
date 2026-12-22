@@ -12,3 +12,17 @@ self.addEventListener('fetch', function (e) {
     }).catch(function () { return caches.match(r, { ignoreSearch: true }); })
   );
 });
+
+/* 부모 폰 '오늘 공부 끝' 알림 */
+self.addEventListener('push', function (e) {
+  var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.t || '별빛공부', { body: d.b || '오늘 공부를 마쳤어요.', icon: 'icon-192.png', badge: 'icon-192.png', data: { u: d.u || '/?pl=1' } }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var u = (e.notification.data && e.notification.data.u) || '/?pl=1';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if ('navigate' in cs[i]) return cs[i].navigate(u).then(function (c) { return c && c.focus(); }); }
+    return self.clients.openWindow(u);
+  }));
+});

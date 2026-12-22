@@ -314,3 +314,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .sta div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .sta span { background: #fff; border-radius: 9px; padding: 4px 8px; font-size: 14px; }
 
+
+/* 주간 공부 리포트 */
+.rpr { padding: 9px 0; border-bottom: 1px dashed var(--line); } .rpr b { display: block; font-family: var(--font); font-weight: 400; font-size: 15px; color: var(--mute); }
+.rpr div { font-size: 16px; } .rpr small, .rpt small { display: block; font-size: 13px; color: var(--mute); line-height: 1.45; }
+#app h4 { font-family: var(--font); font-weight: 400; font-size: 18px; margin: 14px 0 2px; }
+.rpt .sta { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }

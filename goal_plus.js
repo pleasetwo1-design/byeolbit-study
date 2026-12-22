@@ -2,7 +2,7 @@
    보호자가 "이번 주 정답 N개 → 코인 C"를 정하면, 아이가 채우는 순간 코인이 들어와요. 목표는 1개, 그 주 일요일까지.
    아이 폰: 보호자 화면 '선물·칭찬' 탭. 부모 폰과 연결되면 부모 폰 '선물·칭찬' 탭에서 정해요(bb_cmd 종류 goal). */
 (function () {
-  var NS = [10, 20, 30, 50], CS = [100, 200, 300, 500], PAR = 'bb_parent_v1';
+  var NS = [10, 20, 30, 50], CS = [100, 200, 300, 500], GIFT = [50, 100, 200, 300], PAR = 'bb_parent_v1';
   function cur() { var g = S.s.goal; if (g && g.wk !== S.weekKey()) { S.s.goal = null; S.save(); g = null; } return g; }
   function prog(g) { return Math.max(0, Math.min(g.n, (S.s.totals.right || 0) - g.base)); }
   A.goalSet = function (n, c, by) {
@@ -21,27 +21,27 @@
   A.goalCele = function () {
     var g = S.s.goal; if (!g || !g.cele || document.querySelector('.modal')) return;
     g.cele = false; S.save();
-    V.modal('<div class="gcele"><div class="gci">🎯</div><div class="gcn">목표 달성!</div><div class="gcm">이번 주 정답 ' + g.n + '개를 채웠어요.</div><div class="gcc">🪙 +' + g.c + '</div><div style="height:12px"></div><button class="btn mint" data-close>좋아요!</button></div>');
+    V.modal('<div class="gcele"><div class="gci">🎯</div><div class="gcn">약속을 지켰어요!</div><div class="gcm">이번 주 정답 ' + g.n + '개를 채웠어요.</div><div class="gcc">🪙 +' + g.c + '</div><div style="height:12px"></div><button class="btn mint" data-close>좋아요!</button></div>');
     if (window.Snd) Snd.sfx('win');
   };
   function line() {
     var g = cur(); if (!g) return '';
     var p = prog(g), pct = Math.round(p / g.n * 100);
-    return '<div class="goalwk"><div class="gwt">🎯 약속한 목표 <b>정답 ' + p + '/' + g.n + '</b> → 🪙' + g.c + (g.done ? ' · 받았어요 ✓' : '') + '</div><div class="bar goalbar"><div style="width:' + pct + '%"></div></div></div>';
+    return '<div class="goalwk"><div class="gwt">🤙 부모님과 약속 <b>정답 ' + p + '/' + g.n + '</b> → 🪙' + g.c + (g.done ? ' · 받았어요 ✓' : '') + '</div><div class="bar goalbar"><div style="width:' + pct + '%"></div></div></div>';
   }
   /* 목표 카드(아이 폰 보호자 화면과 부모 폰이 같은 모양) */
   function card(g, p, actSet, actClr, wait) {
     var sel = A._gsel || { n: 30, c: 300 };
-    var h = '<div class="card"><h3>🎯 이번 주 목표</h3>';
+    var h = '<div class="card"><h3>🤙 이번 주 약속</h3>';
     if (g) {
       var pct = Math.round(Math.min(p, g.n) / g.n * 100);
       h += '<div class="li">정답 <b>' + Math.min(p, g.n) + '/' + g.n + '</b> → 🪙' + g.c + (g.done ? ' · 아이가 받았어요 ✓' : '') + '<div class="bar goalbar"><div style="width:' + pct + '%"></div></div><div class="meta">일요일이 지나면 끝나요</div></div>' +
-        (wait ? '<div class="meta">' + wait + '</div>' : '<button class="btn ghost" style="margin-top:8px" data-act="' + actClr + '">목표 지우기</button>');
+        (wait ? '<div class="meta">' + wait + '</div>' : '<button class="btn ghost" style="margin-top:8px" data-act="' + actClr + '">약속 지우기</button>');
     } else {
-      h += '<div class="hint">정답 개수를 채우면 코인이 저절로 들어가요. 일요일까지예요.</div>' +
+      h += '<div class="hint">아이와 약속해요. 정답 개수를 채우면 코인이 저절로 들어가요. 일요일까지예요.</div>' +
         '<div class="meta" style="margin-top:8px">정답 개수</div><div class="chips">' + NS.map(function (n) { return '<button class="chipbtn ' + (n === sel.n ? 'on' : '') + '" data-act="gsel:n:' + n + '">' + n + '개</button>'; }).join('') + '</div>' +
         '<div class="meta" style="margin-top:6px">보상</div><div class="chips">' + CS.map(function (c) { return '<button class="chipbtn ' + (c === sel.c ? 'on' : '') + '" data-act="gsel:c:' + c + '">🪙 ' + c + '</button>'; }).join('') + '</div>' +
-        (wait ? '<div class="meta">' + wait + '</div>' : '<div style="height:10px"></div><button class="btn mint" data-act="' + actSet + '">목표 정하기</button>');
+        (wait ? '<div class="meta">' + wait + '</div>' : '<div style="height:10px"></div><button class="btn mint" data-act="' + actSet + '">약속하기</button>');
     }
     return h + '</div>';
   }
@@ -51,7 +51,7 @@
   var oh = A.home;
   A.home = function () {
     oh.apply(this, arguments);
-    setTimeout(A.goalCele, 400);
+    setTimeout(function () { A.goalCele(); A.giftCele(); }, 400);
   };
   /* 아이 폰 보호자 화면 */
   var opv = A.parentView;
@@ -66,6 +66,11 @@
   if (orq) A.reqData = function () { var r = orq.apply(this, arguments), g = cur(); r.goal = g ? { n: g.n, c: g.c, p: prog(g), done: !!g.done, wk: g.wk } : null; return r; };
   /* 부모 폰에서 온 명령 */
   A.cmdExt = function (c) {
+    /* 부모가 먼저 보내는 선물 코인. 같은 명령은 한 번만 적용돼요(guardian.js의 l.done) */
+    if (c.t === 'coin') {
+      var n = +c.n; if (GIFT.indexOf(n) < 0) return;
+      S.s.pgift = { n: n, m: String(c.m || '').slice(0, 40) }; S.addCoins(n); S.save(); return;
+    }
     if (c.t !== 'goal') return;
     if (c.clear) A.goalClear(); else A.goalSet(c.n, c.c, 'parent');
   };
@@ -74,14 +79,29 @@
   if (opt) A.plTabs = function () {
     opt.apply(this, arguments);
     var r = A._plR, body = document.querySelector('#app .pbody');
-    if (!r || !body || (A.pltab || 'learn') !== 'gift' || !r.consent) return;
+    if (!r || !body || (A.pltab || 'learn') !== 'gift' || !r.consent || !(window.APP_CFG && APP_CFG.parentGift)) return;
     var q = r.sum && r.sum.v && r.sum.v.req; if (!q) return;
     var w = (r.cmds || []).filter(function (x) { return x.c && x.c.t === 'goal'; }).pop();
-    var wait = w ? (w.c.clear ? '목표 지우기를 보냈어요' : '목표(정답 ' + w.c.n + '개 → 🪙' + w.c.c + ')를 보냈어요') + ' · 아이가 앱을 열면 반영돼요' : '';
+    var wait = w ? (w.c.clear ? '약속 지우기를 보냈어요' : '약속(정답 ' + w.c.n + '개 → 🪙' + w.c.c + ')를 보냈어요') + ' · 아이가 앱을 열면 반영돼요' : '';
     var g = q.goal && q.goal.wk === S.weekKey() ? q.goal : null;
     body.insertAdjacentHTML('afterbegin', card(g, g ? g.p : 0, 'plgoal:set', 'plgoal:clear', wait));
+    body.insertAdjacentHTML('afterbegin', giftCard(r));
     var seen = false; try { seen = !!localStorage.getItem('bb_goal_note'); } catch (e) {}
-    if (!seen) body.insertAdjacentHTML('afterbegin', '<div class="card" id="gnote"><div class="hint" style="line-height:1.6">📢 \'이번 주 목표\' 기능이 생겨서, 목표의 숫자(정답 개수·보상 코인·진행 개수)도 다른 처리 내용과 함께 서버에 저장돼요. 지우는 규칙은 같아요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div><div style="height:8px"></div><button class="btn ghost" data-act="gnoteok">확인했어요</button></div>');
+    if (!seen) body.insertAdjacentHTML('afterbegin', '<div class="card" id="gnote"><div class="hint" style="line-height:1.6">📢 \'이번 주 약속\'과 \'깜짝 선물\'이 생겨서, 약속의 숫자(정답 개수·보상 코인·진행 개수)와 선물 코인·한마디도 다른 처리 내용과 함께 서버에 저장돼요. 지우는 규칙은 같아요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div><div style="height:8px"></div><button class="btn ghost" data-act="gnoteok">확인했어요</button></div>');
+  };
+  /* 약속이 없어도 부모가 먼저 보내는 선물(앱 안 코인만) */
+  function giftCard(r) {
+    var n = A._gift || 100, w = (r.cmds || []).filter(function (x) { return x.c && x.c.t === 'coin'; });
+    return '<div class="card"><h3>🎁 깜짝 선물 보내기</h3><div class="hint">아이가 신청하지 않아도 코인을 선물할 수 있어요. 코인은 돈이 아니고 앱 안에서만 써요.</div>' +
+      '<div class="chips" style="margin-top:8px">' + GIFT.map(function (c) { return '<button class="chipbtn ' + (c === n ? 'on' : '') + '" data-act="plgiftn:' + c + '">🪙 ' + c + '</button>'; }).join('') + '</div>' +
+      '<input id="plgm" class="field" maxlength="40" placeholder="한마디 (선택, 이름·학교·전화번호는 적지 마세요)"><button class="btn mint" data-act="plgift">선물 보내기</button>' +
+      (w.length ? '<div class="meta">🪙 ' + w.map(function (x) { return +x.c.n; }).join(', ') + ' 선물을 보냈어요 · 아이가 앱을 열면 받아요</div>' : '') + '</div>';
+  }
+  A.giftCele = function () {
+    var g = S.s.pgift; if (!g || document.querySelector('.modal')) return;
+    S.s.pgift = null; S.save();
+    V.modal('<div class="gcele"><div class="gci">🎁</div><div class="gcn">부모님 선물이에요!</div>' + (g.m ? '<div class="gcm">“' + V.esc(g.m) + '”</div>' : '') + '<div class="gcc">🪙 +' + g.n + '</div><div style="height:12px"></div><button class="btn mint" data-close>고맙습니다!</button></div>');
+    if (window.Snd) Snd.sfx('win');
   };
   function send(c) {
     var CFG = window.SYNC_CFG || {}, par = null; try { par = JSON.parse(localStorage.getItem(PAR) || 'null'); } catch (e) {}
@@ -96,12 +116,14 @@
   }
   Object.assign(A.acts, {
     gsel: function (a) { var p = a.split(':'); A._gsel = A._gsel || { n: 30, c: 300 }; A._gsel[p[0]] = +p[1]; if (document.querySelector('#app [data-act^="pltab:"]')) A.acts.pltab('gift'); else A.parentView(); },
-    gset: function () { var s = A._gsel || { n: 30, c: 300 }; A.goalSet(s.n, s.c, 'kid'); V.toast('이번 주 목표를 정했어요'); A.parentView(); },
+    gset: function () { var s = A._gsel || { n: 30, c: 300 }; A.goalSet(s.n, s.c, 'kid'); V.toast('이번 주 약속을 정했어요'); A.parentView(); },
+    plgiftn: function (n) { var m = (document.getElementById('plgm') || {}).value || ''; A._gift = +n; A.acts.pltab('gift'); var i = document.getElementById('plgm'); if (i) i.value = m; },
+    plgift: function () { var m = ((document.getElementById('plgm') || {}).value || '').trim().slice(0, 40); send(m ? { t: 'coin', n: A._gift || 100, m: m } : { t: 'coin', n: A._gift || 100 }); },
     gnoteok: function () { try { localStorage.setItem('bb_goal_note', '1'); } catch (e) {} var n = document.getElementById('gnote'); if (n) n.remove(); },
-    gclr: function () { A.goalClear(); V.toast('목표를 지웠어요'); A.parentView(); },
+    gclr: function () { A.goalClear(); V.toast('약속을 지웠어요'); A.parentView(); },
     plgoal: function (a) { var s = A._gsel || { n: 30, c: 300 }; send(a === 'clear' ? { t: 'goal', clear: true } : { t: 'goal', n: s.n, c: s.c }); }
   });
   var st = document.createElement('style');
-  st.textContent = '.gcele{text-align:center}.gci{font-size:72px;line-height:1;animation:pop .5s}.gcn{font-family:var(--font);font-size:34px;margin:6px 0 4px;color:#2fbf8f}.gcm{font-size:17px;margin-bottom:8px}.gcc{font-size:26px;font-weight:700}' + '.goalwk{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.gwt{font-size:15px;margin-bottom:6px}';
+  st.textContent = '.gcele{text-align:center}.gci{font-size:72px;line-height:1;animation:pop .5s}.gcn{font-family:var(--font);word-break:keep-all;font-size:29px;margin:6px 0 4px;color:#2fbf8f}.gcm{font-size:17px;margin-bottom:8px}.gcc{font-size:26px;font-weight:700}' + '.goalwk{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.gwt{font-size:15px;margin-bottom:6px}';
   document.head.appendChild(st);
 })();
