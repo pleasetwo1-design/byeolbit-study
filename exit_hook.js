@@ -29,13 +29,13 @@
   }
   function sync() {
     queued = false;
-    if (busy) return;
+    if (busy || ignore) return;      /* 기록을 지우는 중이면 끝난 뒤(popstate) 다시 맞춰요. 두 번 지우면 앱 밖으로 나가요 */
     if (need()) { if (!onIn()) history.pushState({ bbIn: 1 }, ''); }
-    else if (onIn()) { ignore++; history.back(); }   /* 화면의 '←'로 홈에 온 경우: 남은 기록 하나를 지워요 */
+    else if (onIn()) { ignore = 1; history.back(); }   /* 화면의 '←'로 홈에 온 경우: 남은 기록 하나를 지워요 */
   }
   function later() { if (!queued) { queued = true; setTimeout(sync, 0); } }
   window.addEventListener('popstate', function () {
-    if (ignore) { ignore--; return; }
+    if (ignore) { ignore = 0; later(); return; }
     if (onIn()) return;              /* 앞으로 가기 등으로 안쪽 기록에 다시 선 경우 */
     if (!need()) return;             /* 첫 화면: 종료 파일과 브라우저가 처리 */
     busy = true;
