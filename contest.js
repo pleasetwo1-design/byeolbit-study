@@ -146,6 +146,7 @@
   var oh = A.home;
   A.home = function () {
     oh.apply(this, arguments);
+    if (!(window.APP_CFG && APP_CFG.contest)) return;
     var m2 = document.querySelector('#app .hm2');
     if (m2 && !document.getElementById('contestbtn')) {
       var d = document.createElement('div'); d.style.cssText = 'margin-bottom:12px';

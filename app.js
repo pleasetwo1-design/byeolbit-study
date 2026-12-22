@@ -69,23 +69,13 @@ A.intro = function () {
 A.home = function () {
   Snd.music('home');
   var s = S.s, pct = s.xp % 100, nx = A.nextStage(), due = S.dueWrong().length;
-  var ms = S.missions().map(function (m) {
-    var d = m.n >= m.need;
-    return '<button class="mission link ' + (d ? 'done' : '') + '" data-act="mission:' + m.go + '"><div class="ck">' + (d ? '✓' : '') + '</div><div class="t">' + m.t + '</div><div class="n">' + m.n + '/' + m.need + '</div><div class="go">›</div></button>';
-  }).join('');
-  var bonus = s.day.bonus ? '<div class="hint">오늘 미션을 모두 마쳤어요! 보너스 코인을 받았어요.</div>' : '<div class="hint">세 가지를 모두 마치면 보너스 🪙50!</div>';
-  var w = s.week, wk = '<button class="mission link ' + (w.solved >= R.weekGoal.solved ? 'done' : '') + '" data-act="mission:any"><div class="ck">' + (w.solved >= R.weekGoal.solved ? '✓' : '') + '</div><div class="t">문제 ' + R.weekGoal.solved + '개 풀기</div><div class="n">' + Math.min(w.solved, R.weekGoal.solved) + '/' + R.weekGoal.solved + '</div><div class="go">›</div></button>' +
-    '<button class="mission link ' + (w.reads >= R.weekGoal.reads ? 'done' : '') + '" data-act="mission:reading"><div class="ck">' + (w.reads >= R.weekGoal.reads ? '✓' : '') + '</div><div class="t">책 읽기 ' + R.weekGoal.reads + '번</div><div class="n">' + Math.min(w.reads, R.weekGoal.reads) + '/' + R.weekGoal.reads + '</div><div class="go">›</div></button>' +
-    (R.weekDone() && !w.claimed ? '<button class="btn mint" data-act="claimweek">주간 보상 받기 🪙' + R.weekGoal.coins + '</button>' : w.claimed ? '<div class="hint">이번 주 보상을 받았어요!</div>' : '');
   V.render(
     V.top(null) +
     '<div class="hm"><div class="hm-l">' +
     '<div class="stage m1" style="background:' + V.bgCss() + '"><div class="stage-av">' + V.avatar() + '</div>' +
     '<div class="nm">' + V.esc(s.name) + ' · Lv.' + S.level() + '</div><div class="bar"><div style="width:' + pct + '%"></div></div></div>' +
     '<button class="btn go m2" data-act="world:' + nx.world + '"><span class="go-mon">' + Art.monsterOf(nx) + '</span><span class="go-t">이어서 모험!<small>' + V.esc(nx.name) + '</small></span></button>' +
-    '</div><div class="hm-r"><div class="card m3"><h3>오늘의 미션</h3>' + ms + bonus + '</div>' +
-    '<div class="card m4"><h3>이번 주 목표</h3>' + wk + '</div>' +
-    '</div></div><div class="hm2"><div class="grid2 m5" style="margin-bottom:12px">' +
+    '</div><div class="hm-r"></div></div><div class="hm2"><div class="grid2 m5" style="margin-bottom:12px">' +
     '<button class="sub-tile" data-act="map"><span>🗺️</span>월드 지도<small>클리어 ' + S.cleared() + '/' + W.allStages().length + '</small></button>' +
     '<button class="sub-tile" data-act="reading"><span>📖</span>독서<small>기록 · 타이머</small></button>' +
     '<button class="sub-tile" data-act="wrong"><span>🗒️</span>오답 복습<small>오늘 할 문제 ' + due + '개</small></button>' +

@@ -264,7 +264,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .cert-f { margin-top: 10px; font-size: 14px; opacity: .7; }
 .wq .fb { margin-top: 6px; }
 
-/* 홈: 오늘의 길 · 오늘의 목표 */
+/* 홈: 단원 지도 · 오늘의 목표 */
 .pathc h3 small, .goalc h3 small { font-family: var(--body); font-size: 13px; color: var(--mute); margin-left: 6px; }
 .pline { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; margin: 8px 0 6px; overflow: hidden; }
 .pn { flex: 1; min-width: 0; border: 0; background: transparent; font-family: var(--font); padding: 4px 0; cursor: pointer; text-align: center; color: var(--ink); }
@@ -285,15 +285,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .concept { background: #fff8dc; border-radius: 12px; padding: 10px 12px; margin: 8px 0; text-align: left; font-size: 15px; line-height: 1.5; color: var(--ink); }
 .concept > b:first-child { display: block; margin-bottom: 2px; }
 
-/* 오늘의 학습 코스 */
-.crsc h3 small { font-family: var(--body); font-size: 13px; color: var(--mute); margin-left: 6px; }
-.crsl { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
-.crs { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 12px; background: #efeaff; padding: 10px 12px; min-height: 48px; text-align: left; cursor: pointer; font-family: var(--font); color: var(--ink); }
-.crs.ok { background: #dff7e7; }
-.crs .ci { font-size: 22px; }
-.crs .ct b { display: block; font-size: 16px; }
-.crs .ct small { font-family: var(--body); font-size: 12px; color: var(--mute); }
-
 /* 보호자 화면 카테고리(왼쪽) */
 .pbox { display: flex; gap: 10px; align-items: flex-start; }
 .pnav { flex: none; width: 86px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 8px; }
@@ -308,3 +299,27 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .cartbar .meta { font-family: var(--body); font-size: 12px; color: var(--mute); }
 .cartbar .btn { width: auto; padding: 10px 16px; margin: 0; }
 .item.incart { outline: 4px solid #ffc93c; }
+
+/* 첫 화면: 낮은 캐릭터 칸, 과목 고르기(12/22) */
+.hm-l .stage { min-height: 0; padding: 10px 12px 12px; }
+.hm-l .stage .avatar-svg { width: 104px; height: 97px; }
+.subj { display: flex; gap: 6px; margin: 8px 0 4px; }
+.subj button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 4px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-family: var(--font); font-size: 15px; white-space: nowrap; cursor: pointer; }
+.subj button.on { background: #6a3fc4; border-color: #6a3fc4; color: #fff; }
+#app .hm .goalbar { width: 100%; max-width: none; }
+.goalc .mission .t small { display: block; font-family: var(--body); font-size: 13px; color: var(--mute); line-height: 1.35; }
+.goalc .rw { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+.goalc .rw span { background: #fff1c2; color: #4a3200; border-radius: 10px; padding: 5px 9px; font-size: 13px; }
+.goalc .rw .got { background: #d9fbef; color: var(--ink); }
+.wkl { margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--line); }
+.wkl .gmeta { align-items: baseline; gap: 8px; }
+.wkl .gmeta span { font-size: 14px; color: var(--mute); }
+.top .kidgo { background: rgba(255,255,255,.14); color: #fff; min-height: 40px; padding: 6px 12px; }
+.pline { padding: 5px 4px 0; }
+.pn.cur { flex: 0 0 72px; }
+.sta { border-radius: 12px; padding: 9px 10px; margin-top: 8px; background: #f3f3f6; }
+.sta.more { background: #ffe9e6; } .sta.some { background: #fff5d6; } .sta.good { background: #e2f9ee; }
+.sta b { display: block; font-size: 16px; font-weight: 400; } .sta small { color: var(--mute); font-size: 13px; }
+.sta div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.sta span { background: #fff; border-radius: 9px; padding: 4px 8px; font-size: 14px; }
+

@@ -1,7 +1,5 @@
-/* 홈 화면 개선: 오늘의 길(다음 스테이지), 오늘 목표·연속 학습, 연속 보호권, 도감 성장 막대 */
+/* 홈 화면: 과목별 단원 지도(다음 스테이지), 연속 보호권, 도감 성장 막대 */
 (function () {
-  var GOAL = 10;
-
   /* 연속 보호권: 7일 연속마다 1개(최대 2개). 하루 빠져도 보호권 1개가 연속 기록을 지켜 줘요 */
   S.touch = function () {
     var s = S.s, t = S.today();
@@ -26,19 +24,10 @@
       var face = cur ? Art.monsterOf(st, { shadow: false }) : stars > 0 ? '<b class="pk">' + (stars >= 3 ? '⭐' : '✓') + '</b>' : un ? '<b class="pk">●</b>' : '<b class="pk">🔒</b>';
       nodes += '<button class="pn' + (cur ? ' cur' : stars > 0 ? ' done' : '') + (un ? '' : ' lk') + '" data-act="stage:' + st.id + '"><span class="pf">' + face + '</span><small>' + V.esc(st.name) + '</small></button>';
     }
-    return '<div class="card pathc"><h3>오늘의 길 <small>' + V.esc(w.name) + '</small></h3><div class="pline">' + nodes + '</div>' +
-      '<div class="hint">동그라미가 큰 곳이 오늘 갈 곳이에요!</div></div>';
+    return '<div class="card pathc"><h3>과목별 단원 지도</h3>' + (A.subjTabs ? A.subjTabs(nx.world) : '') + '<div class="pline">' + nodes + '</div>' +
+      '<div class="hint">큰 동그라미가 다음에 할 단원이에요. 누르면 시작할 수 있어요.</div></div>';
   }
-  function goalHtml() {
-    var s = S.s, d = s.day, n = (d.math || 0) + (d.lang || 0), pct = Math.min(100, Math.round(n / GOAL * 100)), done = n >= GOAL;
-    var fz = s.freeze || 0, msg = '';
-    if (s.gotFreeze === S.today()) msg = '<div class="hint">🛡️ 7일 연속! 연속 보호권을 받았어요.</div>';
-    else if (s.usedFreeze === S.today()) msg = '<div class="hint">🛡️ 어제 쉬었지만 보호권으로 연속 기록을 지켰어요.</div>';
-    return '<div class="card goalc"><h3>오늘의 목표 <small>' + (done ? '달성! 🎉' : n + '/' + GOAL + '문제') + '</small></h3>' +
-      '<div class="bar goalbar"><div style="width:' + pct + '%"></div></div>' +
-      '<div class="gmeta"><span>🔥 연속 ' + s.streak + '일</span><span>🛡️ 보호권 ' + fz + '/2</span></div>' + msg +
-      '<div class="hint">7일 연속으로 오면 보호권을 받아요. 하루 쉬어도 연속 기록을 지켜 줘요.</div></div>';
-  }
+  A.pathHtml = pathHtml;
   function growHtml() {
     var all = W.allStages().length, c = S.cleared(), nextMs = [5, 10, 20, 30, 50, 80, 120].filter(function (x) { return x > c; })[0];
     return '<div class="card"><h3>몬스터 도감 <small>' + c + '/' + all + '</small></h3><div class="bar goalbar"><div style="width:' + Math.round(c / all * 100) + '%"></div></div>' +
@@ -54,7 +43,7 @@
     var nx = A.nextStage(), box = document.createElement('div');
     box.id = 'pathc'; box.innerHTML = pathHtml(nx);
     var go = hl.querySelector('.m2'); if (go && go.nextSibling) hl.insertBefore(box, go.nextSibling); else hl.appendChild(box);
-    var g = document.createElement('div'); g.innerHTML = goalHtml() + growHtml();
+    var g = document.createElement('div'); g.innerHTML = growHtml();
     if (hr) hr.insertBefore(g, hr.firstChild);
   };
 })();

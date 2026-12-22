@@ -90,7 +90,7 @@
       return '<div class="li">' + lv[0] + ' ' + V.esc(u.name) + ' <span class="hint">' + u.ok + '/' + u.n + ' · ' + lv[1] + '</span>' +
         (u.ok < u.n ? '<br><button class="btn mint" style="margin-top:6px;padding:10px 12px;min-height:38px;font-size:15px" data-act="stage:' + u.id + '">이 단원 연습하기</button>' : '') + '</div>';
     }).join('');
-    var msg = R2.weak.length ? '먼저 공부할 단원 ' + R2.weak.length + '개를 찾았어요. 🔴·🟡 단원부터 하나씩 깨 봐요!' : '모든 단원을 잘해요! 경시대회에 도전해 봐도 좋아요.';
+    var msg = R2.weak.length ? '먼저 공부할 단원 ' + R2.weak.length + '개를 찾았어요. 🔴·🟡 단원부터 하나씩 깨 봐요!' : '모든 단원을 잘해요!' + (window.APP_CFG && APP_CFG.contest ? ' 경시대회에 도전해 봐도 좋아요.' : ' 다음 단원에도 도전해 봐요.');
     V.render(
       V.top('home', '진단 결과') +
       '<div class="card"><h3>' + (SUBS[D.world.id] || D.world.name) + ' 진단 결과: ' + R2.ok + ' / ' + R2.n + '</h3><div class="hint">' + msg + '</div><div style="margin-top:8px"><span class="reward">🪙 +' + R2.coins + '</span></div></div>' +

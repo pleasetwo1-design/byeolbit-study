@@ -27,7 +27,7 @@
   function line() {
     var g = cur(); if (!g) return '';
     var p = prog(g), pct = Math.round(p / g.n * 100);
-    return '<div class="goalwk"><div class="gwt">🎯 이번 주 목표 <b>정답 ' + p + '/' + g.n + '</b> → 🪙' + g.c + (g.done ? ' · 받았어요 ✓' : '') + '</div><div class="bar goalbar"><div style="width:' + pct + '%"></div></div></div>';
+    return '<div class="goalwk"><div class="gwt">🎯 약속한 목표 <b>정답 ' + p + '/' + g.n + '</b> → 🪙' + g.c + (g.done ? ' · 받았어요 ✓' : '') + '</div><div class="bar goalbar"><div style="width:' + pct + '%"></div></div></div>';
   }
   /* 목표 카드(아이 폰 보호자 화면과 부모 폰이 같은 모양) */
   function card(g, p, actSet, actClr, wait) {
@@ -46,12 +46,11 @@
     return h + '</div>';
   }
   function linked() { return !!(S.s && S.s.link && S.s.link.pl); }
-  /* 홈: '오늘의 목표' 카드 안에 한 줄 */
+  /* 홈: '오늘의 미션' 칸 맨 아래에 한 줄(home_order.js) */
+  A.goalLine = line;
   var oh = A.home;
   A.home = function () {
     oh.apply(this, arguments);
-    var gc = document.querySelector('#app .goalc'), l = line();
-    if (gc && l) gc.insertAdjacentHTML('beforeend', l);
     setTimeout(A.goalCele, 400);
   };
   /* 아이 폰 보호자 화면 */

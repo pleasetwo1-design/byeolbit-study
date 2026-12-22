@@ -170,7 +170,9 @@
   function setPar(v) { try { if (v) localStorage.setItem(PAR, JSON.stringify(v)); else localStorage.removeItem(PAR); } catch (e) {} }
   function app() { return document.getElementById('app'); }
   function shell(inner) {
-    app().innerHTML = '<div class="top"><button class="iconbtn" data-act="home" aria-label="뒤로">←</button><div class="grow"><span class="chip">부모 폰으로 보기</span></div></div>' + inner;
+    /* 연결된 부모 폰에서는 이 화면이 첫 화면이라 '←'가 없어요 */
+    app().innerHTML = '<div class="top">' + (getPar() ? '<div class="grow"><span class="chip">👪 부모 화면</span></div><button class="mini kidgo" data-act="kidgo">아이로 문제 풀기</button>' :
+      '<button class="iconbtn" data-act="home" aria-label="뒤로">←</button><div class="grow"><span class="chip">부모 폰으로 보기</span></div>') + '</div>' + inner;
   }
   A.plView = function () {
     var p = getPar();
@@ -194,6 +196,24 @@
     setPar({ code: c, key: k }); A.plView();
   };
   A.acts.plout = function () { var p = getPar(); if (p) rpc('bb_unplink', { p_code: p.code, p_pkey: p.key }).catch(function () {}); setPar(null); A.plView(); };
+  /* 12/22 사장님: 어디를 더 하고 어디는 가볍게 해도 되는지 한눈에. 이미 받는 통계만 쓰고, 10문제보다 적게 푼 것은 판단하지 않아요.
+     이번 주 잘한 단원은 몇 문제를 풀었는지 오지 않아서 여기 넣지 않고 '이번 주' 칸에만 보여요 */
+  var MIN = 10;
+  function stateCard(sm, SN) {
+    var G = { more: [], some: [], good: [], few: [] }, seen = {};
+    function add(g, t, x, unit) { if (seen[t]) return; seen[t] = 1; G[g].push('<span class="' + (unit ? 'u' : '') + '">' + V.esc(t) + (x == null ? '' : ' ' + x + '%') + '</span>'); }
+    ['math', 'korean', 'english', 'know', 'reading'].forEach(function (k) {
+      var b = sm.subs && sm.subs[k], n = b ? b.r + b.w : 0, p = n ? Math.round(b.r / n * 100) : 0;
+      if (n < MIN) add('few', SN(k), null); else add(p < 70 ? 'more' : p < 85 ? 'some' : 'good', SN(k), p);
+    });
+    (sm.weak || []).forEach(function (t) { var n = t.r + t.w; if (n < MIN) add('few', t.t, null, 1); else add('more', t.t, Math.round(t.r / n * 100), 1); });
+    function line(g, icon, name, tip) { return G[g].length ? '<div class="sta ' + g + '"><b>' + icon + ' ' + name + '</b><small>' + tip + '</small><div>' + G[g].join('') + '</div></div>' : ''; }
+    return '<div class="card"><h3>📊 어디에 힘을 줄까요?</h3>' +
+      line('more', '🔴', '더 해야 해요', '많이 틀려요. 먼저 해요.') +
+      line('some', '🟡', '조금 더', '조금만 더 하면 돼요.') +
+      line('good', '🟢', '잘하고 있어요', '가볍게 해도 돼요.') +
+      line('few', '⚪', '아직 더 풀어 봐야 알아요', MIN + '문제보다 적게 풀었어요.') + '</div>';
+  }
   function render(r) {
     A._plR = r;
     var sm = r.sum && r.sum.v, wCause = A.wkCause || {};
@@ -215,6 +235,7 @@
       '<div class="card"><h3>📚 ' + V.esc(sm.nick || '아이') + '의 별빛공부</h3>' +
       '<div class="li">푼 문제 ' + tot + '개 · 연속 출석 ' + (sm.streak || 0) + '일 · 레벨 ' + (sm.level || 1) + '</div>' +
       '<div class="meta">아이 폰에서 ' + ago(r.sum.ts) + ' 받은 기록</div></div>' +
+      stateCard(sm, SN) +
       '<div class="card"><h3>📅 이번 주</h3><div class="li">푼 문제 ' + (wk.n || 0) + '개 · 정답률 ' + (wk.rate || 0) + '%' + (lw ? '<div class="meta">' + lw + '</div>' : '') + '</div>' +
       (wsub ? '<div class="li">과목별: ' + V.esc(wsub) + '</div>' : '') +
       ((wk.good || []).length ? '<div class="li">👍 잘한 단원: ' + V.esc(wk.good.map(function (t) { return t.t; }).join(', ')) + '</div>' : '') + '</div>' +

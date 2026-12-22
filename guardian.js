@@ -259,19 +259,20 @@
   /* 아이 정보가 없는 부모 폰에서 ← 누르면 첫 화면으로 */
   var oh2 = A.acts.home;
   A.acts.home = function () { if (!S.s.seenIntro) { A.intro(); return; } return oh2.apply(this, arguments); };
-  /* 홈 맨 위: 연결된 부모 폰이면 부모 화면 버튼 */
-  var oh = A.home;
-  A.home = function () {
-    oh.apply(this, arguments);
-    if (!linked()) return;
-    var app = document.getElementById('app'); if (!app || app.querySelector('#pphone')) return;
-    var b = document.createElement('div'); b.id = 'pphone'; b.style.cssText = 'margin:0 0 12px';
-    b.innerHTML = '<button class="btn mint" data-act="plview">👪 부모 화면으로 (아이 기록 보기)</button>';
-    var top = app.querySelector('.top'); if (top && top.nextSibling) app.insertBefore(b, top.nextSibling); else app.insertBefore(b, app.firstChild);
+  /* 12/22 사장님: 아이 화면에는 부모 화면 버튼을 두지 않음. 같이 쓰는 폰은 홈 아래 '부모님 연결' → 비밀번호 → '아이 기록 보러 가기' */
+  /* 12/22 사장님: 부모로 연결된 폰은 열면 언제나 부모 화면부터. 아이 기록은 그대로 두고 위쪽 '아이로 문제 풀기'로 들어가요 */
+  var os = A.start;
+  /* 폰 하나를 아이와 같이 쓰면(이 폰의 기록을 이 폰에서 봄) 아이가 선물을 스스로 들어줄 수 있어서 보호자 비밀번호를 한 번 물어요 */
+  function same() { try { return !!(S.s.link && S.s.link.code === JSON.parse(localStorage.getItem(PAR)).code); } catch (e) { return false; } }
+  A.start = function () {
+    if (!linked()) return os.apply(this, arguments);
+    if (!same()) return A.plView();
+    V.render('<div class="top"><div class="grow"><span class="chip">별빛공부</span></div></div>' +
+      '<div class="card"><h3>누가 앱을 열었나요?</h3><div class="hint">이 폰은 아이와 같이 쓰는 폰이라 부모 화면은 보호자 비밀번호를 물어봐요.</div><div style="height:10px"></div>' +
+      '<button class="btn alt" data-act="plopen">보호자예요 (아이 기록 보기)</button><div style="height:10px"></div><button class="btn" data-act="kidgo">학생이에요 (문제 풀기)</button></div>');
   };
-  /* 아이 정보 없이 연결만 된 부모 폰은 열면 바로 부모 화면 */
-  var ob = A.boot;
-  A.boot = function () { ob.apply(this, arguments); if (!S.s.seenIntro && linked()) A.plView(); };
+  A.acts.plopen = function () { V.pin('보호자 비밀번호', function (v) { if (v === S.s.pin) A.plView(); else V.toast('비밀번호가 달라요'); }); };
+  A.acts.kidgo = function () { os(); };
 })();
 
 /* 12/20 사장님: 부모 폰 화면도 왼쪽 카테고리 탭으로 */

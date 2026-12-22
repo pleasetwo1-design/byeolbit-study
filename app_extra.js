@@ -201,6 +201,10 @@ A.boot = function () {
     var m = el.closest('.modal'); if (m && m.parentNode) m.parentNode.removeChild(m);
     if (fn) fn(parts.slice(1).join(':'));
   });
+  A.start();
+};
+/* 아이 화면으로 시작: 출석은 여기로 들어올 때만 세요 */
+A.start = function () {
   if (!S.s.seenIntro) { A.intro(); return; }
   S.touch(); var att = R.attendance();
   A.home();
