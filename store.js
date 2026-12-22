@@ -50,19 +50,37 @@ S.weekKey = function () { var d = new Date(); var k = (d.getDay() + 6) % 7; d.se
 S.load = function () {
   var raw = null;
   try { raw = localStorage.getItem(S.KEY); } catch (e) {}
-  var st = S.fresh();
+  var st = S.fresh(), bad = {};
+  /* 저장 자료가 일부 잘못돼도 나머지는 살려요. 잘못된 원본은 KEY.broken에 따로 보관하고 지우지 않아요 */
+  function keep(o) { try { localStorage.setItem(S.KEY + '.broken', JSON.stringify({ at: new Date().toISOString(), data: o })); return true; } catch (e) { return false; } }
   if (raw) {
-    try {
-      var p = JSON.parse(raw);
-      for (var k in p) st[k] = p[k];
-      ['totals', 'att', 'week', 'day'].forEach(function (n) { var f = S.fresh()[n]; for (var kk in f) if (st[n][kk] == null) st[n][kk] = f[kk]; });
-    } catch (e2) {}
+    var p = null;
+    try { p = JSON.parse(raw); } catch (e2) { p = null; }
+    if (!p || typeof p !== 'object' || Array.isArray(p)) {
+      if (!keep(raw)) S.noSave = true;   /* 보관도 못 하면 원본을 덮어쓰지 않아요 */
+    } else {
+      var f0 = S.fresh();
+      for (var k in p) {
+        var v = p[k], d = f0[k];
+        if (d === undefined) { st[k] = v; continue; }            /* 나중에 생긴 칸은 그대로 */
+        var ok = Array.isArray(d) ? Array.isArray(v) : (d && typeof d === 'object') ? (v && typeof v === 'object' && !Array.isArray(v)) : (typeof v === typeof d);
+        if (ok) st[k] = v; else bad[k] = v;
+      }
+      ['totals', 'att', 'week', 'day', 'eq'].forEach(function (n) { var f = f0[n]; for (var kk in f) if (st[n][kk] == null || typeof st[n][kk] !== typeof f[kk]) { if (st[n][kk] != null) bad[n + '.' + kk] = st[n][kk]; st[n][kk] = f[kk]; } });
+      ['wrong', 'reads', 'news', 'gifts', 'giftList', 'log'].forEach(function (n) {
+        var a = st[n], out = [];
+        for (var i = 0; i < a.length; i++) { if (a[i] && typeof a[i] === 'object') out.push(a[i]); else (bad[n] = bad[n] || []).push(a[i]); }
+        st[n] = out;
+      });
+      ['owned', 'titles'].forEach(function (n) { st[n] = st[n].filter(function (x) { if (typeof x === 'string') return true; (bad[n] = bad[n] || []).push(x); return false; }); });
+      for (var b in bad) { keep(bad); break; }
+    }
   }
   S.s = st;
   S.rollDay();
   return st;
 };
-S.save = function () { try { localStorage.setItem(S.KEY, JSON.stringify(S.s)); } catch (e) {} };
+S.save = function () { if (S.noSave) return; try { localStorage.setItem(S.KEY, JSON.stringify(S.s)); } catch (e) {} };
 
 S.rollDay = function () {
   var t = S.today(), s = S.s;

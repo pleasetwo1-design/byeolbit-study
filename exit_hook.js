@@ -11,6 +11,22 @@
   function need() { return !!(topModal() || backBtn()); }
   function onIn() { return !!(history.state && history.state.bbIn); }
   window.ggIsRoot = function () { return !need(); };
+  /* 글을 쓰던 칸(처음 값과 다르게 적은 칸)이 있으면 바로 닫지 않고 물어요 */
+  function dirty(scope) {
+    var fs = (scope || document).querySelectorAll('textarea, input:not([type]), input[type="text"], input[type="number"], input[type="search"]');
+    for (var i = 0; i < fs.length; i++) { var v = fs[i].value; if (v && v.trim() && v !== fs[i].defaultValue) return true; }
+    return false;
+  }
+  function askLeave(go) {
+    var m = document.createElement('div'); m.className = 'modal bbask';
+    m.innerHTML = '<div class="card pop"><h3>작성 중인 내용이 있어요</h3><p class="hint">닫으면 지금 쓴 글이 사라져요.</p>' +
+      '<div class="grid2"><button class="btn ghost" type="button" data-k="stay">계속 쓰기</button><button class="btn alt" type="button" data-k="go">닫기</button></div></div>';
+    m.addEventListener('click', function (ev) {
+      var k = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-k');
+      if (ev.target === m || k) { ev.stopPropagation(); m.remove(); if (k === 'go') go(); later(); }
+    });
+    document.body.appendChild(m);
+  }
   function sync() {
     queued = false;
     if (busy) return;
@@ -24,8 +40,10 @@
     if (!need()) return;             /* 첫 화면: 종료 파일과 브라우저가 처리 */
     busy = true;
     try {
-      var m = topModal();
-      if (m) { m.click(); if (m.parentNode) m.parentNode.removeChild(m); }
+      var m = topModal(), app = document.getElementById('app');
+      if (m && !m.classList.contains('bbask') && dirty(m)) { history.pushState({ bbIn: 1 }, ''); askLeave(function () { m.click(); if (m.parentNode) m.parentNode.removeChild(m); }); }
+      else if (m) { m.click(); if (m.parentNode) m.parentNode.removeChild(m); }
+      else if (dirty(app)) { history.pushState({ bbIn: 1 }, ''); askLeave(function () { var b = backBtn(); if (b) b.click(); }); }
       else { var b = backBtn(); if (b) b.click(); }
     } catch (e) {}
     busy = false;
