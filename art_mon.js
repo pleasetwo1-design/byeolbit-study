@@ -41,16 +41,19 @@ Art.monFile = {
   '비례곰': 'm-birye',
   '동글몬': 'm-donggeul'
 };
-Art.monReady = [];
+Art.monReady = Object.keys(Art.monFile).map(function (n) { return Art.monFile[n]; });
 (function () {
-  var draw = Art.monsterOf;
+  var draw = Art.monsterOf, alt = {};
+  /* 인터넷이 끊겨 처음 보는 그림을 못 받으면 art.js 그림으로 바꿔요 */
+  Art.monFail = function (el, key) { var a = alt[key], svg = el.closest('svg'); if (a && svg) svg.outerHTML = draw(a[0], a[1]); };
   Art.monsterOf = function (stage, opt) {
     opt = opt || {};
     var f = Art.monFile[String(stage.mon[0]).replace(/ \d$/, '')];
     if (!f || Art.monReady.indexOf(f) < 0) return draw(stage, opt);
+    var key = f + (opt.shadow ? '-s' : ''); alt[key] = [stage, { shadow: opt.shadow }];
     return '<svg class="mon-svg" viewBox="-6 -6 132 132" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"' +
       (opt.shadow ? ' style="filter:brightness(0) opacity(.35)"' : '') + '>' +
       '<ellipse cx="60" cy="119" rx="38" ry="5" fill="#000" opacity=".18"/>' +
-      '<image href="img/mon/' + f + '.webp" x="-6" y="-6" width="132" height="132"/></svg>';
+      '<image href="img/mon/' + f + '.webp" x="-6" y="-6" width="132" height="132" onerror="Art.monFail(this,\'' + key + '\')"/></svg>';
   };
 })();
