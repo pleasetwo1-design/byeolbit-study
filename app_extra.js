@@ -9,7 +9,7 @@ A.reading = function () {
     return '<div class="li"><b>' + V.esc(r.title) + '</b> ' + '⭐'.repeat(r.star || 0) + '<div class="meta">' + r.date + (r.pages ? ' · ' + r.pages + '쪽' : '') + (r.memo ? ' · ' + V.esc(r.memo) : '') + '</div></div>';
   }).join('') || '<div class="hint">아직 기록이 없어요. 첫 책을 기록해 봐요!</div>';
   V.render(
-    V.top('home', '독서') +
+    V.top(A.rback || 'home', '독서 기록') +
     '<div class="card"><h3>📖 오늘의 독서</h3><div class="grid2"><button class="btn" data-act="readlog">기록장 쓰기</button><button class="btn alt" data-act="timer">독서 타이머</button></div>' +
     '<div style="height:10px"></div><button class="btn mint" data-act="world:reading">독해 퀴즈 도전</button></div>' +
     '<div class="card list"><h3>최근 기록</h3>' + recent + '</div>'

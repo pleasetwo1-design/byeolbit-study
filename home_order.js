@@ -1,5 +1,5 @@
-/* 12/22 사장님: 첫 화면 순서와 과목 고르기. 홈 카드를 만드는 파일들보다 뒤, boot.js 앞에 불러요.
-   순서: 캐릭터 → 이어서 모험 → 오늘의 미션(목표·학습 코스·이번 주 목표를 합침) → 과목별 단원 지도 → 몬스터 도감 */
+/* 12/22 사장님: 첫 화면 순서와 '이어서 모험' 과목. 홈 카드를 만드는 파일들보다 뒤, boot.js 앞에 불러요.
+   순서: 캐릭터 → 월드 지도 → 오늘의 미션(목표·학습 코스·이번 주 목표를 합침) → 몬스터 도감 */
 (function () {
   var NAMES = { math: '수학', korean: '국어', english: '영어', know: '과학·사회', reading: '독해' };
 
@@ -18,24 +18,10 @@
   var on = A.nextStage;
   A.nextStage = function () { var id = picked(); return (id && nextOf(id)) || on.apply(this, arguments); };
 
-  A.subjTabs = function (cur) {
-    return '<div class="subj">' + W.worlds.map(function (w) {
-      return '<button class="' + (w.id === cur ? 'on' : '') + '" aria-pressed="' + (w.id === cur) + '" data-act="hsub:' + w.id + '">' + (NAMES[w.id] || V.esc(w.name)) + '</button>';
-    }).join('') + '</div>';
-  };
-  function goBtn(nx) {
-    var b = document.querySelector('#app .m2'); if (!b) return;
-    b.setAttribute('data-act', 'world:' + nx.world);
-    b.querySelector('.go-mon').innerHTML = Art.monsterOf(nx);
-    b.querySelector('.go-t small').textContent = (NAMES[nx.world] ? NAMES[nx.world] + ' · ' : '') + nx.name;
-  }
-  /* 과목을 누르면 지도와 '이어서 모험'만 바꿔요(화면 위치는 그대로) */
-  A.acts.hsub = function (id) {
-    S.s.hsub = id; S.save();
-    var nx = A.nextStage(), box = document.getElementById('pathc');
-    if (box) box.innerHTML = A.pathHtml(nx);
-    goBtn(nx);
-  };
+  A.subjName = function (id) { return NAMES[id] ? NAMES[id] + ' · ' : ''; };
+  /* 마지막으로 들어간 과목을 기억해서 '이어서 모험'이 그 과목의 다음 단원으로 이어져요 */
+  var ow = A.world;
+  A.world = function (id) { if (S.s.hsub !== id) { S.s.hsub = id; S.save(); } return ow.apply(this, arguments); };
 
   function row(done, act, t, sub, n) {
     return '<button class="mission link' + (done ? ' done' : '') + '" data-act="' + act + '"><div class="ck">' + (done ? '✓' : '') + '</div><div class="t">' + t + '<small>' + sub + '</small></div><div class="n">' + n + '</div><div class="go">›</div></button>';
@@ -70,9 +56,7 @@
   A.home = function () {
     oh.apply(this, arguments);
     var app = document.getElementById('app'), hl = app.querySelector('.hm-l'), hr = app.querySelector('.hm-r');
-    if (!hl || !hr || hl.querySelector('.goalc')) return;
-    hl.insertAdjacentHTML('beforeend', missionHtml());
-    var p = document.getElementById('pathc'); if (p) hr.insertBefore(p, hr.firstChild);
-    goBtn(A.nextStage());
+    if (!hl || !hr || app.querySelector('.goalc')) return;
+    hr.insertAdjacentHTML('afterbegin', missionHtml());
   };
 })();

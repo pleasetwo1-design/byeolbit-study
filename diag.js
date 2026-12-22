@@ -114,15 +114,4 @@
   A.acts.diag = A.diag;
   A.acts.dstart = function (id) { A.diagStart(id); };
   A.acts.dpick = A.diagPick; A.acts.dwrong = A.diagWrong; A.acts.dres = A.diagResult;
-
-  var oh = A.home;
-  A.home = function () {
-    oh.apply(this, arguments);
-    var m2 = document.querySelector('#app .hm2'), cb = document.getElementById('contestbtn');
-    if (m2 && !document.getElementById('diagbtn')) {
-      var d = document.createElement('div'); d.style.cssText = 'margin-bottom:12px';
-      d.innerHTML = '<button id="diagbtn" class="btn alt" data-act="diag">📋 진단평가 <small>어디가 약한지 찾아요</small></button>';
-      if (cb && cb.parentNode && cb.parentNode.parentNode === m2) m2.insertBefore(d, cb.parentNode.nextSibling); else m2.insertBefore(d, m2.firstChild);
-    }
-  };
 })();

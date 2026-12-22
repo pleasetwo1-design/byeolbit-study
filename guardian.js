@@ -13,6 +13,7 @@
     if (!S.s) return;
     if (!S.s.bgm2) { S.s.music = false; S.s.bgm2 = true; S.save(); }
     if (S.s.eq && !('cloth' in S.s.eq)) S.s.eq.cloth = '';
+    if (S.wardrobe()) setTimeout(function () { V.toast('옷장이 바뀌었어요! 산 옷에 짝이 되는 하의도 드렸어요 🎁'); }, 1200);
   }
 
   /* 3) 비밀번호 창: 아직 처음 번호(1234)를 쓰는 기기만 안내, 보호자가 직접 정했으면 안 보여 줌 */
@@ -29,8 +30,6 @@
   A.home = function () {
     mig();
     oh.apply(this, arguments);
-    var b = document.querySelector('#plbtn');
-    if (b) b.innerHTML = '<button class="mini" style="padding:10px 14px;min-height:38px;font-size:15px" data-act="kidset">⚙️ 설정</button>';
   };
   A.acts.plink = function () { A.parent('link'); };
   A.acts.kidset = function () {
@@ -192,7 +191,7 @@
 
   /* 11) 상점: 눌러서 미리보기 → 장바구니 → 구매하기에서 한 번 묻기. 12) 옷 칸 */
   A.cart = A.cart || [];
-  var TAB = [['pet', '친구'], ['cloth', '옷'], ['hat', '모자'], ['face', '얼굴'], ['side', '소품'], ['bg', '배경'], ['gift', '🎁 선물']];
+  var TAB = [['pet', '친구'], ['cloth', '상의'], ['pants', '하의'], ['shoes', '신발'], ['hat', '모자'], ['face', '얼굴'], ['side', '소품'], ['bg', '배경'], ['gift', '🎁 선물']];
   function prevEq() {
     var e = {}, k; for (k in S.s.eq) e[k] = S.s.eq[k];
     A.cart.forEach(function (id) { var it = S.item(id); if (it) e[it.type] = id; });

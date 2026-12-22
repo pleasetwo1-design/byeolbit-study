@@ -46,7 +46,7 @@ A.gradePick = function () {
 };
 /* 월드 지도 위: 지금 학년만 보여 줌. 학년 바꾸기는 보호자 화면(비밀번호) 설정에서 */
 A.gradeBar = function () {
-  return '<p class="hint light" style="margin:0 0 10px">' + W.grade + '학년 공부 중 · 학년은 보호자 화면에서 바꿀 수 있어요</p>';
+  return '<p class="hint light" style="margin:0 0 10px">' + W.grade + '학년 공부 중 · 학년은 보호자 화면에서 바꿔요</p>';
 };
 /* 보호자 화면 설정 안의 학년 버튼 */
 A.gradeSet = function () {
@@ -67,6 +67,7 @@ A.intro = function () {
 };
 
 A.home = function () {
+  A.rback = 'home';
   Snd.music('home');
   var s = S.s, pct = s.xp % 100, nx = A.nextStage(), due = S.dueWrong().length;
   V.render(
@@ -74,26 +75,32 @@ A.home = function () {
     '<div class="hm"><div class="hm-l">' +
     '<div class="stage m1" style="background:' + V.bgCss() + '"><div class="stage-av">' + V.avatar() + '</div>' +
     '<div class="nm">' + V.esc(s.name) + ' · Lv.' + S.level() + '</div><div class="bar"><div style="width:' + pct + '%"></div></div></div>' +
-    '<button class="btn go m2" data-act="world:' + nx.world + '"><span class="go-mon">' + Art.monsterOf(nx) + '</span><span class="go-t">이어서 모험!<small>' + V.esc(nx.name) + '</small></span></button>' +
+    '<button class="btn go m2" data-act="map"><span class="go-mon go-map">🗺️</span><span class="go-t">월드 지도<small>다음 모험: ' + V.esc(A.subjName(nx.world) + nx.name) + '</small></span></button>' +
     '</div><div class="hm-r"></div></div><div class="hm2"><div class="grid2 m5" style="margin-bottom:12px">' +
-    '<button class="sub-tile" data-act="map"><span>🗺️</span>월드 지도<small>클리어 ' + S.cleared() + '/' + W.allStages().length + '</small></button>' +
-    '<button class="sub-tile" data-act="reading"><span>📖</span>독서<small>기록 · 타이머</small></button>' +
+    '<button id="diagbtn" class="sub-tile" data-act="diag"><span>📋</span>진단평가<small>어디가 약한지 찾아요</small></button>' +
     '<button class="sub-tile" data-act="wrong"><span>🗒️</span>오답 복습<small>오늘 할 문제 ' + due + '개</small></button>' +
+    '<button class="sub-tile" data-act="shop"><span>🛍️</span>꾸미기 상점<small>🪙 ' + s.coins + '</small></button>' +
     '<button class="sub-tile" data-act="coll"><span>🏅</span>도감과 칭호<small>칭호 ' + s.titles.length + '/' + R.titles.length + '</small></button></div>' +
-    '<div class="grid2 m6"><button class="btn alt" data-act="shop">🛍️ 꾸미기 상점</button><button class="btn ghost" data-act="plink">👪 부모님 연결</button></div></div>'
+    '<div class="grid2 m6"><button class="btn ghost" data-act="plink">👪 부모님 연결</button><div id="plbtn"><button class="btn ghost" data-act="kidset">⚙️ 설정</button></div></div></div>'
   );
 };
 
 /* ---------- 월드 지도 ---------- */
+/* 12/22 사장님: '이어서 모험'은 월드 지도 안 맨 앞에, 다른 과목 칸과 같은 크기로. 과목 칸마다 다음 단원을 보여 줘요 */
 A.map = function () {
+  A.rback = 'map';
   Snd.music('home');
+  var nx = A.nextStage();
+  var go = '<button class="wcard wgo" id="gonext" data-act="stage:' + nx.id + '"><div class="wscene">' + Art.scene(nx.world) + '<div class="wmon">' + Art.monsterOf(nx) + '</div></div>' +
+    '<div class="wtxt"><b>이어서 모험!</b><small>' + V.esc(A.subjName(nx.world) + nx.name) + '</small><small>누르면 바로 시작해요</small></div></button>';
   var cards = W.worlds.map(function (w) {
     var list = W.stageList(w), st = 0, cl = 0;
     list.forEach(function (s) { st += W.stars(s.id); if (W.stars(s.id) > 0) cl++; });
     return '<button class="wcard" data-act="world:' + w.id + '"><div class="wscene">' + Art.scene(w.id) + '<div class="wmon">' + Art.monsterOf(list[list.length - 1], { shadow: W.stars(W.bossId(w)) === 0 }) + '</div></div>' +
-      '<div class="wtxt"><b>' + w.name + '</b><small>' + w.sub + '</small><div class="wprog"><div style="width:' + Math.round(cl / list.length * 100) + '%"></div></div><small>' + cl + '/' + list.length + ' 클리어 · ★ ' + st + '/' + (list.length * 3) + '</small></div></button>';
+      '<div class="wtxt"><b>' + w.name + '</b><small>' + w.sub + '</small><small>다음 단원: ' + V.esc(A.nextOf(w.id).name) + '</small><div class="wprog"><div style="width:' + Math.round(cl / list.length * 100) + '%"></div></div><small>' + cl + '/' + list.length + ' 클리어 · ★ ' + st + '/' + (list.length * 3) + '</small></div></button>';
   }).join('');
-  V.render(V.top('home', '월드 지도') + A.gradeBar() + '<div class="wlist">' + cards + '</div>');
+  var rd = '<button class="wcard" data-act="reading"><div class="wscene wread">📖</div><div class="wtxt"><b>독서 기록</b><small>책 기록장 · 독서 타이머</small><small>신문 요약</small><small>지금까지 ' + S.s.reads.length + '권 기록</small></div></button>';
+  V.render(V.top('home', '월드 지도') + A.gradeBar() + '<div class="wlist">' + go + cards + rd + '</div>');
 };
 
 A.world = function (id) {

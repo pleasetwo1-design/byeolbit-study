@@ -97,7 +97,7 @@ h1, h2, h3, .btn, .big, .tag { font-family: var(--font); font-weight: 400; }
 .item { background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 10px 4px; text-align: center; font-family: var(--font); cursor: pointer; color: var(--ink); font-size: 14px; }
 .item .e { font-size: 34px; display: block; }
 .item.eq { border-color: var(--mint); background: #effff9; }
-.item.lock { opacity: .85; }
+.item.lock { opacity: 1; }
 .tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
 .tabs button { flex: 1; min-width: 70px; border: 0; border-radius: 12px; padding: 9px 6px; font-family: var(--font); background: rgba(255,255,255,.16); color: #fff; font-size: 15px; cursor: pointer; }
 .tabs button.on { background: #fff; color: var(--ink); }
@@ -128,8 +128,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .mon-svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .blink { animation: blink 4s infinite; transform-origin: center; transform-box: fill-box; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
-.ico { width: 44px; height: 44px; display: block; margin: 0 auto 2px; }
-.swatch { width: 44px; height: 44px; display: block; margin: 0 auto 2px; border-radius: 12px; }
+.ico { width: 58px; height: 58px; display: block; margin: 2px auto 6px; }
+.swatch { width: 58px; height: 58px; display: block; margin: 2px auto 6px; border-radius: 12px; }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .light { color: #d8d2ff; text-align: center; }
 .lvtag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #efeaff; color: var(--ink); font-family: var(--font); }
@@ -265,19 +265,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .wq .fb { margin-top: 6px; }
 
 /* 홈: 단원 지도 · 오늘의 목표 */
-.pathc h3 small, .goalc h3 small { font-family: var(--body); font-size: 13px; color: var(--mute); margin-left: 6px; }
-.pline { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; margin: 8px 0 6px; overflow: hidden; }
-.pn { flex: 1; min-width: 0; border: 0; background: transparent; font-family: var(--font); padding: 4px 0; cursor: pointer; text-align: center; color: var(--ink); }
-.pn .pf { display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; width: 44px; height: 44px; border-radius: 50%; background: #efeaff; font-size: 20px; overflow: hidden; }
-.pn .pf svg { width: 40px; height: 40px; }
-.pn.done .pf { background: #dff7e7; }
-.pn.lk .pf { background: #ececec; opacity: .7; }
-.pn.cur .pf { width: 62px; height: 62px; background: #ffe9a8; box-shadow: 0 0 0 4px #ffc93c; animation: pnpulse 1.6s ease-in-out infinite; }
-.pn.cur .pf svg { width: 54px; height: 54px; }
-.pn small { display: block; font-family: var(--body); font-size: 11px; color: var(--mute); line-height: 1.2; word-break: keep-all; }
-.pn.cur small { color: var(--ink); font-weight: 700; }
+.goalc h3 small { font-family: var(--body); font-size: 13px; color: var(--mute); margin-left: 6px; }
 .pk { font-style: normal; font-weight: 400; }
-@keyframes pnpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 .goalbar { height: 14px; margin: 8px 0; }
 .gmeta { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 4px; }
 .goalbar { background: #ece8fb; border-radius: 8px; overflow: hidden; }
@@ -303,9 +292,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* 첫 화면: 낮은 캐릭터 칸, 과목 고르기(12/22) */
 .hm-l .stage { min-height: 0; padding: 10px 12px 12px; }
 .hm-l .stage .avatar-svg { width: 104px; height: 97px; }
-.subj { display: flex; gap: 6px; margin: 8px 0 4px; }
-.subj button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 4px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-family: var(--font); font-size: 15px; white-space: nowrap; cursor: pointer; }
-.subj button.on { background: #6a3fc4; border-color: #6a3fc4; color: #fff; }
+.go-map { display: flex; align-items: center; justify-content: center; font-size: 38px; }
+.wread { display: flex; align-items: center; justify-content: center; font-size: 44px; background: linear-gradient(#ffb74d, #d9603b); }
+.wgo { box-shadow: 0 0 0 3px #ff5fa2, 0 6px 0 3px rgba(0,0,0,.14); }
+@media (min-width: 900px) {
+  .hm { align-items: stretch; } .hm-l { display: flex; flex-direction: column; } .hm-l .stage { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; } .hm-l .stage .bar { width: 240px; flex: none; }
+  .hm-l .stage .avatar-svg { width: 200px; height: 187px; }
+}
 #app .hm .goalbar { width: 100%; max-width: none; }
 .goalc .mission .t small { display: block; font-family: var(--body); font-size: 13px; color: var(--mute); line-height: 1.35; }
 .goalc .rw { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
@@ -315,8 +308,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .wkl .gmeta { align-items: baseline; gap: 8px; }
 .wkl .gmeta span { font-size: 14px; color: var(--mute); }
 .top .kidgo { background: rgba(255,255,255,.14); color: #fff; min-height: 40px; padding: 6px 12px; }
-.pline { padding: 5px 4px 0; }
-.pn.cur { flex: 0 0 72px; }
 .sta { border-radius: 12px; padding: 9px 10px; margin-top: 8px; background: #f3f3f6; }
 .sta.more { background: #ffe9e6; } .sta.some { background: #fff5d6; } .sta.good { background: #e2f9ee; }
 .sta b { display: block; font-size: 16px; font-weight: 400; } .sta small { color: var(--mute); font-size: 13px; }
