@@ -184,7 +184,8 @@
       return;
     }
     shell('<div class="card"><div class="hint">불러오는 중이에요…</div></div>');
-    rpc('bb_parent_get', { p_code: p.code, p_pkey: p.key }).then(function (r) {
+    /* 앱을 켜면 바로 이 화면이라, 서버 답이 8초 넘게 없으면 '다시 시도'를 보여 줘요 */
+    Promise.race([rpc('bb_parent_get', { p_code: p.code, p_pkey: p.key }), new Promise(function (_, no) { setTimeout(no, 8000); })]).then(function (r) {
       if (r.err) { if (r.err === 'denied') setPar(null); shell('<div class="card"><div class="li">' + errMsg(r.err) + '</div><button class="btn alt" data-act="plview">다시 입력하기</button></div>'); return; }
       render(r);
     }, function () { shell('<div class="card"><div class="li">' + errMsg() + '</div><button class="btn alt" data-act="plview">다시 시도</button></div>'); });
