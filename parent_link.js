@@ -234,11 +234,12 @@
     var SN = A.subName, tot = sm.tot.r + sm.tot.w;
     var bars = ['math', 'korean', 'english', 'know', 'reading'].filter(function (k) { return sm.subs && sm.subs[k]; }).map(function (k) {
       var b = sm.subs[k], pc = Math.round(b.r / (b.r + b.w) * 100);
+      if (b.r + b.w < MIN) return '<div class="li">' + SN(k) + '<div class="meta">아직 적게 풀었어요 · ' + (b.r + b.w) + '문제</div></div>';
       return '<div class="li">' + SN(k) + ' ' + pc + '%<div class="tbar"><div style="width:' + pc + '%"></div></div><div class="meta">' + (b.r + b.w) + '문제</div></div>';
     }).join('') || '<div class="hint">아직 푼 문제가 없어요.</div>';
     var weak = (sm.weak || []).map(function (t) {
       var c = wCause[t.t];
-      return '<div class="li">' + V.esc(t.t) + ' ' + Math.round(t.r / (t.r + t.w) * 100) + '%' + (c ? '<div class="meta" style="line-height:1.5">🔎 ' + V.esc(c[0]) + '<br>💡 ' + V.esc(c[1]) + '</div>' : '') + '</div>';
+      return '<div class="li">' + V.esc(t.t) + (t.r + t.w < MIN ? ' <span class="hint">아직 적게 풀었어요</span>' : ' ' + Math.round(t.r / (t.r + t.w) * 100) + '%') + (c ? '<div class="meta" style="line-height:1.5">🔎 ' + V.esc(c[0]) + '<br>💡 ' + V.esc(c[1]) + '</div>' : '') + '</div>';
     }).join('') || '<div class="hint">약한 단원이 아직 없어요.</div>';
     var quick = ['🌟 오늘도 잘했어!', '👏 끝까지 해냈구나', '💪 어려운 단원도 도전해 보자', '🎉 정말 자랑스러워'];
     var sent = (r.praises || []).map(function (p) { return '<div class="li">' + V.esc(p.v && p.v.t || '') + ' <span class="hint">' + ago(p.ts) + '</span></div>'; }).join('') || '<div class="hint">아직 보낸 메시지가 없어요.</div>';
