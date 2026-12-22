@@ -80,7 +80,25 @@ S.load = function () {
   S.rollDay();
   return st;
 };
-S.save = function () { if (S.noSave) return; try { localStorage.setItem(S.KEY, JSON.stringify(S.s)); } catch (e) {} };
+/* 기록을 지우거나 연결을 끊으면 표시를 새로 남겨요. 열려 있던 다른 탭은 이 표시를 보고 새로 열려서,
+   지운 기록이 화면에 남거나 다시 저장되지 않아요. 표시에는 시각만 있고 아이 정보는 없어요 */
+S.WIPE = 'bb_wipe';
+S.wipeNow = function () { try { return localStorage.getItem(S.WIPE) || ''; } catch (e) { return ''; } };
+S.wipeSeen = S.wipeNow();
+S.markWipe = function () { S.wipeSeen = Date.now() + '-' + Math.random().toString(36).slice(2, 8); try { localStorage.setItem(S.WIPE, S.wipeSeen); } catch (e) { S.wipeSeen = S.wipeNow(); } };
+S.checkWipe = function () {
+  if (S.leaving) return true;
+  if (S.wipeNow() === S.wipeSeen) return false;
+  S.leaving = true;
+  document.body.innerHTML = '';
+  location.reload();
+  return true;
+};
+window.addEventListener('storage', function (e) { if (e.key === S.WIPE || e.key === null) S.checkWipe(); });
+window.addEventListener('pageshow', function (e) { if (e.persisted) S.checkWipe(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) S.checkWipe(); });
+
+S.save = function () { if (S.noSave || S.checkWipe()) return; try { localStorage.setItem(S.KEY, JSON.stringify(S.s)); } catch (e) {} };
 
 S.rollDay = function () {
   var t = S.today(), s = S.s;

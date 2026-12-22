@@ -161,13 +161,15 @@
     if (!pw) { V.toast('비밀번호를 넣어 주세요'); return; }
     rpc('bb_delete', { p_code: l.code, p_pkey: pw }).then(function (r) {
       if (r && r.err) { V.toast(errMsg(r.err)); return; }
-      delete S.s.link; S.save(); V.toast('연결을 끊고 서버 기록을 지웠어요'); A.parentView();
+      delete S.s.link; A._pcode = null; S.save(); S.markWipe(); V.toast('연결을 끊고 서버 기록을 지웠어요'); A.parentView();
     }, function () { V.toast(errMsg()); });
   };
 
   /* ---------- 부모 폰: 아이 기록 보기 ---------- */
   function getPar() { try { return JSON.parse(localStorage.getItem(PAR) || 'null'); } catch (e) { return null; } }
   function setPar(v) { try { if (v) localStorage.setItem(PAR, JSON.stringify(v)); else localStorage.removeItem(PAR); } catch (e) {} }
+  /* 부모 폰의 연결 정보와 받아 둔 아이 기록을 지워요. 다른 탭도 새로 열려요 */
+  function forget() { setPar(null); A._plR = A._plHtml = A._plQuick = null; S.markWipe(); }
   function app() { return document.getElementById('app'); }
   function shell(inner) {
     /* 연결된 부모 폰에서는 이 화면이 첫 화면이라 '←'가 없어요 */
@@ -184,11 +186,15 @@
       return;
     }
     shell('<div class="card"><div class="hint">불러오는 중이에요…</div></div>');
+    /* 답이 늦게 왔을 때 연결을 끊었거나 다른 화면으로 갔으면 그리지 않아요 */
+    var box = app().firstChild;
+    function live() { var n = getPar(); return !!(n && n.code === p.code && app().firstChild === box); }
     /* 앱을 켜면 바로 이 화면이라, 서버 답이 8초 넘게 없으면 '다시 시도'를 보여 줘요 */
     Promise.race([rpc('bb_parent_get', { p_code: p.code, p_pkey: p.key }), new Promise(function (_, no) { setTimeout(no, 8000); })]).then(function (r) {
-      if (r.err) { if (r.err === 'denied') setPar(null); shell('<div class="card"><div class="li">' + errMsg(r.err) + '</div><button class="btn alt" data-act="plview">다시 입력하기</button></div>'); return; }
+      if (!live()) return;
+      if (r.err) { if (r.err === 'denied') forget(); shell('<div class="card"><div class="li">' + errMsg(r.err) + '</div><button class="btn alt" data-act="plview">다시 입력하기</button></div>'); return; }
       render(r);
-    }, function () { shell('<div class="card"><div class="li">' + errMsg() + '</div><button class="btn alt" data-act="plview">다시 시도</button></div>'); });
+    }, function () { if (!live()) return; shell('<div class="card"><div class="li">' + errMsg() + '</div><button class="btn alt" data-act="plview">다시 시도</button></div>'); });
   };
   A.acts.plview = A.plView;
   A.acts.plgo = function () {
@@ -196,7 +202,7 @@
     if (c.length !== 12 || !k) { V.toast('코드(12자)와 비밀번호를 넣어 주세요'); return; }
     setPar({ code: c, key: k }); A.plView();
   };
-  A.acts.plout = function () { var p = getPar(); if (p) rpc('bb_unplink', { p_code: p.code, p_pkey: p.key }).catch(function () {}); setPar(null); A.plView(); };
+  A.acts.plout = function () { var p = getPar(); if (p) rpc('bb_unplink', { p_code: p.code, p_pkey: p.key }).catch(function () {}); forget(); A.plView(); };
   /* 12/22 사장님: 주간 공부 리포트와 '어디에 힘을 줄까요?'를 한 장으로. 이미 받는 통계만 쓰고 새로 올리는 자료는 없어요.
      점수·등수·다른 아이와 비교는 넣지 않고, 10문제보다 적게 푼 것은 판단하지 않아요 */
   var MIN = 10, SUBS = ['math', 'korean', 'english', 'know', 'reading'];

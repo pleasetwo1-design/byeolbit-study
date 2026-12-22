@@ -155,8 +155,14 @@ A.setinfo = function () {
 };
 A.reset = function () {
   var el = document.querySelector('[data-act="reset"]');
-  if (el.getAttribute('data-sure')) { S.s = S.fresh(); S.rollDay(); S.save(); V.toast('모두 지웠어요'); A.home(); return; }
+  if (el.getAttribute('data-sure')) {
+    /* 같이 쓰는 폰이면 이 아이의 부모 화면 연결도, 깨진 자료 보관본도 함께 지워요 */
+    try { var pl = JSON.parse(localStorage.getItem('bb_parent_v1') || 'null'); if (pl && S.s.link && pl.code === S.s.link.code) localStorage.removeItem('bb_parent_v1'); } catch (e) {}
+    try { localStorage.removeItem(S.KEY + '.broken'); } catch (e) {}
+    A._pcode = null; A.B = null; S.noSave = false; S.markWipe();
+    S.s = S.fresh(); S.rollDay(); S.save(); V.toast('모두 지웠어요'); A.home(); return; }
   el.setAttribute('data-sure', '1'); el.textContent = '정말 지울까요? 한 번 더 누르면 지워져요';
+  if (S.s.link) el.insertAdjacentHTML('afterend', '<p class="hint" style="margin-top:8px">이 버튼은 이 폰의 기록만 지워요. 부모 폰으로 보낸 기록은 먼저 \'연결 끊고 서버 기록 지우기\'를 눌러 지워 주세요.</p>');
 };
 
 /* ---------- 버튼 처리와 시작 ---------- */
