@@ -1,6 +1,11 @@
 /* 영어 단어장: 묶음 20개씩. 단어마다 뜻 고르기 → 듣고 고르기 → 글자 칸으로 철자 넣기 순서로 올라가고, 세 단계를 지나면 '외운 단어'예요.
    기록은 S.s.items['voca:번호']의 맞힌 수(c)·틀린 수(w)만 써서 새로 저장하는 정보가 없어요. 단어는 data_voca.js */
 (function () {
+  /* 사람이 검수한 묶음만 보여요(config.js vocaReady). 단어 번호는 그대로라 나중에 묶음을 더 열어도 기록이 밀리지 않아요 */
+  var ready = (window.APP_CFG || {}).vocaReady || [];
+  BANK.vocaSets = BANK.vocaSets.filter(function (s) { return ready.indexOf(s.id) >= 0; });
+  if (!BANK.vocaSets.length) return;
+  var count = BANK.vocaSets.reduce(function (a, s) { return a + s.hi - s.lo; }, 0);
   var N = 8, HEARTS = 4;
   var step = function (i) { var t = S.s.items['voca:' + i]; return t ? Math.max(0, Math.min(3, t.c - t.w)) : 0; };
   var known = function (s) { var n = 0; for (var i = s.lo; i < s.hi; i++) if (step(i) >= 3) n++; return n; };
@@ -109,7 +114,7 @@
   A.world = function (id) {
     ow.apply(this, arguments);
     var p = id === 'english' && document.querySelector('#app .path');
-    if (p) p.insertAdjacentHTML('beforebegin', '<button class="wcard vcard" data-act="voca"><div class="wscene wread">🔤</div><div class="wtxt"><b>영어 단어장</b><small>듣고, 고르고, 철자까지</small><small>외운 단어 ' + total() + '/' + BANK.voca.length + '</small></div></button>');
+    if (p) p.insertAdjacentHTML('beforebegin', '<button class="wcard vcard" data-act="voca"><div class="wscene wread">🔤</div><div class="wtxt"><b>영어 단어장</b><small>듣고, 고르고, 철자까지</small><small>외운 단어 ' + total() + '/' + count + '</small></div></button>');
   };
 
   var X = A.acts, qt = X.quit;
