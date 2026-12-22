@@ -1,5 +1,5 @@
 /* 어린이 뉴스 읽을거리 (12/21). 공공누리 제1유형(출처표시) 보도자료의 사실만 가져와 새로 쓴 글.
-   글 아래에 출처와 'AI가 쓰고 사람이 확인한 글' 표시. 읽고 → 독해 문제 → 신문 요약 쓰기로 이어져요. */
+   글 아래에 출처와 'AI가 쓴 글' 표시. 읽고 → 독해 문제 → 신문 요약 쓰기로 이어져요. */
 A.KN = [
   { id: 'kn1', title: '독감 환자가 가장 많은 나이는 초등학생', date: '2026-12-11',
     body: ['요즘 감기처럼 열이 나고 기침하는 독감(인플루엔자)에 걸린 사람이 크게 늘었어요. 질병관리청이 12월 11일에 발표한 내용을 보면, 11월 마지막 주부터 12월 첫 주까지 한 주 동안 독감으로 병원에 입원한 사람이 1,738명이었어요. 지난겨울 가장 많았던 주(708명)보다 두 배가 넘어요.',
@@ -39,7 +39,7 @@ A.knView = function (id) {
     V.top('news', '읽을거리') +
     '<div class="card"><h3>' + V.esc(a.title) + '</h3><div class="passage">' + a.body.map(function (p) { return '<p style="margin:0 0 10px">' + V.esc(p) + '</p>'; }).join('') + '</div>' +
     '<div class="hint">출처: ' + V.esc(a.src) + '. ' + V.esc(a.lic) + ' 개방된 자료를 바탕으로 새로 쓴 글이에요. 기관이 이 앱을 후원하거나 보증하는 것은 아니에요. <a href="' + a.url + '" target="_blank" rel="noopener">원문 보기</a></div>' +
-    '<div class="hint" style="margin-top:4px">🤖 AI가 쓰고 사람이 확인한 글이에요.</div></div>' +
+    '<div class="hint" style="margin-top:4px">🤖 AI가 쓴 글이에요. 원문도 함께 확인해 주세요.</div></div>' +
     '<div class="card"><h3>육하원칙 찾기</h3><div class="hint">' + V.esc(a.w6) + '</div></div>' +
     '<div class="card"><h3>독해 문제</h3>' + qs + '</div>' +
     '<button class="btn mint" data-act="knsum:' + id + '">✏️ 이 기사로 요약 쓰기</button>'

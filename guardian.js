@@ -321,11 +321,19 @@
 
   /* ---------- 아이 폰: 부모 폰이 볼 요청 목록 ---------- */
   function ensureIds() { (S.s.gifts || []).forEach(function (g) { if (!g.id) g.id = gid(); }); }
+  /* 동의 문구대로 30일이 지난 신청과 신문 글은 서버로 보내지 않아요(다음 전송 때 서버에서도 사라져요) */
+  function fresh30(x) { return !x.date || x.date >= S.addDays(-30); }
+  /* 30일 동안 처리되지 않은 선물 신청은 닫고 코인을 돌려줘요 */
+  function expire() {
+    var back = 0;
+    (S.s.gifts || []).forEach(function (g) { if (!g.done && !fresh30(g)) { g.done = true; g.no = true; back += +g.p || 0; } });
+    if (back) { S.s.coins += back; V.toast('30일이 지난 선물 신청은 닫고 🪙' + back + ' 돌려줬어요'); }
+  }
   A.reqData = function () {
     ensureIds();
     return {
-      gifts: (S.s.gifts || []).filter(function (g) { return !g.done; }).slice(0, 20).map(function (g) { return { id: g.id, e: g.e, n: g.n, p: g.p, date: g.date, wish: !!g.wish }; }),
-      news: (S.s.news || []).filter(function (e) { return e.status === 'wait'; }).slice(0, 10).map(function (e) { return { id: e.id, title: e.title, date: e.date, w: e.w, hasPhoto: !!e.hasPhoto }; }),
+      gifts: (S.s.gifts || []).filter(function (g) { return !g.done && fresh30(g); }).slice(0, 20).map(function (g) { return { id: g.id, e: g.e, n: g.n, p: g.p, date: g.date, wish: !!g.wish }; }),
+      news: (S.s.news || []).filter(function (e) { return e.status === 'wait' && fresh30(e); }).slice(0, 10).map(function (e) { return { id: e.id, title: e.title, date: e.date, w: e.w, hasPhoto: !!e.hasPhoto }; }),
       grade: S.s.grade || W.grade
     };
   };
@@ -353,6 +361,7 @@
         if (l.done.indexOf(x.id) < 0) { try { apply(x.c || {}); } catch (e) {} l.done.push(x.id); }
         ids.push(x.id);
       });
+      if (l.cons) expire();
       l.done = l.done.slice(-80); S.save();
       if (ids.length) {
         rpc('bb_cmd_done', { p_code: l.code, p_ids: ids }).catch(function () {});
