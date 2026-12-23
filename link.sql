@@ -1,6 +1,6 @@
 -- 12/23 사장님: 아이 폰에서 보낸 링크를 부모님이 열어 동의하면 두 폰이 연결돼요. (parent.sql → pair.sql → cmd.sql 다음에 실행)
 -- 부모 폰에서 동의하기 전에는 별명·학년·통계를 저장하지 않음(법무 12/23). 동의하면 바로 연결되고(사장님 12/23), 아이 폰에는 알림이 떠서 거기서 끊을 수 있음.
--- 링크(열쇠 글자)는 해시로만 저장, 24시간, 한 번만. 예비 번호 8자리도 24시간, 한 번만이고 링크와 따로 셈
+-- 링크(열쇠 글자)는 해시로만 저장, 30분(부모님이 옆에 계실 때만 쓰는 방식), 한 번만. 예비 번호 6자리도 30분, 한 번만이고 링크와 따로 셈
 -- (카카오톡 안에서 링크를 쓴 부모가 설치한 앱에서 한 번 더 연결할 수 있게). 그래서 한 번 보낸 메시지로는 많아야 두 곳까지 연결됨.
 -- 주의: goal.sql·done.sql을 나중에 켤 때는 여기서 바꾼 bb_cmd·bb_cleanup·bb_unplink 위에 그 줄만 더할 것.
 alter table public.bb_fam add column if not exists agreed_at timestamptz;
@@ -79,9 +79,9 @@ begin
   t := replace(gen_random_uuid()::text, '-', '');
   delete from bb_inv where code = p_code;
   loop
-    c := lpad((('x' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))::bit(32)::bigint % 100000000)::text, 8, '0');
+    c := lpad((('x' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))::bit(32)::bigint % 1000000)::text, 6, '0');
     begin
-      insert into bb_inv(code, th, pc, exp) values (p_code, bb_hash('inv', t), bb_hash('num', c), now() + interval '24 hours');
+      insert into bb_inv(code, th, pc, exp) values (p_code, bb_hash('inv', t), bb_hash('num', c), now() + interval '30 minutes');
       exit;
     exception when unique_violation then n := n + 1; if n > 20 then raise exception 'busy'; end if;
     end;
@@ -89,14 +89,14 @@ begin
   return jsonb_build_object('err', null, 't', t, 'pc', c);
 end $$;
 
--- 링크 열쇠나 8자리 번호로 집 찾기. 번호는 같은 번호로 5번, 전체 10분에 200번 넘게 틀리면 잠금
+-- 링크 열쇠나 6자리 번호로 집 찾기. 번호는 같은 번호로 5번, 전체 10분에 100번 넘게 틀리면 잠금
 create or replace function public.bb_inv_find(p_t text) returns text
 language plpgsql security definer set search_path = public as $$
 declare c text; s text := lower(coalesce(p_t, ''));
 begin
-  if s ~ '^\d{8}$' then
+  if s ~ '^\d{6}$' then
     if (select count(*) from bb_try where code = 'pair:' || s and ts > now() - interval '10 minutes') >= 5
-       or (select count(*) from bb_try where code like 'pair:%' and ts > now() - interval '10 minutes') >= 200 then return 'locked'; end if;
+       or (select count(*) from bb_try where code like 'pair:%' and ts > now() - interval '10 minutes') >= 100 then return 'locked'; end if;
     select code into c from bb_inv where pc = bb_hash('num', s) and exp > now();
     if c is null then insert into bb_try(code) values ('pair:' || s); end if;
   elsif length(s) = 32 then
@@ -122,7 +122,7 @@ begin
   if c = 'locked' then return jsonb_build_object('err', 'locked'); end if;
   if length(p_pkey) < 20 or length(p_pkey) > 60 or p_doc !~ '^\d{4}-\d\d-\d\d$' then raise exception 'bad input'; end if;
   if (select count(*) from bb_par where code = c) >= 4 then return jsonb_build_object('err', 'full'); end if;
-  if length(p_t) = 8 then update bb_inv set pc = null where code = c and pc is not null;
+  if length(p_t) = 6 then update bb_inv set pc = null where code = c and pc is not null;
   else update bb_inv set th = null where code = c and th is not null; end if;
   if not found then return jsonb_build_object('err', 'gone'); end if;
   delete from bb_inv where code = c and th is null and pc is null;

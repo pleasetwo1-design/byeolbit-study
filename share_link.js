@@ -1,6 +1,7 @@
 /* 12/23 사장님: 아이가 '부모님께 링크 보내기'를 누르고, 부모님이 그 링크를 열어 동의하면 두 폰이 연결돼요. 서버 함수는 link.sql.
    순서: 링크 만들기(아이) → 열기·동의(부모) → 바로 연결. 동의하기 전에는 아무것도 보내지 않고, 연결되면 아이 폰에 알려요.
-   링크와 예비 번호 8자리는 24시간 동안 각각 한 번만 쓸 수 있고, 링크의 열쇠 글자는 주소의 # 뒤에 있어 웹 서버 기록에 남지 않아요. */
+   부모님이 옆에 계실 때 QR로 연결해요(12/23 사장님). QR이 안 되면 문자로 링크를 보내요.
+   링크와 번호 6자리는 30분 동안 각각 한 번만 쓸 수 있고, 링크의 열쇠 글자는 주소의 # 뒤에 있어 웹 서버 기록에 남지 않아요. */
 (function () {
   var CFG = window.SYNC_CFG || {}, DOC = '2026-12-29' /* 동의문을 고친 날 */;
   var AL = 'abcdefghjkmnpqrstuvwxyz23456789', KAKAO = /KAKAOTALK/i.test(navigator.userAgent);
@@ -15,7 +16,16 @@
   function clearHash() { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
 
   /* ---------- 아이 폰: 링크 보내기 ---------- */
-  A.acts.plink = function () { if (S.s.link && S.s.link.send) A.parent('link'); else A.acts.lnkinvite(); };
+  A.acts.plink = function () {
+    if (S.s.link && S.s.link.send) { A.parent('link'); return; }
+    ask();
+  };
+  /* 4~6학년이 혼자 하기는 어려워서 부모님과 함께 하도록 먼저 알려요 */
+  function ask() {
+    V.modal('<div class="invbox"><h3>👪 부모님 연결</h3><p class="askp">부모님이 옆에 계실 때 연결해 주세요.<br>부모님께 도와 달라고 말해 보세요.</p>' +
+      '<button class="btn" data-act="lnkinvite" data-close>연결 시작하기</button><div style="height:10px"></div><button class="btn ghost" data-close>다음에 할게요</button>' +
+      '<button class="lnktxt" data-act="plcode" data-close>아이 폰에서 본 번호 넣기</button></div>');
+  }
   A.acts.lnkinvite = function () {
     var l = S.s.link; if (!l) l = { code: rand(12), seen: [] };
     A.parRpc('bb_invite', { p_code: l.code, p_ck: A.kidKey(l) }).then(function (r) {
@@ -27,7 +37,7 @@
   function copy(t) {
     function old() {
       var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
-      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); V.toast(ok ? '링크를 복사했어요' : '복사하지 못했어요. 아래 번호를 알려 주세요');
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); V.toast(ok ? '링크를 복사했어요' : '복사하지 못했어요. QR을 찍어 주세요');
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { V.toast('링크를 복사했어요'); }, old); else old();
   }
@@ -41,21 +51,23 @@
     if (window.qrcode) { go(); return; }
     var s = document.createElement('script'); s.src = 'qrcode.js'; s.onload = go; s.onerror = function () { el.remove(); }; document.head.appendChild(s);
   }
+  /* 전화번호는 문자 앱에서 골라요. 이 앱은 번호를 받거나 저장하지 않아요 */
+  var PHONE = /iPhone|Android.*Mobile/i.test(navigator.userAgent);
   function inviteBox(r) {
-    var u = urlOf(r.t), num = r.pc.slice(0, 4) + ' ' + r.pc.slice(4);
-    var text = '별빛공부 부모님 연결이에요. 링크를 누르고 동의하면 제 공부 기록을 볼 수 있어요. 24시간 안에 열어 주세요.\n(앱에서 따로 연결할 때 번호: ' + num + ')';
-    var m = V.modal('<div class="invbox"><h3>👪 부모님 연결</h3>' +
-      '<div class="qrbox"><div class="qr"></div><p><b>옆에 계시면</b>부모님 폰 카메라로 찍어 주세요</p></div>' +
-      (navigator.share ? '<button class="btn" data-k="share">부모님께 링크 보내기</button><div style="height:10px"></div>' : '') +
-      '<button class="btn ' + (navigator.share ? 'ghost' : '') + '" data-k="copy">링크 복사하기</button>' +
-      '<p class="hint invn">부모님이 열고 동의하면 바로 연결돼요.<br>24시간 동안 쓸 수 있어요 · 예비 번호 <b>' + num + '</b></p>' +
-      '<button class="btn ghost" data-close>닫기</button>' +
-      '<button class="lnktxt" data-act="plcode" data-close>번호를 받았어요</button></div>');
+    var u = urlOf(r.t), num = r.pc.slice(0, 3) + ' ' + r.pc.slice(3), text = '별빛공부에서 제 공부 기록을 볼 수 있어요. 30분 안에 눌러서 연결해 주세요.';
+    var m = V.modal('<div class="invbox"><h3>👪 부모님 연결</h3><div data-p="qr"><p class="askp">부모님 폰 카메라로 찍어 주세요</p><div class="qr"></div>' +
+      '<button class="btn ghost" data-close>닫기</button><button class="lnktxt" data-k="noqr">QR이 안 찍히나요?</button></div>' +
+      '<div data-p="sms" hidden><p class="askp">부모님께 문자를 보내고, 받은 문자의 링크를 눌러 달라고 해 주세요.</p>' +
+      '<button class="btn" data-k="' + (PHONE ? 'sms' : 'share') + '">' + (PHONE ? '문자로 보내기' : '부모님께 보내기') + '</button><div style="height:10px"></div><button class="btn ghost" data-k="qr">QR 다시 보기</button>' +
+      '<p class="hint invn">설치한 앱에 넣는 번호 ' + num + ' (30분)</p></div></div>');
     drawQr(m.querySelector('.qr'), u);
+    function show(p) { [].forEach.call(m.querySelectorAll('[data-p]'), function (x) { x.hidden = x.getAttribute('data-p') !== p; }); }
     m.addEventListener('click', function (ev) {
       var k = ev.target.getAttribute && ev.target.getAttribute('data-k');
-      if (k === 'share') navigator.share({ title: '별빛공부', text: text, url: u }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(text + '\n' + u); });
-      if (k === 'copy') copy(text + '\n' + u);
+      if (k === 'noqr') show('sms');
+      if (k === 'qr') show('qr');
+      if (k === 'sms') location.href = 'sms:?&body=' + encodeURIComponent(text + '\n' + u);
+      if (k === 'share') { if (navigator.share) navigator.share({ title: '별빛공부', text: text, url: u }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(text + '\n' + u); }); else copy(text + '\n' + u); }
     });
     /* 부모님이 바로 옆에서 여는 일이 많아, 창이 열려 있는 동안만 10분까지 살펴봐요 */
     var n = 0, t = setInterval(function () { if (!m.parentNode || ++n > 120) { clearInterval(t); return; } if (!document.hidden) A.cmdSync(); }, 5000);
@@ -88,9 +100,9 @@
       '<button class="btn" data-act="' + act + '">' + label + '</button></div>';
   };
   A.codeHtml = function () {
-    return '<div class="card"><h3>번호로 연결하기</h3><div class="hint">아이 폰에서 받은 메시지에 있는 번호 8자리를 넣어 주세요. 번호는 24시간 동안 한 번 쓸 수 있어요.</div><div style="height:10px"></div>' +
-      '<input id="plc" class="field" placeholder="번호 8자리" inputmode="numeric" autocomplete="off" maxlength="9">' +
-      '<button class="btn" data-act="plgo">다음</button><p class="hint" style="margin:12px 0 0">번호가 없으면 아이 폰에서 ‘부모님 연결’을 눌러 새로 받아 주세요.</p></div>';
+    return '<div class="card"><h3>번호로 연결하기</h3><div class="hint">아이 폰에서 ‘부모님 연결’ → ‘연결 시작하기’ → ‘QR이 안 찍히나요?’를 누르면 번호 6자리가 나와요. 30분 동안 한 번 쓸 수 있어요.</div><div style="height:10px"></div>' +
+      '<input id="plc" class="field" placeholder="번호 6자리" inputmode="numeric" autocomplete="off" maxlength="7">' +
+      '<button class="btn" data-act="plgo">다음</button></div>';
   };
   A.waitHtml = function () {
     return '<div class="card" id="plwait"><h3>연결됐어요 👪</h3><div class="hint">아이 폰에서 별빛공부를 한 번 열면 공부 기록이 여기에 보여요. 앞으로 이 폰에서 별빛공부를 열면 바로 이 부모 화면이 나와요.</div><div style="height:10px"></div>' +
@@ -102,7 +114,7 @@
     /* 열쇠는 기억해 두고 주소에서는 바로 지워요. 남겨 두면 뒤로가기 처리(exit_hook.js) 때 이미 쓴 링크를 다시 열어요 */
     joinKey = k; clearHash();
     if (S.s.link && S.s.link.inv === k) {
-      msg('부모님 폰에서 열어 주세요', '이 링크는 아이 폰에서 보낸 링크예요. 카카오톡이나 문자로 부모님께 보내 주세요.', '<div style="height:12px"></div><button class="btn" data-act="home">돌아가기</button>'); return;
+      msg('부모님 폰에서 열어 주세요', '이 링크는 아이 폰에서 만든 링크예요. 부모님 폰에서 열어야 연결돼요.', '<div style="height:12px"></div><button class="btn" data-act="home">돌아가기</button>'); return;
     }
     /* 카카오톡 안의 창은 저장하는 곳이 따로라, 나중에 앱이나 인터넷으로 열면 연결이 안 보여요. 폰의 인터넷으로 옮겨서 열어요 */
     if (KAKAO && !stay) {
@@ -112,7 +124,7 @@
     msg('잠시만요', '링크를 확인하고 있어요.');
     A.parRpc('bb_invite_see', { p_t: k }).then(function (r) {
       if (r && r.err === 'locked') { msg('잠시 뒤에 다시 해 주세요', '번호를 여러 번 틀려서 잠시 멈췄어요.', '<div style="height:12px"></div><button class="btn alt" data-act="plview">돌아가기</button>'); return; }
-      if (!r || r.err) { msg(k.length === 8 ? '쓸 수 없는 번호예요' : '쓸 수 없는 링크예요', '이미 썼거나 시간이 지났어요. 아이 폰에서 다시 보내 달라고 해 주세요.', '<div style="height:12px"></div><button class="btn alt" data-act="plview">' + (A.getPar() ? '부모 화면으로' : '번호로 연결하기') + '</button>'); return; }
+      if (!r || r.err) { msg(k.length === 6 ? '쓸 수 없는 번호예요' : '쓸 수 없는 링크예요', '이미 썼거나 시간이 지났어요. 아이 폰에서 ‘부모님 연결’을 다시 눌러 주세요.', '<div style="height:12px"></div><button class="btn alt" data-act="plview">' + (A.getPar() ? '부모 화면으로' : '번호로 연결하기') + '</button>'); return; }
       A.parShell(A.agreeHtml('joinok', '동의하고 연결하기') + (S.s.seenIntro ? '<p class="hint light parline">연결하면 이 폰은 부모 화면으로 열려요. 이 폰에서 풀어 본 기록은 아이 기록과 섞이지 않아요.</p>' : ''));
     }, function () { msg('연결하지 못했어요', '인터넷 연결을 확인해 주세요.', '<div style="height:12px"></div><button class="btn alt" data-act="joinstay">다시 시도</button>'); });
   }
@@ -120,7 +132,7 @@
   A.acts.joinstay = function () { join(joinKey, true); };
   A.acts.plgo = function () {
     var c = String((document.getElementById('plc') || {}).value || '').toLowerCase().replace(/\D/g, '');
-    if (c.length !== 8) { V.toast('번호 8자리를 넣어 주세요'); return; }
+    if (c.length !== 6) { V.toast('번호 6자리를 넣어 주세요'); return; }
     join(c, true);
   };
   function agreed() { var c = document.getElementById('agrok'); if (c && c.checked) return true; V.toast('내용을 읽고 동의 칸을 눌러 주세요'); return false; }

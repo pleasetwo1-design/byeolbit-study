@@ -296,7 +296,7 @@
   A.parent = function (then) {
     if (plLinked() && !A._plm) {
       V.modal('<h3>👪 부모님 폰과 연결되어 있어요</h3><div class="hint">선물 들어주기, 학년 바꾸기, 신문 요약 도장은 부모님 폰의 별빛공부에서 해요.</div><div style="height:12px"></div>' +
-        '<button class="btn alt" data-act="lnkinvite" data-close>다른 부모님께도 링크 보내기</button><div style="height:8px"></div>' +
+        '<button class="btn alt" data-act="lnkinvite" data-close>다른 부모님 폰도 연결하기</button><div style="height:8px"></div>' +
         '<button class="btn ghost" data-act="plmanage">연결 관리 (보호자 비밀번호)</button><div style="height:8px"></div><button class="btn" data-close>닫기</button>');
       return;
     }

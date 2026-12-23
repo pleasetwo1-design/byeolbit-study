@@ -17,7 +17,7 @@
     });
   }
   function errMsg(e) {
-    if (e === 'denied') return '연결이 끊겼어요. 아이 폰에서 링크를 다시 받아 주세요';
+    if (e === 'denied') return '연결이 끊겼어요. 아이 폰에서 ‘부모님 연결’을 다시 눌러 주세요';
     if (e === 'agree') return '부모 화면을 다시 열어 동의해 주세요';
     if (e === 'locked') return '너무 많이 틀렸어요. 잠시 뒤에 다시 해 주세요';
     return '인터넷 연결을 확인해 주세요';
@@ -109,12 +109,12 @@
   function linkCard() {
     var l = S.s.link;
     if (!l || !l.send) return '<div class="card"><h3>👪 부모 폰과 연결</h3>' +
-      '<div class="hint">부모님께 링크를 보내면, 부모님이 열어 보고 동의한 뒤에 두 폰이 연결돼요. 그 뒤에 아이의 별명, 학년, 학습 통계가 서버로 올라가요. 문제 내용과 사진은 올라가지 않아요.</div><div style="height:10px"></div>' +
-      '<button class="btn mint" data-act="lnkinvite">부모님께 링크 보내기</button></div>';
+      '<div class="hint">부모님이 자기 폰으로 QR을 찍고 동의하면 두 폰이 연결돼요. 그 뒤에 아이의 별명, 학년, 학습 통계가 서버로 올라가요. 문제 내용과 사진은 올라가지 않아요.</div><div style="height:10px"></div>' +
+      '<button class="btn mint" data-act="lnkinvite">연결 시작하기</button></div>';
     return '<div class="card"><h3>👪 부모 폰과 연결됨</h3><div class="li">마지막 전송: ' + (l.at ? ago(l.at) : '아직 없음') + '</div>' +
       (getPar() ? '<button class="btn" data-act="plview" style="margin-top:8px">아이 기록 보러 가기</button>' : '') +
       '<button class="btn alt" data-act="lnksend" style="margin-top:8px">지금 보내기</button><div style="height:8px"></div>' +
-      '<button class="btn mint" data-act="lnkinvite">다른 부모님께도 링크 보내기</button><div style="height:8px"></div>' +
+      '<button class="btn mint" data-act="lnkinvite">다른 부모님 폰도 연결하기</button><div style="height:8px"></div>' +
       '<button class="btn ghost" data-act="lnkoff">연결 끊고 서버 기록 지우기</button></div>';
   }
   var opv = A.parentView;

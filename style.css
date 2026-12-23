@@ -322,16 +322,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .rpt .sta { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
 
 /* 링크로 부모님 폰 연결(12/23) */
-.lnktxt { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; padding: 10px 6px; cursor: pointer; }
+.lnktxt { display: block; margin: 6px auto 0; font-size: 15px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; padding: 10px 6px; cursor: pointer; }
+
 .parline { text-align: center; margin: 14px 0 0; }
-.pinf { display: block; margin: 0 auto; color: #fff; position: absolute; left: 0; right: 0; bottom: 18px; }
 .ckl { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0 14px; font-size: 16px; line-height: 1.45; word-break: keep-all; }
 .ckl input { flex: none; width: 22px; height: 22px; margin: 0; }
-.qrbox { display: flex; align-items: center; gap: 14px; margin: 12px 0 14px; padding: 12px; border-radius: 14px; background: #efeaff; text-align: left; }
-.qr { flex: none; width: 148px; height: 148px; background: #fff; border-radius: 8px; overflow: hidden; }
+.invbox .qr { width: min(270px, 100%); aspect-ratio: 1; margin: 0 auto 14px; background: #fff; border-radius: 12px; border: 1px solid #ece8fb; overflow: hidden; }
 .qr svg { display: block; width: 100%; height: 100%; }
-.qrbox p { margin: 0; font-size: 15px; line-height: 1.5; word-break: keep-all; }
-.qrbox b { display: block; font-family: var(--font); font-weight: 400; }
+.askp { margin: 8px 0 16px; font-size: 17px; line-height: 1.55; word-break: keep-all; }
 .invn { margin: 12px 0; word-break: keep-all; } .invn b { letter-spacing: 1px; }
 .invbox .lnktxt { display: block; margin: 4px auto 0; font-size: 14px; }
 .agr p { margin: 6px 0; font-size: 15px; line-height: 1.5; word-break: keep-all; }
