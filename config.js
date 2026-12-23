@@ -8,7 +8,7 @@ window.APP_CFG = {
   parentGift: false,  /* 부모 폰의 약속·깜짝 선물. goal.sql을 서버에 적용하고 방침·동의 문구가 나간 뒤 true */
   donePush: false,    /* 부모 폰의 '오늘 공부 끝' 알림. done.sql·bb-done-push·vapid를 준비하고 방침이 나간 뒤 true */
   vocaReady: [],     /* 영어 단어장에서 보여 줄 묶음 id. 사람이 뜻과 예문을 다 읽은 묶음만 넣어요(예: ['home', 'school']). 비어 있으면 단어장이 보이지 않아요 */
-  bossVideo: false,  /* 끝판대장 불용의 등장 영상. false면 영상 없이 바로 싸워요(본 것으로 치지 않아, 켜면 다음 싸움에 나와요) */
+  bossIntro: true,   /* 끝판대장 불용의 등장 장면(처음 한 번). false면 바로 싸워요 */
   contest: false   /* 12/22 사장님: 경시대회 버튼 숨김. true로 바꾸면 다시 보여요(기능과 기록은 그대로) */
 };
 

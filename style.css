@@ -115,7 +115,19 @@ h1, h2, h3, .btn, .big, .tag { font-family: var(--font); font-weight: 400; }
 .modal .card { width: 100%; max-width: 340px; }
 .bossin { background: #0a0510; }
 .bossbox { width: 100%; max-width: 720px; text-align: center; }
-.bossbox video { display: block; width: 100%; aspect-ratio: 960 / 402; border-radius: 16px; margin-bottom: 16px; }
+.bscene { position: relative; aspect-ratio: 1 / 1; max-height: 70vh; margin: 0 auto 16px; border-radius: 20px; overflow: hidden; background: #3a0d1e; }
+.bscene > div, .bshake > * { position: absolute; }
+.bshake { inset: 0; }
+.bshake .scene { inset: 0; width: 100%; height: 100%; }
+.bdrag { right: -3%; bottom: 7%; width: 74%; transform-origin: 50% 92%; }
+.bglow { inset: 0; opacity: 0; background: radial-gradient(circle at 25% 62%, rgba(255,190,70,.85), rgba(255,120,30,.3) 38%, transparent 62%); }
+.bdust { right: 2%; bottom: 3%; width: 64%; height: 13%; opacity: 0; border-radius: 50%; background: radial-gradient(closest-side, #e9c9b0, rgba(233,201,176,.5) 60%, transparent); }
+.bfire { left: 52%; top: 45%; width: 15%; height: 18%; }
+.bfire i { position: absolute; left: -50%; top: -50%; width: 100%; }
+.bfire svg { display: block; width: 100%; }
+.bflash { inset: 0; opacity: 0; background: #ffe9b8; }
+.btitle { left: 0; right: 0; top: 5%; opacity: 0; font-size: clamp(30px, 10vw, 54px); line-height: 1.15; color: #fff; -webkit-text-stroke: 8px #2b1640; paint-order: stroke fill; }
+.btitle small { display: block; font-size: .55em; color: var(--gold); }
 .bossbox .btn { display: inline-block; width: auto; padding: 10px 24px; }
 .pin { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
 .pin span { width: 16px; height: 16px; border-radius: 50%; background: var(--line); }
