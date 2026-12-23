@@ -54,7 +54,7 @@
      그림을 받지 못하거나 '움직임 줄이기'를 켠 기기에서는 바로 싸워요 */
   var FLAME = '<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M52 4C60 30 92 44 92 78 92 102 74 116 50 116S8 102 8 78C8 60 20 52 24 34 34 40 36 48 36 56 46 44 54 28 52 4Z" fill="#f4511e" stroke="#2b1640" stroke-width="5" stroke-linejoin="round"/>' +
     '<path d="M54 48C60 62 76 68 76 86 76 100 64 108 50 108S24 100 24 86C24 76 32 72 36 64 42 68 43 72 43 76 50 70 55 60 54 48Z" fill="#ffb300"/><path d="M52 78C56 84 63 88 63 96 63 103 57 106 50 106S37 103 37 96C37 90 46 86 52 78Z" fill="#fff176"/></svg>';
-  function play(m, el, frames, at, ms, ease) { m.push(el.animate(frames, { delay: at, duration: ms, easing: ease || 'linear', fill: 'both' })); }
+  function play(m, el, frames, at, ms, ease) { m.push(el.animate(frames, { delay: at, duration: ms, easing: ease || 'linear', fill: at ? 'forwards' : 'both' })); }
   A.bossIntro = function (done) {
     var m = document.createElement('div'), run = [], ended = false, timers = [];
     m.className = 'modal bossin';
@@ -89,11 +89,9 @@
       for (i = 0; i < 26; i++) {
         f = document.createElement('i'); f.innerHTML = FLAME; fire.appendChild(f);
         p = ((i * 7) % 11) / 10 - 0.5;                       /* 위아래로 고르게 흩어요(매번 같은 모양) */
-        play(run, f, [{ opacity: 1, transform: 'translate(0,0) rotate(-95deg) scale(.18)' },
-          { opacity: 1, transform: 'translate(-330%,' + (110 + p * 130) + '%) rotate(' + (-80 + p * 30) + 'deg) scale(1)', offset: 0.72 },
-          { opacity: 0, transform: 'translate(-440%,' + (150 + p * 220) + '%) rotate(' + (-60 + p * 60) + 'deg) scale(1.25)' }], 1640 + i * 30, 560, 'ease-out');
-        f.style.visibility = 'hidden';
-        play(run, f, [{ visibility: 'hidden' }, { visibility: 'visible', offset: 0.01 }, { visibility: 'visible' }], 1639 + i * 30, 562);
+        play(run, f, [{ opacity: 1, transform: 'translate(0,0) rotate(-95deg) scale(.2)' },
+          { opacity: 1, transform: 'translate(-390%,' + (80 + p * 130) + '%) rotate(' + (-80 + p * 30) + 'deg) scale(1.35)', offset: 0.72 },
+          { opacity: 0, transform: 'translate(-500%,' + (120 + p * 220) + '%) rotate(' + (-60 + p * 60) + 'deg) scale(1.7)' }], 1640 + i * 30, 560, 'ease-out');
       }
       play(run, $('.btitle'), [{ opacity: 0, transform: 'scale(2.2) rotate(-6deg)' }, { opacity: 1, transform: 'scale(.94) rotate(-3deg)', offset: 0.7 }, { opacity: 1, transform: 'scale(1) rotate(-3deg)' }], 2350, 300, 'ease-out');
       timers.push(setTimeout(function () { Snd.sfx('hit'); }, 750), setTimeout(function () { Snd.sfx('win'); }, 2350), setTimeout(function () { end(true); }, 3600));
