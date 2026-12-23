@@ -205,11 +205,17 @@
       '<div class="sheet rpt"><div class="shd"><b>' + V.esc(sm.nick || '아이') + '의 주간 공부 리포트</b><span>' + S.fmt(new Date(r.sum.ts)) + ' 기준 · 별빛공부</span></div>' + reportHtml(sm, A.subName) + '</div>');
   };
   var waits = 0;
+  /* 다른 앱으로 간 동안은 서버에 묻지 않고, 돌아오면 이어서 봐요 */
+  function again() {
+    if (!getPar() || !document.getElementById('plwait')) return;
+    if (document.hidden) { document.addEventListener('visibilitychange', again, { once: true }); return; }
+    A.plView(true);
+  }
   function render(r) {
     A._plR = r;
     var sm = r.sum && r.sum.v, wCause = A.wkCause || {};
     /* 방금 연결했을 때: 아이 폰이 기록을 보내면 바로 보이게 잠시 살펴봐요 */
-    if (!sm) { shell(A.waitHtml()); if (++waits < 60) setTimeout(function () { if (getPar() && document.getElementById('plwait') && !document.hidden) A.plView(true); }, 5000); return; }
+    if (!sm) { shell(A.waitHtml()); if (++waits < 60) setTimeout(again, 5000); return; }
     waits = 0;
     var SN = A.subName, tot = sm.tot.r + sm.tot.w;
     var bars = ['math', 'korean', 'english', 'know', 'reading'].filter(function (k) { return sm.subs && sm.subs[k]; }).map(function (k) {
