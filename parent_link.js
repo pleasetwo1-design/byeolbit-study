@@ -1,5 +1,5 @@
-/* 부모 연결: 보호자가 만든 가족 코드로 아이 폰의 학습 요약을 부모 폰에서 보고, 칭찬 메시지를 보내요.
-   서버로 가는 정보는 별명과 학습 통계뿐이에요. 연결하기 전의 기록은 이 기기에만 있고, 연결하면 요약만 올라가요. */
+/* 부모 연결: 아이 폰의 학습 요약을 부모 폰에서 보고, 칭찬 메시지를 보내요. 링크를 주고받는 부분은 share_link.js.
+   서버로 가는 정보는 별명과 학습 통계뿐이고, 부모님이 동의하기 전에는 보내지 않아요. */
 (function () {
   var CFG = window.SYNC_CFG || {};
   var AL = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -16,17 +16,9 @@
       return r.status === 204 ? null : r.json();
     });
   }
-  function newCode() {
-    var a = new Uint8Array(12), o = '';
-    (window.crypto || window.msCrypto).getRandomValues(a);
-    for (var i = 0; i < 12; i++) o += AL.charAt(a[i] % AL.length);
-    return o;
-  }
-  function fmt(c) { return c.replace(/(.{4})(?=.)/g, '$1-'); }
-  function clean(c) { return String(c || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
   function errMsg(e) {
-    if (e === 'denied') return '코드나 비밀번호가 달라요';
-    if (e === 'locked') return '너무 많이 틀렸어요. 1시간 뒤에 다시 해 주세요';
+    if (e === 'denied') return '연결이 끊겼어요. 아이 폰에서 링크를 다시 받아 주세요';
+    if (e === 'locked') return '너무 많이 틀렸어요. 잠시 뒤에 다시 해 주세요';
     return '인터넷 연결을 확인해 주세요';
   }
   function ago(ts) {
@@ -61,7 +53,7 @@
     };
   }
   A.linkSync = function (force) {
-    var l = S.s && S.s.link; if (!l || !CFG.url) return Promise.resolve(false);
+    var l = S.s && S.s.link; if (!l || !l.send || !CFG.url) return Promise.resolve(false); /* 부모님이 동의하기 전에는 보내지 않아요 */
     if (!force && Date.now() - lastSend < 60000) return Promise.resolve(false);
     lastSend = Date.now();
     return rpc('bb_put', { p_code: l.code, p_v: payload() }).then(function () { l.at = Date.now(); S.save(); return true; }, function () { lastSend = 0; return false; });
@@ -115,17 +107,13 @@
   /* ---------- 아이 폰 보호자 화면: 연결 만들기 ---------- */
   function linkCard() {
     var l = S.s.link;
-    if (!l) {
-      return '<div class="card"><h3>👪 부모 폰과 연결</h3>' +
-        '<div class="hint">연결하면 아이의 별명과 학습 통계(푼 문제·정답률)가 서버에 올라가고, 부모 폰에서 볼 수 있어요. 칭찬 메시지도 보낼 수 있어요. 문제 내용·사진·글은 올라가지 않아요.</div>' +
-        '<input id="lnkpw" class="field" type="password" placeholder="부모 폰에서 쓸 비밀번호 (6자 이상)" maxlength="40" autocomplete="new-password">' +
-        '<button class="btn mint" data-act="lnkmake">연결 코드 만들기</button></div>';
-    }
-    return '<div class="card"><h3>👪 부모 폰과 연결됨</h3>' +
-      '<div class="li">연결 코드 <b>' + fmt(l.code) + '</b><div class="meta">마지막 전송: ' + (l.at ? ago(l.at) : '아직 없음') + '</div></div>' +
-      '<div class="hint">부모 폰에서 앱을 열고 맨 아래 “부모 폰에서 아이 기록 보기”에 이 코드와 비밀번호를 넣어요.</div>' +
+    if (!l || !l.send) return '<div class="card"><h3>👪 부모 폰과 연결</h3>' +
+      '<div class="hint">부모님께 링크를 보내면, 부모님이 열어 보고 동의한 뒤에 두 폰이 연결돼요. 그 뒤에 아이의 별명, 학년, 학습 통계가 서버로 올라가요. 문제 내용과 사진은 올라가지 않아요.</div><div style="height:10px"></div>' +
+      '<button class="btn mint" data-act="lnkinvite">부모님께 링크 보내기</button></div>';
+    return '<div class="card"><h3>👪 부모 폰과 연결됨</h3><div class="li">마지막 전송: ' + (l.at ? ago(l.at) : '아직 없음') + '</div>' +
+      (getPar() ? '<button class="btn" data-act="plview" style="margin-top:8px">아이 기록 보러 가기</button>' : '') +
       '<button class="btn alt" data-act="lnksend" style="margin-top:8px">지금 보내기</button><div style="height:8px"></div>' +
-      '<input id="lnkpw" class="field" type="password" placeholder="비밀번호 (연결을 끊을 때만)" maxlength="40" autocomplete="current-password">' +
+      '<button class="btn mint" data-act="lnkinvite">다른 부모님께도 링크 보내기</button><div style="height:8px"></div>' +
       '<button class="btn ghost" data-act="lnkoff">연결 끊고 서버 기록 지우기</button></div>';
   }
   var opv = A.parentView;
@@ -141,27 +129,12 @@
       hs.forEach(function (h) { if (h.textContent.indexOf('이 기기 안에만') >= 0) h.firstChild.textContent = '연결 전 기록은 이 기기 안에 저장돼요. 연결하면 별명과 학습 통계만 서버로 올라가요. '; });
     }
   };
-  A.acts.lnkmake = function () {
-    var pw = (document.getElementById('lnkpw') || {}).value || '';
-    if (pw.length < 6) { V.toast('비밀번호는 6자 이상이에요'); return; }
-    var code = newCode();
-    rpc('bb_create', { p_code: code, p_pkey: pw }).then(function (ok) {
-      if (!ok) { V.toast('다시 눌러 주세요'); return; }
-      S.s.link = { code: code, seen: [] }; S.save();
-      return A.linkSync(true).then(function () {
-        V.modal('<h3>✅ 연결 코드가 만들어졌어요</h3><div class="li" style="font-size:24px;letter-spacing:1px;text-align:center"><b>' + fmt(code) + '</b></div>' +
-          '<div class="hint">부모 폰에서 이 앱(study.gotganlink.com)을 열고 맨 아래 “부모 폰에서 아이 기록 보기”에 이 코드와 방금 정한 비밀번호를 넣어요. 코드는 보호자 화면에서 다시 볼 수 있어요.</div>' +
-          '<button class="btn" data-close>확인</button>', function () { A.parentView(); });
-      });
-    }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
-  };
   A.acts.lnksend = function () { A.linkSync(true).then(function (ok) { V.toast(ok ? '보냈어요' : '보내지 못했어요. 인터넷을 확인해 주세요'); A.parentView(); }); };
   A.acts.lnkoff = function () {
-    var pw = (document.getElementById('lnkpw') || {}).value || '', l = S.s.link; if (!l) return;
-    if (!pw) { V.toast('비밀번호를 넣어 주세요'); return; }
-    rpc('bb_delete', { p_code: l.code, p_pkey: pw }).then(function (r) {
-      if (r && r.err) { V.toast(errMsg(r.err)); return; }
-      delete S.s.link; A._pcode = null; S.save(); S.markWipe(); V.toast('연결을 끊고 서버 기록을 지웠어요'); A.parentView();
+    var b = document.querySelector('[data-act="lnkoff"]'), l = S.s.link; if (!l) return;
+    if (b && !b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '정말 끊을까요? 한 번 더 누르면 지워져요'; return; }
+    rpc('bb_kid_delete', { p_code: l.code }).then(function () {
+      delete S.s.link; S.save(); S.markWipe(); V.toast('연결을 끊고 서버 기록을 지웠어요'); A.parentView();
     }, function () { V.toast(errMsg()); });
   };
 
@@ -171,37 +144,33 @@
   /* 부모 폰의 연결 정보와 받아 둔 아이 기록을 지워요. 다른 탭도 새로 열려요 */
   function forget() { setPar(null); A._plR = A._plHtml = A._plQuick = null; S.markWipe(); }
   function app() { return document.getElementById('app'); }
+  /* 12/23 사장님: 부모 폰에는 문제 풀기가 필요 없어요. 이 폰 자체가 다른 부모님과 연결된 아이 폰일 때만 단추를 둬요 */
+  function kidHere() { return !!(S.s.link && S.s.link.send); }
   function shell(inner) {
     /* 연결된 부모 폰에서는 이 화면이 첫 화면이라 '←'가 없어요 */
-    app().innerHTML = '<div class="top">' + (getPar() ? '<div class="grow"><span class="chip">👪 부모 화면</span></div><button class="mini kidgo" data-act="kidgo">아이로 문제 풀기</button>' :
-      '<button class="iconbtn" data-act="home" aria-label="뒤로">←</button><div class="grow"><span class="chip">부모 폰으로 보기</span></div>') + '</div>' + inner;
+    app().innerHTML = '<div class="top">' + (getPar() ? '<div class="grow"><span class="chip">👪 부모 화면</span></div>' + (kidHere() ? '<button class="mini kidgo" data-act="kidgo">아이로 문제 풀기</button>' : '') :
+      '<button class="iconbtn" data-act="home" aria-label="뒤로">←</button><div class="grow"><span class="chip">👪 부모 화면</span></div>') + '</div>' + inner;
   }
-  A.plView = function () {
+  A.plView = function (quiet) {
     var p = getPar();
     if (!p) {
-      shell('<div class="card"><h3>👪 아이 기록 보기</h3><div class="hint">아이 폰의 보호자 화면에서 만든 연결 코드와 비밀번호를 넣어요.</div>' +
-        '<input id="plc" class="field" placeholder="연결 코드 (예: abcd-efgh-jkmn)" autocapitalize="none" autocomplete="off" maxlength="20">' +
-        '<input id="plk" class="field" type="password" placeholder="비밀번호" maxlength="40" autocomplete="current-password">' +
-        '<button class="btn mint" data-act="plgo">연결하기</button></div>');
+      shell(A.codeHtml());
       return;
     }
-    shell('<div class="card"><div class="hint">불러오는 중이에요…</div></div>');
+    if (quiet !== true) shell('<div class="card"><div class="hint">불러오는 중이에요…</div></div>');
     /* 답이 늦게 왔을 때 연결을 끊었거나 다른 화면으로 갔으면 그리지 않아요 */
     var box = app().firstChild;
     function live() { var n = getPar(); return !!(n && n.code === p.code && app().firstChild === box); }
     /* 앱을 켜면 바로 이 화면이라, 서버 답이 8초 넘게 없으면 '다시 시도'를 보여 줘요 */
     Promise.race([rpc('bb_parent_get', { p_code: p.code, p_pkey: p.key }), new Promise(function (_, no) { setTimeout(no, 8000); })]).then(function (r) {
       if (!live()) return;
-      if (r.err) { if (r.err === 'denied') forget(); shell('<div class="card"><div class="li">' + errMsg(r.err) + '</div><button class="btn alt" data-act="plview">다시 입력하기</button></div>'); return; }
+      if (r.err) { if (r.err === 'denied') forget(); shell('<div class="card"><div class="li">' + errMsg(r.err) + '</div><button class="btn alt" data-act="plview">' + (r.err === 'denied' ? '번호 넣기' : '다시 시도') + '</button></div>'); return; }
+      if (r.agreed === false) { shell(A.agreeHtml('plagree', '동의하고 계속 보기')); return; }
       render(r);
     }, function () { if (!live()) return; shell('<div class="card"><div class="li">' + errMsg() + '</div><button class="btn alt" data-act="plview">다시 시도</button></div>'); });
   };
-  A.acts.plview = A.plView;
-  A.acts.plgo = function () {
-    var c = clean((document.getElementById('plc') || {}).value), k = (document.getElementById('plk') || {}).value || '';
-    if (c.length !== 12 || !k) { V.toast('코드(12자)와 비밀번호를 넣어 주세요'); return; }
-    setPar({ code: c, key: k }); A.plView();
-  };
+  A.acts.plview = function () { waits = 0; A.plView(); };
+  A.parShell = shell; A.parErr = errMsg; A.parRpc = rpc; A.getPar = getPar; A.setPar = setPar;
   A.acts.plout = function () { var p = getPar(); if (p) rpc('bb_unplink', { p_code: p.code, p_pkey: p.key }).catch(function () {}); forget(); A.plView(); };
   /* 12/22 사장님: 주간 공부 리포트와 '어디에 힘을 줄까요?'를 한 장으로. 이미 받는 통계만 쓰고 새로 올리는 자료는 없어요.
      점수·등수·다른 아이와 비교는 넣지 않고, 10문제보다 적게 푼 것은 판단하지 않아요 */
@@ -234,10 +203,13 @@
       '<div class="noprint card"><button class="btn mint" data-act="sheetprint">🖨️ 인쇄하기</button><div class="hint" style="margin-top:8px">인쇄 창에서 \'PDF로 저장\'도 돼요.</div></div>' +
       '<div class="sheet rpt"><div class="shd"><b>' + V.esc(sm.nick || '아이') + '의 주간 공부 리포트</b><span>' + S.fmt(new Date(r.sum.ts)) + ' 기준 · 별빛공부</span></div>' + reportHtml(sm, A.subName) + '</div>');
   };
+  var waits = 0;
   function render(r) {
     A._plR = r;
     var sm = r.sum && r.sum.v, wCause = A.wkCause || {};
-    if (!sm) { shell('<div class="card"><div class="li">아직 아이 폰에서 받은 기록이 없어요. 아이가 앱을 한 번 열면 올라와요.</div><button class="btn alt" data-act="plview">새로고침</button></div>'); return; }
+    /* 방금 연결했을 때: 아이 폰이 기록을 보내면 바로 보이게 잠시 살펴봐요 */
+    if (!sm) { shell(A.waitHtml()); if (++waits < 60) setTimeout(function () { if (getPar() && document.getElementById('plwait') && !document.hidden) A.plView(true); }, 5000); return; }
+    waits = 0;
     var SN = A.subName, tot = sm.tot.r + sm.tot.w;
     var bars = ['math', 'korean', 'english', 'know', 'reading'].filter(function (k) { return sm.subs && sm.subs[k]; }).map(function (k) {
       var b = sm.subs[k], pc = Math.round(b.r / (b.r + b.w) * 100);

@@ -5,7 +5,6 @@
     return fetch(CFG.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.status === 204 ? null : r.json(); });
   }
-  function errMsg(e) { return e === 'denied' ? '코드나 비밀번호가 달라요' : e === 'locked' ? '너무 많이 틀렸어요. 잠시 뒤에 다시 해 주세요' : '인터넷 연결을 확인해 주세요'; }
 
   /* 배경음악: 다시 넣되 처음엔 꺼짐(아이 설정에서 켬) */
   Snd.OFF = false;
@@ -31,14 +30,15 @@
     mig();
     oh.apply(this, arguments);
   };
-  A.acts.plink = function () { A.parent('link'); };
   A.acts.kidset = function () {
     var s = S.s;
     V.modal('<h3>⚙️ 설정</h3>' +
       '<button class="btn ghost" data-act="kidsnd" data-close>효과음 ' + (s.sound ? '끄기' : '켜기') + '</button><div style="height:8px"></div>' +
       '<button class="btn ghost" data-act="kidbgm" data-close>배경음악 ' + (s.music ? '끄기' : '켜기') + '</button><div style="height:8px"></div>' +
+      '<button class="btn ghost" data-act="kidparent" data-close>🔒 보호자 화면</button><div style="height:8px"></div>' +
       '<button class="btn" data-close>닫기</button>');
   };
+  A.acts.kidparent = function () { A.parent('gift'); };
   A.acts.kidsnd = function () { S.s.sound = !S.s.sound; S.save(); V.toast('효과음 ' + (S.s.sound ? '켰어요' : '껐어요')); };
   A.acts.kidbgm = function () { S.s.music = !S.s.music; S.save(); Snd.init(); Snd.refresh(); V.toast('배경음악 ' + (S.s.music ? '켰어요' : '껐어요')); };
 
@@ -65,90 +65,9 @@
       if (k === cur) body.appendChild(c); else c.remove();
     });
     if (!body.children.length) body.innerHTML = '<div class="card"><div class="hint">아직 내용이 없어요.</div></div>';
-    if (cur === 'link') body.insertBefore(viewCard(), body.firstChild);
     box.appendChild(nav); box.appendChild(body); app.appendChild(box);
   };
   A.acts.ptab = function (t) { A.ptab = t; A.parentView(); };
-
-  /* 5·6) 연결: 비밀번호 숫자 4자리, 짝 코드 4자리(10분) */
-  function viewCard() {
-    var d = document.createElement('div'); d.className = 'card';
-    d.innerHTML = '<h3>📱 이 폰이 부모 폰이라면</h3><div class="hint">아이 폰에서 받은 4자리 연결 코드와 비밀번호를 넣으면 아이 기록을 볼 수 있어요.</div>' +
-      '<button class="btn alt" data-act="plview">아이 기록 보러 가기</button>';
-    return d;
-  }
-  function lnkCard() {
-    var l = S.s.link;
-    if (!l) return '<div class="card"><h3>👪 부모 폰과 연결</h3>' +
-      '<div class="hint">연결하면 아이의 별명과 학습 통계(푼 문제·정답률)가 서버에 올라가고, 부모 폰에서 볼 수 있어요. 칭찬 메시지도 받을 수 있어요. 문제 내용·사진·글은 올라가지 않아요.</div>' +
-      '<input id="lnkpw" class="field" type="password" inputmode="numeric" maxlength="4" placeholder="부모 폰에서 쓸 비밀번호 (숫자 4자리)" autocomplete="new-password">' +
-      '<button class="btn mint" data-act="lnkmake">연결 코드 만들기</button></div>';
-    var pc = A._pcode && A._pcode.exp > Date.now() ? A._pcode : null;
-    return '<div class="card"><h3>👪 부모 폰과 연결됨</h3>' +
-      (pc ? '<div class="li" style="text-align:center">연결 코드<div style="font-size:32px;letter-spacing:6px;margin:4px 0"><b>' + pc.c.toUpperCase() + '</b></div><div class="meta">' + Math.max(1, Math.round((pc.exp - Date.now()) / 60000)) + '분 안에 부모 폰에 넣어 주세요</div></div>' : '') +
-      '<div class="hint">부모 폰에서 이 앱을 열고 보호자 화면 → 아이 폰과 연결 → “아이 기록 보러 가기”에 연결 코드와 비밀번호를 넣어요.</div>' +
-      '<input id="lnkpw" class="field" type="password" inputmode="numeric" maxlength="40" placeholder="비밀번호" autocomplete="current-password">' +
-      '<button class="btn mint" data-act="lnkpair">새 연결 코드 받기 (10분)</button><div style="height:8px"></div>' +
-      '<button class="btn alt" data-act="lnksend">지금 보내기</button><div style="height:8px"></div>' +
-      '<button class="btn ghost" data-act="lnkoff">연결 끊고 서버 기록 지우기</button>' +
-      '<div class="meta" style="margin-top:8px">예전 12자리 코드: ' + l.code + '</div></div>';
-  }
-  var opv2 = A.parentView;
-  A.parentView = function () {
-    opv2.apply(this, arguments);
-    var body = document.querySelector('#app .pbody'); if (!body || A.ptab !== 'link' && (A.ptab || 'link') !== 'link') return;
-    [].forEach.call(body.querySelectorAll('.card'), function (c) { var h = c.querySelector('h3'); if (h && /부모 폰과 연결/.test(h.textContent)) c.remove(); });
-    if (!CFG.url) return;
-    var t = document.createElement('div'); t.innerHTML = lnkCard();
-    body.insertBefore(t.firstChild, body.firstChild);
-  };
-  function pair(pw) {
-    var l = S.s.link;
-    return rpc('bb_pair_make', { p_code: l.code, p_pkey: pw }).then(function (r) {
-      if (!r || r.err) { V.toast(errMsg(r && r.err)); return false; }
-      A._pcode = { c: r.pcode, exp: Date.now() + 10 * 60000 }; A.ptab = 'link'; A.parentView(); return true;
-    }, function () { V.toast(errMsg()); return false; });
-  }
-  function newCode() {
-    var AL = 'abcdefghjkmnpqrstuvwxyz23456789', a = new Uint8Array(12), o = ''; crypto.getRandomValues(a);
-    for (var i = 0; i < 12; i++) o += AL.charAt(a[i] % AL.length); return o;
-  }
-  A.acts.lnkmake = function () {
-    var pw = ((document.getElementById('lnkpw') || {}).value || '').trim();
-    if (!/^\d{4}$/.test(pw)) { V.toast('비밀번호는 숫자 4자리예요'); return; }
-    var code = newCode();
-    rpc('bb_create', { p_code: code, p_pkey: pw }).then(function (ok) {
-      if (!ok) { V.toast('다시 눌러 주세요'); return; }
-      S.s.link = { code: code, seen: [] }; S.save();
-      A.linkSync(true); pair(pw);
-    }, function () { V.toast(errMsg()); });
-  };
-  A.acts.lnkpair = function () {
-    var pw = ((document.getElementById('lnkpw') || {}).value || '').trim();
-    if (!pw) { V.toast('비밀번호를 넣어 주세요'); return; }
-    pair(pw);
-  };
-  /* 부모 폰: 4자리 코드도 받음 */
-  var PAR = 'bb_parent_v1';
-  var oplv = A.plView;
-  A.plView = function () {
-    oplv.apply(this, arguments);
-    var c = document.getElementById('plc'), k = document.getElementById('plk');
-    if (c) { c.placeholder = '연결 코드 (4자리, 예: K7MP)'; c.maxLength = 20; }
-    if (k) { k.placeholder = '비밀번호 (숫자 4자리)'; k.setAttribute('inputmode', 'numeric'); }
-  };
-  A.acts.plview = A.plView;
-  var oplgo = A.acts.plgo;
-  A.acts.plgo = function () {
-    var c = String((document.getElementById('plc') || {}).value || '').toLowerCase().replace(/[^a-z0-9]/g, ''), k = (document.getElementById('plk') || {}).value || '';
-    if (c.length !== 4) return oplgo();
-    if (!k) { V.toast('비밀번호를 넣어 주세요'); return; }
-    rpc('bb_pair_use', { p_pcode: c, p_pkey: k }).then(function (r) {
-      if (!r || r.err) { V.toast(r && r.err === 'denied' ? '코드가 틀렸거나 10분이 지났어요' : errMsg(r && r.err)); return; }
-      try { localStorage.setItem(PAR, JSON.stringify({ code: r.code, key: k })); } catch (e) {}
-      A.plView();
-    }, function () { V.toast(errMsg()); });
-  };
 
   /* 9) 직접 적는 선물(3,000코인). 보호자가 들어주기/거절, 거절하면 코인 돌려줌 */
   var WISH = 3000;
@@ -246,15 +165,6 @@
 (function () {
   var PAR = 'bb_parent_v1';
   function linked() { try { return !!JSON.parse(localStorage.getItem(PAR) || 'null'); } catch (e) { return false; } }
-  /* 첫 화면 '보호자예요' → 어느 폰인지 묻기 */
-  A.acts.pwhich = function () {
-    V.render('<div class="intro"><div class="intro-av">' + V.avatar('big') + '</div><h1>별빛공부</h1>' +
-      '<p class="hint light">보호자님, 지금 들고 계신 폰은 누구 폰인가요?</p>' +
-      '<div class="card"><h3>어느 폰인가요?</h3>' +
-      '<button class="btn" data-act="introrole:parent">아이가 쓸 폰이에요</button><div class="hint" style="margin:6px 0 12px">학년·별명·보호자 비밀번호를 정하고 아이가 공부해요.</div>' +
-      '<button class="btn alt" data-act="plview">내(부모) 폰이에요</button><div class="hint" style="margin:6px 0 12px">아이 폰과 연결해서 공부 기록을 봐요. 아이 폰의 \'부모님 연결\'에서 코드를 받아 넣어요.</div>' +
-      '<button class="btn ghost" data-act="introrole:">처음으로</button></div></div>');
-  };
   /* 아이 정보가 없는 부모 폰에서 ← 누르면 첫 화면으로 */
   var oh2 = A.acts.home;
   A.acts.home = function () { if (!S.s.seenIntro) { A.intro(); return; } return oh2.apply(this, arguments); };
@@ -356,7 +266,10 @@
     return rpc('bb_cmds', { p_code: l.code }).then(function (r) {
       if (!r) return;
       var was = !!l.pl, wasC = !!l.cons, ids = []; l.pl = !!r.linked; l.cons = !!r.consent; l.done = l.done || [];
-      if (l.cons !== wasC && A.linkSync) A.linkSync(true);
+      if (r.fam === false) { delete S.s.link; S.save(); if (was && document.querySelector('#app #plbtn')) A.home(); return; }
+      var wasS = !!l.send; l.send = !!r.send;
+      if (+r.wait && A.askPar) A.askPar();
+      if ((l.cons !== wasC || (l.send && !wasS)) && A.linkSync) A.linkSync(true);
       (r.cmds || []).forEach(function (x) {
         if (l.done.indexOf(x.id) < 0) { try { apply(x.c || {}); } catch (e) {} l.done.push(x.id); }
         ids.push(x.id);
@@ -383,6 +296,7 @@
   A.parent = function (then) {
     if (plLinked() && !A._plm) {
       V.modal('<h3>👪 부모님 폰과 연결되어 있어요</h3><div class="hint">선물 들어주기, 학년 바꾸기, 신문 요약 도장은 부모님 폰의 별빛공부에서 해요.</div><div style="height:12px"></div>' +
+        '<button class="btn alt" data-act="lnkinvite" data-close>다른 부모님께도 링크 보내기</button><div style="height:8px"></div>' +
         '<button class="btn ghost" data-act="plmanage">연결 관리 (보호자 비밀번호)</button><div style="height:8px"></div><button class="btn" data-close>닫기</button>');
       return;
     }

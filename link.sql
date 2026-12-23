@@ -1,0 +1,214 @@
+-- 12/23 사장님: 아이 폰에서 보낸 링크를 부모님이 열어 동의하면 두 폰이 연결돼요. (parent.sql → pair.sql → cmd.sql 다음에 실행)
+-- 부모 폰에서 동의하기 전에는 별명·학년·통계를 저장하지 않음(법무 12/23). 동의하면 바로 연결되고(사장님 12/23), 아이 폰에는 알림이 떠서 거기서 끊을 수 있음.
+-- 링크(열쇠 글자)는 해시로만 저장, 24시간, 한 번만. 예비 번호 8자리도 24시간, 한 번만이고 링크와 따로 셈
+-- (카카오톡 안에서 링크를 쓴 부모가 설치한 앱에서 한 번 더 연결할 수 있게). 그래서 한 번 보낸 메시지로는 많아야 두 곳까지 연결됨.
+-- 주의: goal.sql·done.sql을 나중에 켤 때는 여기서 바꾼 bb_cmd·bb_cleanup·bb_unplink 위에 그 줄만 더할 것.
+alter table public.bb_fam add column if not exists agreed_at timestamptz;
+alter table public.bb_fam add column if not exists agreed_doc text;
+alter table public.bb_fam add column if not exists ask_at timestamptz not null default now();
+
+-- 부모 폰(한 집에 4대까지). seen = 아이 폰에서 연결 알림을 봄
+create table if not exists public.bb_par (
+  code text not null references public.bb_fam(code) on delete cascade,
+  pkey_hash text not null,
+  doc text not null,
+  agreed_at timestamptz not null default now(),
+  seen boolean not null default false,
+  primary key (code, pkey_hash)
+);
+create table if not exists public.bb_inv (
+  code text primary key references public.bb_fam(code) on delete cascade,
+  th text unique,
+  pc text unique,
+  exp timestamptz not null
+);
+alter table public.bb_par enable row level security;
+alter table public.bb_inv enable row level security;
+revoke all on public.bb_par, public.bb_inv from public, anon, authenticated;
+
+-- 보호자 확인: 부모 폰 열쇠도 받음
+create or replace function public.bb_auth(p_code text, p_pkey text) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from bb_try where code = p_code and ts > now() - interval '1 hour') >= 10 then return 'locked'; end if;
+  if exists (select 1 from bb_par where code = p_code and pkey_hash = bb_hash(p_code, p_pkey)) then return 'ok'; end if;
+  if not exists (select 1 from bb_fam where code = p_code and pkey_hash = bb_hash(p_code, p_pkey)) then
+    insert into bb_try(code) values (p_code);
+    delete from bb_try where ts < now() - interval '1 day';
+    return 'denied';
+  end if;
+  return 'ok';
+end $$;
+
+create or replace function public.bb_cleanup() returns void
+language sql security definer set search_path = public as $$
+  update bb_kv set v = v - 'req' where k = 'sum' and ts < now() - interval '30 days' and v ? 'req';
+  delete from bb_kv where k like 'cmd:%' and ts < now() - interval '30 days';
+  delete from bb_inv where exp < now();
+  -- 7일 안에 동의하지 않은 연결은 지움(예전에 이미 연결해 기록이 있는 집은 남김)
+  delete from bb_fam f where f.agreed_at is null and f.ask_at < now() - interval '7 days'
+    and not exists (select 1 from bb_kv k where k.code = f.code and k.k = 'sum') $$;
+
+-- 아이 폰: 부모님께 보낼 링크 만들기(새로 만들면 전에 보낸 링크는 못 씀)
+create or replace function public.bb_invite(p_code text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t text; c text; n int := 0;
+begin
+  if p_code !~ '^[a-z0-9]{12}$' then raise exception 'bad input'; end if;
+  perform bb_cleanup();
+  if not exists (select 1 from bb_fam where code = p_code) then
+    if (select count(*) from bb_fam where created_at > now() - interval '10 minutes') >= 200 then return jsonb_build_object('err', 'locked'); end if;
+    insert into bb_fam(code, pkey_hash) values (p_code, 'link') on conflict do nothing;
+  end if;
+  if (select count(*) from bb_par where code = p_code) >= 4 then return jsonb_build_object('err', 'full'); end if;
+  update bb_fam set ask_at = now() where code = p_code and agreed_at is null;
+  t := replace(gen_random_uuid()::text, '-', '');
+  delete from bb_inv where code = p_code;
+  loop
+    c := lpad((('x' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))::bit(32)::bigint % 100000000)::text, 8, '0');
+    begin
+      insert into bb_inv(code, th, pc, exp) values (p_code, bb_hash('inv', t), bb_hash('num', c), now() + interval '24 hours');
+      exit;
+    exception when unique_violation then n := n + 1; if n > 20 then raise exception 'busy'; end if;
+    end;
+  end loop;
+  return jsonb_build_object('err', null, 't', t, 'pc', c);
+end $$;
+
+-- 링크 열쇠나 8자리 번호로 집 찾기. 번호는 같은 번호로 5번, 전체 10분에 200번 넘게 틀리면 잠금
+create or replace function public.bb_inv_find(p_t text) returns text
+language plpgsql security definer set search_path = public as $$
+declare c text; s text := lower(coalesce(p_t, ''));
+begin
+  if s ~ '^\d{8}$' then
+    if (select count(*) from bb_try where code = 'pair:' || s and ts > now() - interval '10 minutes') >= 5
+       or (select count(*) from bb_try where code like 'pair:%' and ts > now() - interval '10 minutes') >= 200 then return 'locked'; end if;
+    select code into c from bb_inv where pc = bb_hash('num', s) and exp > now();
+    if c is null then insert into bb_try(code) values ('pair:' || s); end if;
+  elsif length(s) = 32 then
+    select code into c from bb_inv where th = bb_hash('inv', s) and exp > now();
+  end if;
+  return c;
+end $$;
+
+-- 부모 폰: 링크를 쓸 수 있는지 보기(여는 것만으로는 쓴 것이 되지 않음)
+create or replace function public.bb_invite_see(p_t text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c text := bb_inv_find(p_t);
+begin
+  return jsonb_build_object('err', case when c is null then 'gone' when c = 'locked' then 'locked' end);
+end $$;
+
+-- 부모 폰: 동의하고 연결하기. 열쇠(p_pkey)는 부모 폰이 만들고 서버에는 해시만 남음
+create or replace function public.bb_invite_agree(p_t text, p_pkey text, p_doc text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c text := bb_inv_find(p_t);
+begin
+  if c is null then return jsonb_build_object('err', 'gone'); end if;
+  if c = 'locked' then return jsonb_build_object('err', 'locked'); end if;
+  if length(p_pkey) < 20 or length(p_pkey) > 60 or p_doc !~ '^\d{4}-\d\d-\d\d$' then raise exception 'bad input'; end if;
+  if length(p_t) = 8 then update bb_inv set pc = null where code = c and pc is not null;
+  else update bb_inv set th = null where code = c and th is not null; end if;
+  if not found then return jsonb_build_object('err', 'gone'); end if;
+  delete from bb_inv where code = c and th is null and pc is null;
+  if (select count(*) from bb_par where code = c) >= 4 then return jsonb_build_object('err', 'full'); end if;
+  insert into bb_par(code, pkey_hash, doc) values (c, bb_hash(c, p_pkey), p_doc);
+  update bb_fam set agreed_doc = case when agreed_at is null then p_doc else agreed_doc end, agreed_at = coalesce(agreed_at, now()) where code = c;
+  perform bb_plink_touch(c);
+  return jsonb_build_object('err', null, 'code', c);
+end $$;
+
+-- 남은 부모 폰이 없으면 서버의 아이 기록과 동의도 지움(pkey_hash가 'link'가 아니면 예전 비밀번호로 연결한 부모 폰이 있는 집)
+create or replace function public.bb_wipe_alone(p_code text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from bb_par where code = p_code) or exists (select 1 from bb_fam where code = p_code and pkey_hash <> 'link') then return; end if;
+  delete from bb_kv where code = p_code;
+  update bb_fam set agreed_at = null, agreed_doc = null, ask_at = now() where code = p_code;
+end $$;
+
+-- 아이 폰: '부모님 폰과 연결됐어요' 알림에 답하기. 아니면 방금 연결된 폰만 끊음
+create or replace function public.bb_kid_ok(p_code text, p_yes boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare d timestamptz;
+begin
+  if p_yes then update bb_par set seen = true where code = p_code and not seen; return; end if;
+  select min(agreed_at) into d from bb_par where code = p_code and not seen;
+  delete from bb_par where code = p_code and not seen;
+  delete from bb_inv where code = p_code;
+  if not exists (select 1 from bb_par where code = p_code) then
+    update bb_fam set agreed_at = null, agreed_doc = null, ask_at = now() where code = p_code and agreed_at >= d;
+  end if;
+  perform bb_wipe_alone(p_code);
+end $$;
+
+-- 아이 폰: 연결 끊고 서버 기록 모두 지우기
+create or replace function public.bb_kid_delete(p_code text) returns void
+language sql security definer set search_path = public as $$ delete from bb_fam where code = p_code $$;
+
+-- 예전에 비밀번호로 연결한 부모 폰: 동의만 받기
+create or replace function public.bb_agree(p_code text, p_pkey text, p_doc text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a text;
+begin
+  a := bb_auth(p_code, p_pkey);
+  if a <> 'ok' then return jsonb_build_object('err', a); end if;
+  if p_doc !~ '^\d{4}-\d\d-\d\d$' then raise exception 'bad input'; end if;
+  update bb_fam set agreed_at = now(), agreed_doc = p_doc where code = p_code;
+  return jsonb_build_object('err', null);
+end $$;
+
+-- 아이 폰: 학습 요약 올리기. 동의 기록이 없으면 저장하지 않음
+create or replace function public.bb_put(p_code text, p_v jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from bb_fam where code = p_code and agreed_at is not null) then raise exception 'no consent'; end if;
+  if octet_length(p_v::text) > 60000 then raise exception 'too big'; end if;
+  insert into bb_kv(code, k, v, ts) values (p_code, 'sum', p_v, now())
+  on conflict (code, k) do update set v = excluded.v, ts = now();
+end $$;
+
+create or replace function public.bb_parent_get(p_code text, p_pkey text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a text; g boolean;
+begin
+  a := bb_auth(p_code, p_pkey);
+  if a <> 'ok' then return jsonb_build_object('err', a); end if;
+  perform bb_cleanup();
+  select agreed_at is not null into g from bb_fam where code = p_code;
+  if not g then return jsonb_build_object('err', null, 'agreed', false); end if;
+  perform bb_plink_touch(p_code);
+  return jsonb_build_object('err', null, 'agreed', true,
+    'consent', exists (select 1 from bb_kv where code = p_code and k = 'plink' and v->>'c' = '2'),
+    'sum', (select jsonb_build_object('v', v, 'ts', ts) from bb_kv where code = p_code and k = 'sum'),
+    'praises', bb_praises(p_code),
+    'cmds', (select coalesce(jsonb_agg(jsonb_build_object('id', substr(k, 5), 'c', v, 'ts', ts) order by ts), '[]'::jsonb) from bb_kv where code = p_code and k like 'cmd:%'));
+end $$;
+
+-- 부모 폰: 이 폰에서 연결 해제. 남은 부모 폰이 없으면 서버의 아이 기록과 동의도 지움
+create or replace function public.bb_unplink(p_code text, p_pkey text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a text;
+begin
+  a := bb_auth(p_code, p_pkey);
+  if a <> 'ok' then return jsonb_build_object('err', a); end if;
+  delete from bb_par where code = p_code and pkey_hash = bb_hash(p_code, p_pkey);
+  if not found then update bb_fam set pkey_hash = 'link' where code = p_code; end if;
+  perform bb_wipe_alone(p_code);
+  return jsonb_build_object('err', null);
+end $$;
+
+-- 아이 폰: 연결 상태와 받을 명령. fam=false면 서버에서 지워진 연결, wait=아이 폰에 아직 알리지 않은 새 부모 폰 수
+create or replace function public.bb_cmds(p_code text) returns jsonb
+language sql security definer set search_path = public as $$
+  select jsonb_build_object(
+    'fam', exists (select 1 from bb_fam where code = p_code),
+    'send', exists (select 1 from bb_fam where code = p_code and agreed_at is not null),
+    'wait', (select count(*) from bb_par where code = p_code and not seen),
+    'linked', exists (select 1 from bb_kv where code = p_code and k = 'plink' and ts > now() - interval '30 days'),
+    'consent', exists (select 1 from bb_kv where code = p_code and k = 'plink' and v->>'c' = '2' and ts > now() - interval '30 days'),
+    'cmds', (select coalesce(jsonb_agg(jsonb_build_object('id', substr(k, 5), 'c', v) order by ts), '[]'::jsonb) from bb_kv where code = p_code and k like 'cmd:%')) $$;
+
+revoke all on function public.bb_auth(text, text), public.bb_cleanup(), public.bb_inv_find(text), public.bb_wipe_alone(text) from public, anon, authenticated;
+revoke all on function public.bb_invite(text), public.bb_invite_see(text), public.bb_invite_agree(text, text, text), public.bb_kid_ok(text, boolean), public.bb_kid_delete(text), public.bb_agree(text, text, text) from public;
+grant execute on function public.bb_invite(text), public.bb_invite_see(text), public.bb_invite_agree(text, text, text), public.bb_kid_ok(text, boolean), public.bb_kid_delete(text), public.bb_agree(text, text, text) to anon, authenticated;

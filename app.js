@@ -40,7 +40,7 @@ A.isPublic = function () { return true; };
 A.gradePick = function () {
   var gs = APP_CFG.grades, cur = S.s.grade || 0;
   if (!cur) { cur = 5; S.s.grade = cur; W.useGrade(cur); }
-  return '<div class="card"><h3>몇 학년이에요?</h3><div class="grid2">' + gs.map(function (x) {
+  return '<div class="card"><h3>몇 학년이에요?</h3><div class="grid2 grp">' + gs.map(function (x) {
     return '<button class="btn ' + (x.g === cur ? '' : 'ghost') + '" ' + (x.ready ? 'data-act="grade:' + x.g + '"' : 'disabled') + '>' + x.g + '학년</button>';
   }).join('') + '</div></div>';
 };
@@ -81,7 +81,7 @@ A.home = function () {
     '<button class="sub-tile" data-act="wrong"><span>🗒️</span>오답 복습<small>오늘 할 문제 ' + due + '개</small></button>' +
     '<button class="sub-tile" data-act="shop"><span>🛍️</span>꾸미기 상점<small>🪙 ' + s.coins + '</small></button>' +
     '<button class="sub-tile" data-act="coll"><span>🏅</span>도감과 칭호<small>칭호 ' + s.titles.length + '/' + R.titles.length + '</small></button></div>' +
-    '<div class="grid2 m6"><button class="btn ghost" data-act="plink">👪 부모님 연결</button><div id="plbtn"><button class="btn ghost" data-act="kidset">⚙️ 설정</button></div></div></div>'
+    '<div class="grid2 m6"><button class="btn ghost" data-act="plink">' + (S.s.link && S.s.link.send ? '👪 부모님과 연결됨' : '👪 부모님 연결') + '</button><div id="plbtn"><button class="btn ghost" data-act="kidset">⚙️ 설정</button></div></div></div>'
   );
 };
 
