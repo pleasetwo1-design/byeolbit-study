@@ -40,7 +40,7 @@ A.isPublic = function () { return true; };
 A.gradePick = function () {
   var gs = APP_CFG.grades, cur = S.s.grade || 0;
   if (!cur) { cur = 5; S.s.grade = cur; W.useGrade(cur); }
-  return '<div class="card"><h3>몇 학년이에요?</h3><div class="grid2">' + gs.map(function (x) {
+  return '<div class="card"><h3>몇 학년이에요?</h3><div class="grid2 grp">' + gs.map(function (x) {
     return '<button class="btn ' + (x.g === cur ? '' : 'ghost') + '" ' + (x.ready ? 'data-act="grade:' + x.g + '"' : 'disabled') + '>' + x.g + '학년</button>';
   }).join('') + '</div></div>';
 };

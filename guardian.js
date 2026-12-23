@@ -78,16 +78,22 @@
       '<button class="btn alt" data-act="plview">아이 기록 보러 가기</button>';
     return d;
   }
+  /* 법무(12/23) 임시 조치: 부모 폰에서 동의받는 새 연결이 나오기 전까지, 코드를 만들기 전에 동의문과 확인 칸을 보여 줘요 */
+  var CONSENT = '<div class="agr"><b>보호자 동의</b><p>만 14세 미만 아이의 정보는 보호자(법정대리인)가 동의해야 저장할 수 있습니다.</p><ul>' +
+    '<li>저장하는 것: 아이 별명, 학년, 학습 통계(푼 문제 수, 과목·단원별 정답률, 연속 출석일, 레벨, 이번 주와 지난주 요약), 보호자가 보낸 칭찬 메시지</li>' +
+    '<li>쓰는 곳: 보호자가 아이의 학습 현황을 보고 격려하는 데만</li><li>보관: 연결을 끊을 때까지. 연결을 끊고 서버 기록 지우기를 누르면 바로 지웁니다.</li>' +
+    '<li>동의하지 않아도 아이는 앱을 그대로 쓸 수 있습니다. 부모 폰에서 기록만 볼 수 없습니다.</li></ul>' +
+    '<label class="ckl"><input id="lnkok" type="checkbox"> <span>저는 이 아이의 부모 또는 법정대리인이며, 위 내용에 동의합니다.</span></label></div>';
   function lnkCard() {
     var l = S.s.link;
     if (!l) return '<div class="card"><h3>👪 부모 폰과 연결</h3>' +
       '<div class="hint">연결하면 아이의 별명과 학습 통계(푼 문제·정답률)가 서버에 올라가고, 부모 폰에서 볼 수 있어요. 칭찬 메시지도 받을 수 있어요. 문제 내용·사진·글은 올라가지 않아요.</div>' +
-      '<input id="lnkpw" class="field" type="password" inputmode="numeric" maxlength="4" placeholder="부모 폰에서 쓸 비밀번호 (숫자 4자리)" autocomplete="new-password">' +
+      '<input id="lnkpw" class="field" type="password" inputmode="numeric" maxlength="4" placeholder="부모 폰에서 쓸 비밀번호 (숫자 4자리)" autocomplete="new-password">' + CONSENT +
       '<button class="btn mint" data-act="lnkmake">연결 코드 만들기</button></div>';
     var pc = A._pcode && A._pcode.exp > Date.now() ? A._pcode : null;
     return '<div class="card"><h3>👪 부모 폰과 연결됨</h3>' +
       (pc ? '<div class="li" style="text-align:center">연결 코드<div style="font-size:32px;letter-spacing:6px;margin:4px 0"><b>' + pc.c.toUpperCase() + '</b></div><div class="meta">' + Math.max(1, Math.round((pc.exp - Date.now()) / 60000)) + '분 안에 부모 폰에 넣어 주세요</div></div>' : '') +
-      '<div class="hint">부모 폰에서 이 앱을 열고 보호자 화면 → 아이 폰과 연결 → “아이 기록 보러 가기”에 연결 코드와 비밀번호를 넣어요.</div>' +
+      '<div class="hint">부모 폰에서 이 앱을 열고 맨 아래 ‘부모님 연결’ → ‘아이 폰에서 받은 코드가 있어요’(비밀번호를 정한 폰은 ‘아이 기록 보러 가기’)에 연결 코드와 비밀번호를 넣어요.</div>' +
       '<input id="lnkpw" class="field" type="password" inputmode="numeric" maxlength="40" placeholder="비밀번호" autocomplete="current-password">' +
       '<button class="btn mint" data-act="lnkpair">새 연결 코드 받기 (10분)</button><div style="height:8px"></div>' +
       '<button class="btn alt" data-act="lnksend">지금 보내기</button><div style="height:8px"></div>' +
@@ -117,6 +123,7 @@
   A.acts.lnkmake = function () {
     var pw = ((document.getElementById('lnkpw') || {}).value || '').trim();
     if (!/^\d{4}$/.test(pw)) { V.toast('비밀번호는 숫자 4자리예요'); return; }
+    if (!(document.getElementById('lnkok') || {}).checked) { V.toast('내용을 읽고 동의 칸을 눌러 주세요'); return; }
     var code = newCode();
     rpc('bb_create', { p_code: code, p_pkey: pw }).then(function (ok) {
       if (!ok) { V.toast('다시 눌러 주세요'); return; }
@@ -247,15 +254,6 @@
 (function () {
   var PAR = 'bb_parent_v1';
   function linked() { try { return !!JSON.parse(localStorage.getItem(PAR) || 'null'); } catch (e) { return false; } }
-  /* 첫 화면 '보호자예요' → 어느 폰인지 묻기 */
-  A.acts.pwhich = function () {
-    V.render('<div class="intro"><div class="intro-av">' + V.avatar('big') + '</div><h1>별빛공부</h1>' +
-      '<p class="hint light">보호자님, 지금 들고 계신 폰은 누구 폰인가요?</p>' +
-      '<div class="card"><h3>어느 폰인가요?</h3>' +
-      '<button class="btn" data-act="introrole:parent">아이가 쓸 폰이에요</button><div class="hint" style="margin:6px 0 12px">학년·별명·보호자 비밀번호를 정하고 아이가 공부해요.</div>' +
-      '<button class="btn alt" data-act="plview">내(부모) 폰이에요</button><div class="hint" style="margin:6px 0 12px">아이 폰과 연결해서 공부 기록을 봐요. 아이 폰의 \'부모님 연결\'에서 코드를 받아 넣어요.</div>' +
-      '<button class="btn ghost" data-act="introrole:">처음으로</button></div></div>');
-  };
   /* 아이 정보가 없는 부모 폰에서 ← 누르면 첫 화면으로 */
   var oh2 = A.acts.home;
   A.acts.home = function () { if (!S.s.seenIntro) { A.intro(); return; } return oh2.apply(this, arguments); };
