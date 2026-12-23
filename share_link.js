@@ -3,7 +3,7 @@
    부모님이 옆에 계실 때 QR로 연결해요(12/23 사장님). QR이 안 되면 문자로 링크를 보내요.
    링크와 번호 6자리는 30분 동안 각각 한 번만 쓸 수 있고, 링크의 열쇠 글자는 주소의 # 뒤에 있어 웹 서버 기록에 남지 않아요. */
 (function () {
-  var CFG = window.SYNC_CFG || {}, DOC = '2026-12-29' /* 동의문을 고친 날 */;
+  var CFG = window.SYNC_CFG || {}, DOC = '2026-12-24' /* 동의문을 고친 날 */;
   var AL = 'abcdefghjkmnpqrstuvwxyz23456789', KAKAO = /KAKAOTALK/i.test(navigator.userAgent);
   function rand(n) {
     var a = new Uint8Array(n), o = ''; crypto.getRandomValues(a);

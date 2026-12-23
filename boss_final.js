@@ -50,10 +50,10 @@
     intro.apply(this, arguments);
   };
 
-  /* 처음 싸울 때 한 번만 등장 영상을 보여 줘요. 받지 못하거나 늦으면 바로 싸워요 */
+  /* 처음 싸울 때 한 번만 등장 영상을 보여 줘요(config.js bossVideo). 받지 못하거나 늦으면 바로 싸워요 */
   var start = A.startStage;
   A.startStage = function (id) {
-    if (!isFinal(id) || !W.unlocked(stage()) || S.s.finalSeen) return start(id);
+    if (!isFinal(id) || !W.unlocked(stage()) || S.s.finalSeen || !APP_CFG.bossVideo) return start(id);
     if (document.querySelector('.bossin')) return;
     var m = document.createElement('div'), ended = false, timer;
     m.className = 'modal bossin';
