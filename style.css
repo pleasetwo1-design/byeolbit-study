@@ -320,3 +320,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .rpr div { font-size: 16px; } .rpr small, .rpt small { display: block; font-size: 13px; color: var(--mute); line-height: 1.45; }
 #app h4 { font-family: var(--font); font-weight: 400; font-size: 18px; margin: 14px 0 2px; }
 .rpt .sta { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
+
+/* 바로 시작·보호자 확인(12/23) */
+.lnktxt { display: block; margin: 6px auto 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-decoration: underline; padding: 10px 6px; cursor: pointer; }
+.ckl { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0 14px; font-size: 16px; line-height: 1.45; text-align: left; word-break: keep-all; }
+.ckl input { flex: none; width: 22px; height: 22px; margin: 0; }
+.agr { font-size: 14px; line-height: 1.5; word-break: keep-all; }
+.agr p { margin: 4px 0; }
+.agr ul { margin: 6px 0 10px; padding-left: 18px; }
+.agr li { margin: 4px 0; }
+.grp { grid-template-columns: repeat(3, 1fr); }
