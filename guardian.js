@@ -263,7 +263,7 @@
   }
   A.cmdSync = function () {
     var l = S.s && S.s.link; if (!l || !CFG.url) return Promise.resolve();
-    return rpc('bb_cmds', { p_code: l.code }).then(function (r) {
+    return rpc('bb_cmds', { p_code: l.code, p_ck: A.kidKey(l) }).then(function (r) {
       if (!r) return;
       var was = !!l.pl, wasC = !!l.cons, ids = []; l.pl = !!r.linked; l.cons = !!r.consent; l.done = l.done || [];
       if (r.fam === false) { delete S.s.link; S.save(); if (was && document.querySelector('#app #plbtn')) A.home(); return; }
@@ -277,7 +277,7 @@
       if (l.cons) expire();
       l.done = l.done.slice(-80); S.save();
       if (ids.length) {
-        rpc('bb_cmd_done', { p_code: l.code, p_ids: ids }).catch(function () {});
+        rpc('bb_cmd_done', { p_code: l.code, p_ck: A.kidKey(l), p_ids: ids }).catch(function () {});
         if (A.linkSync) A.linkSync(true);
         V.toast('부모님 폰에서 보낸 내용을 반영했어요');
       }

@@ -57,7 +57,7 @@
     var l = S.s && S.s.link; if (!l || !l.send || !CFG.url) return Promise.resolve(false); /* 부모님이 동의하기 전에는 보내지 않아요 */
     if (!force && Date.now() - lastSend < 60000) return Promise.resolve(false);
     lastSend = Date.now();
-    return rpc('bb_put', { p_code: l.code, p_v: payload() }).then(function () { l.at = Date.now(); S.save(); return true; }, function () { lastSend = 0; return false; });
+    return rpc('bb_put', { p_code: l.code, p_ck: A.kidKey(l), p_v: payload() }).then(function () { l.at = Date.now(); S.save(); return true; }, function () { lastSend = 0; return false; });
   };
   var osave = S.save;
   S.save = function () {
@@ -69,7 +69,7 @@
   /* ---------- 아이 폰: 칭찬 받기 ---------- */
   function fetchPraises() {
     var l = S.s && S.s.link; if (!l || !CFG.url) return;
-    rpc('bb_praises', { p_code: l.code }).then(function (list) {
+    rpc('bb_praises', { p_code: l.code, p_ck: A.kidKey(l) }).then(function (list) {
       if (!list || !list.length) return;
       l.seen = l.seen || [];
       var fresh = list.filter(function (p) { return l.seen.indexOf(p.id) < 0; });
@@ -134,7 +134,7 @@
   A.acts.lnkoff = function () {
     var b = document.querySelector('[data-act="lnkoff"]'), l = S.s.link; if (!l) return;
     if (b && !b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '정말 끊을까요? 한 번 더 누르면 지워져요'; return; }
-    rpc('bb_kid_delete', { p_code: l.code }).then(function () {
+    rpc('bb_kid_delete', { p_code: l.code, p_ck: A.kidKey(l) }).then(function () {
       delete S.s.link; S.save(); S.markWipe(); V.toast('연결을 끊고 서버 기록을 지웠어요'); A.parentView();
     }, function () { V.toast(errMsg()); });
   };

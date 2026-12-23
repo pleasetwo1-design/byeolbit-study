@@ -8,6 +8,8 @@
     var a = new Uint8Array(n), o = ''; crypto.getRandomValues(a);
     for (var i = 0; i < n; i++) o += AL.charAt(a[i] % AL.length); return o;
   }
+  /* 아이 폰만 아는 열쇠. 부모 폰에는 가족 코드만 가고 이 열쇠는 가지 않아서, 끊긴 폰이 스스로 다시 연결할 수 없어요 */
+  A.kidKey = function (l) { if (!l.ck) { l.ck = rand(24); if (S.s.link === l) S.save(); } return l.ck; };
   function urlOf(t) { return location.origin + location.pathname.replace(/index\.html$/, '') + '#p=' + t; }
   function hashKey() { var m = /^#p=([a-z0-9]{32})$/.exec(location.hash); return m ? m[1] : ''; }
   function clearHash() { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
@@ -16,7 +18,8 @@
   A.acts.plink = function () { if (S.s.link && S.s.link.send) A.parent('link'); else A.acts.lnkinvite(); };
   A.acts.lnkinvite = function () {
     var l = S.s.link; if (!l) l = { code: rand(12), seen: [] };
-    A.parRpc('bb_invite', { p_code: l.code }).then(function (r) {
+    A.parRpc('bb_invite', { p_code: l.code, p_ck: A.kidKey(l) }).then(function (r) {
+      if (r && r.err === 'denied' && S.s.link) { delete S.s.link; S.save(); A.acts.lnkinvite(); return; }
       if (!r || r.err) { V.toast(r && r.err === 'full' ? '부모님 폰은 4대까지 연결할 수 있어요' : '잠시 뒤에 다시 눌러 주세요'); return; }
       l.inv = r.t; S.s.link = l; S.save(); inviteBox(r);
     }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
@@ -66,7 +69,7 @@
       '<button class="btn mint" data-k="y">확인</button><div style="height:10px"></div><button class="btn ghost" data-k="n">부모님이 아니에요, 끊기</button></div>');
     m.addEventListener('click', function (ev) {
       var k = ev.target.getAttribute && ev.target.getAttribute('data-k'), l = S.s.link; if (!k || !l) return;
-      A.parRpc('bb_kid_ok', { p_code: l.code, p_yes: k === 'y' }).then(function () {
+      A.parRpc('bb_kid_ok', { p_code: l.code, p_ck: A.kidKey(l), p_yes: k === 'y' }).then(function () {
         m.remove(); S.save(); if (k === 'n') V.toast('연결을 끊었어요');
         A.cmdSync().then(function () { if (document.querySelector('#app #plbtn')) A.home(); });
       }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
