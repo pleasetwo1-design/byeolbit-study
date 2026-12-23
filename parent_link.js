@@ -18,6 +18,7 @@
   }
   function errMsg(e) {
     if (e === 'denied') return '연결이 끊겼어요. 아이 폰에서 링크를 다시 받아 주세요';
+    if (e === 'agree') return '부모 화면을 다시 열어 동의해 주세요';
     if (e === 'locked') return '너무 많이 틀렸어요. 잠시 뒤에 다시 해 주세요';
     return '인터넷 연결을 확인해 주세요';
   }

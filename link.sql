@@ -168,6 +168,51 @@ begin
   on conflict (code, k) do update set v = excluded.v, ts = now();
 end $$;
 
+-- 칭찬·처리 내용·선물 동의도 보호자 동의 기록이 있어야 저장(법무 12/23). 나머지는 parent.sql·cmd.sql과 같음
+create or replace function public.bb_praise(p_code text, p_pkey text, p_id text, p_text text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a text;
+begin
+  a := bb_auth(p_code, p_pkey);
+  if a <> 'ok' then return jsonb_build_object('err', a); end if;
+  if not exists (select 1 from bb_fam where code = p_code and agreed_at is not null) then return jsonb_build_object('err', 'agree'); end if;
+  if length(p_id) > 20 or length(p_text) < 1 or length(p_text) > 120 then raise exception 'bad input'; end if;
+  insert into bb_kv(code, k, v, ts) values (p_code, 'praise:' || p_id, jsonb_build_object('t', p_text), now())
+  on conflict do nothing;
+  delete from bb_kv where code = p_code and k like 'praise:%' and k not in
+    (select k from bb_kv where code = p_code and k like 'praise:%' order by ts desc limit 20);
+  return jsonb_build_object('err', null);
+end $$;
+
+create or replace function public.bb_cmd(p_code text, p_pkey text, p_id text, p_c jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a text;
+begin
+  a := bb_auth(p_code, p_pkey);
+  if a <> 'ok' then return jsonb_build_object('err', a); end if;
+  if not exists (select 1 from bb_fam where code = p_code and agreed_at is not null) then return jsonb_build_object('err', 'agree'); end if;
+  if not exists (select 1 from bb_kv where code = p_code and k = 'plink' and v->>'c' = '2') then return jsonb_build_object('err', 'consent'); end if;
+  if length(p_id) < 1 or length(p_id) > 24 or octet_length(p_c::text) > 600 or coalesce(p_c->>'t', '') not in ('gift', 'grade', 'news') then raise exception 'bad input'; end if;
+  insert into bb_kv(code, k, v, ts) values (p_code, 'cmd:' || p_id, p_c, now()) on conflict do nothing;
+  delete from bb_kv where code = p_code and k like 'cmd:%' and k not in
+    (select k from bb_kv where code = p_code and k like 'cmd:%' order by ts desc limit 50);
+  perform bb_plink_touch(p_code);
+  return jsonb_build_object('err', null);
+end $$;
+
+create or replace function public.bb_consent(p_code text, p_pkey text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a text;
+begin
+  a := bb_auth(p_code, p_pkey);
+  if a <> 'ok' then return jsonb_build_object('err', a); end if;
+  if not exists (select 1 from bb_fam where code = p_code and agreed_at is not null) then return jsonb_build_object('err', 'agree'); end if;
+  insert into bb_kv(code, k, v, ts) values (p_code, 'plink', '{"c":2}'::jsonb, now())
+  on conflict (code, k) do update set v = '{"c":2}'::jsonb, ts = now();
+  return jsonb_build_object('err', null);
+end $$;
+
+-- 부모 폰: 기록 보기
 create or replace function public.bb_parent_get(p_code text, p_pkey text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare a text; g boolean;
