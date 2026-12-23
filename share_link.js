@@ -57,7 +57,7 @@
     var u = urlOf(r.t), num = r.pc.slice(0, 3) + ' ' + r.pc.slice(3), text = '별빛공부에서 제 공부 기록을 볼 수 있어요. 30분 안에 눌러서 연결해 주세요.';
     var m = V.modal('<div class="invbox"><h3>👪 부모님 연결</h3><div data-p="qr"><p class="askp">부모님 폰 카메라로 찍어 주세요</p><div class="qr"></div>' +
       '<button class="btn ghost" data-close>닫기</button><button class="lnktxt" data-k="noqr">QR이 안 찍히나요?</button></div>' +
-      '<div data-p="sms" hidden><p class="askp">부모님께 문자를 보내고, 받은 문자의 링크를 눌러 달라고 해 주세요.</p>' +
+      '<div data-p="sms" hidden><p class="askp">부모님께 문자를 보내고, 받은 문자의 링크를 눌러 달라고 해 주세요.' + (PHONE ? '<br><small>문자 요금이 나올 수 있어요.</small>' : '') + '</p>' +
       '<button class="btn" data-k="' + (PHONE ? 'sms' : 'share') + '">' + (PHONE ? '문자로 보내기' : '부모님께 보내기') + '</button><div style="height:10px"></div><button class="btn ghost" data-k="qr">QR 다시 보기</button>' +
       '<p class="hint invn">설치한 앱에 넣는 번호 ' + num + ' (30분)</p></div></div>');
     drawQr(m.querySelector('.qr'), u);
