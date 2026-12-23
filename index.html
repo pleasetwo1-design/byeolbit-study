@@ -1,20 +1,16 @@
 <!DOCTYPE html>
-<html lang="ko" class="starting">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- 플레이 앱을 새로 켰을 때만 아이콘 화면이 0.5초는 보이게 해요(앱 공통 기준 v6) -->
-<script>(function(){try{var n=performance.getEntriesByType('navigation')[0];if(!/^android-app:\/\/(kr\.gotganlink|com\.sanjifresh)\./.test(document.referrer)||(n&&n.type!=='navigate'))return;while(performance.now()<500){}}catch(e){}})()</script>
-<style>html.starting,html.starting body{background:#2A2260}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 인터넷 창에서만 나오는 웰컴 화면. 앱으로 켜면 welcome.js가 스스로 그리지 않아요 -->
-<script src="welcome.js?v=4" data-name="별빛공부" data-line="초등 공부 게임" data-icon="icon-192.png" data-color="#4b2fb0" data-tile="1"></script>
+<script src="welcome.js" data-name="별빛공부" data-line="초등 공부 게임" data-icon="icon-192.png" data-color="#4b2fb0" data-tile="1"></script>
 <title>별빛공부</title>
 <meta name="theme-color" content="#2a2260">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
