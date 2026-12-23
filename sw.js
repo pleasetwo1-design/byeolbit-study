@@ -7,7 +7,7 @@ self.addEventListener('fetch', function (e) {
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   e.respondWith(
     fetch(r).then(function (res) {
-      if (res && res.ok) { var c = res.clone(); caches.open(CACHE).then(function (ch) { ch.put(r, c); }); }
+      if (res && res.status === 200) { var c = res.clone(); caches.open(CACHE).then(function (ch) { ch.put(r, c); }); }
       return res;
     }).catch(function () { return caches.match(r, { ignoreSearch: true }); })
   );

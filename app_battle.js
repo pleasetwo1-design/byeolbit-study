@@ -135,7 +135,7 @@ A.result = function () {
   V.beep(win ? 'win' : 'no');
   var lvUp = S.level() > B.prevLv ? '<span class="reward">⬆️ 레벨 업! Lv.' + S.level() + '</span>' : '';
   var msg = B.mode === 'review' ? (B.freed ? B.freed + '문제를 복습 졸업했어요!' : '복습 끝! 다시 보면 점점 익숙해져요.') :
-    win ? (B.ok === n ? '전부 맞혔어요! 완벽해요!' : (st.boss ? '보스를 물리쳤어요!' : '몬스터를 물리쳤어요!')) : '아쉽지만 다시 도전하면 이길 수 있어요.';
+    win ? (B.ok === n ? '전부 맞혔어요! 완벽해요!' : (st.final ? '끝판대장 불용을 물리쳤어요!' : st.boss ? '보스를 물리쳤어요!' : '몬스터를 물리쳤어요!')) : '아쉽지만 다시 도전하면 이길 수 있어요.';
   var hero = '';
   if (B.mode === 'stage') {
     hero = (win && res.first) ? '<div class="newcard"><div class="intro-mon pop">' + A.monHTML('idle') + '</div><div class="newtag">새 몬스터 도감 등록! ' + V.esc(st.mon[0]) + '</div></div>' :

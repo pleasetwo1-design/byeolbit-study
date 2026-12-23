@@ -39,7 +39,8 @@ Art.monFile = {
   '비율이': 'm-biyul',
   '상자괴물': 'm-sangja',
   '비례곰': 'm-birye',
-  '동글몬': 'm-donggeul'
+  '동글몬': 'm-donggeul',
+  '불용': 'b-dragon'
 };
 Art.monReady = Object.keys(Art.monFile).map(function (n) { return Art.monFile[n]; });
 (function () {

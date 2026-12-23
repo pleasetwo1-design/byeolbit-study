@@ -113,6 +113,10 @@ h1, h2, h3, .btn, .big, .tag { font-family: var(--font); font-weight: 400; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fff; color: var(--ink); padding: 10px 16px; border-radius: 99px; font-family: var(--font); box-shadow: 0 6px 20px rgba(0,0,0,.35); z-index: 50; }
 .modal { position: fixed; inset: 0; background: rgba(10,8,30,.7); z-index: 40; display: grid; place-items: center; padding: 20px; }
 .modal .card { width: 100%; max-width: 340px; }
+.bossin { background: #0a0510; }
+.bossbox { width: 100%; max-width: 720px; text-align: center; }
+.bossbox video { display: block; width: 100%; aspect-ratio: 960 / 402; border-radius: 16px; margin-bottom: 16px; }
+.bossbox .btn { display: inline-block; width: auto; padding: 10px 24px; }
 .pin { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
 .pin span { width: 16px; height: 16px; border-radius: 50%; background: var(--line); }
 .pin span.on { background: var(--pink); }

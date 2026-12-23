@@ -70,7 +70,15 @@
       if (k === 'share') { if (navigator.share) navigator.share({ title: '별빛공부', text: text, url: u }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(text + '\n' + u); }); else copy(text + '\n' + u); }
     });
     /* 부모님이 바로 옆에서 여는 일이 많아, 창이 열려 있는 동안만 10분까지 살펴봐요 */
-    var n = 0, t = setInterval(function () { if (!m.parentNode || ++n > 120) { clearInterval(t); return; } if (!document.hidden) A.cmdSync(); }, 5000);
+    var n = 0, made = Date.now(), t = setInterval(function () {
+      if (!m.parentNode) { clearInterval(t); return; }
+      if (Date.now() - made > 29 * 60000) {      /* 서버에서는 30분 뒤 못 쓰게 돼요. 못 쓰는 QR이 남아 있지 않게 바꿔요 */
+        clearInterval(t);
+        m.querySelector('.invbox').innerHTML = '<h3>👪 부모님 연결</h3><p class="askp">QR을 쓸 수 있는 시간이 지났어요.</p><button class="btn" data-act="lnkinvite" data-close>새 QR 만들기</button><div style="height:10px"></div><button class="btn ghost" data-close>닫기</button>';
+        return;
+      }
+      if (++n <= 120 && !document.hidden) A.cmdSync();
+    }, 5000);
   }
   A.acts.plcode = function () { A.parShell(A.codeHtml()); };
   /* 연결되면 아이 폰에 알리고, 잘못 간 링크면 여기서 바로 끊어요 */

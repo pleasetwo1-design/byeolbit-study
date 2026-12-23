@@ -100,7 +100,7 @@ A.map = function () {
       '<div class="wtxt"><b>' + w.name + '</b><small>' + w.sub + '</small><small>다음 단원: ' + V.esc(A.nextOf(w.id).name) + '</small><div class="wprog"><div style="width:' + Math.round(cl / list.length * 100) + '%"></div></div><small>' + cl + '/' + list.length + ' 클리어 · ★ ' + st + '/' + (list.length * 3) + '</small></div></button>';
   }).join('');
   var rd = '<button class="wcard" data-act="reading"><div class="wscene wread">📖</div><div class="wtxt"><b>독서 기록</b><small>책 기록장 · 독서 타이머</small><small>신문 요약</small><small>지금까지 ' + S.s.reads.length + '권 기록</small></div></button>';
-  V.render(V.top('home', '월드 지도') + A.gradeBar() + '<div class="wlist">' + go + cards + rd + '</div>');
+  V.render(V.top('home', '월드 지도') + A.gradeBar() + '<div class="wlist">' + go + cards + A.finalCard() + rd + '</div>');
 };
 
 A.world = function (id) {
@@ -122,7 +122,7 @@ A.stageIntro = function (id) {
   if (!W.unlocked(s)) { V.toast('앞 스테이지를 먼저 깨야 해요'); return; }
   var p = S.s.prog[id], best = p ? p.best + '/' + s.n : '아직 없어요';
   V.modal('<div class="intro-mon">' + Art.monsterOf(s, { shadow: false }) + '</div><h3>' + (s.boss ? '보스전! ' : '') + V.esc(s.name) + '</h3>' +
-    '<div class="hint">' + (s.boss ? '이 월드의 모든 단원이 섞여 나와요. ' : '') + s.n + '문제 · 하트 ' + (s.boss ? 4 : 3) + '개 · 최고 기록 ' + best + '</div>' +
+    '<div class="hint">' + (s.final ? '다섯 과목 문제가 두 개씩 나와요. ' : s.boss ? '이 월드의 모든 단원이 섞여 나와요. ' : '') + s.n + '문제 · 하트 ' + (s.boss ? 4 : 3) + '개 · 최고 기록 ' + best + '</div>' +
     '<div style="margin:8px 0">' + V.starsRow(W.stars(id)) + ' ' + A.lvLabel(s) + '</div>' +
     '<button class="btn" data-act="go:' + id + '" data-close>도전!</button><div style="height:8px"></div><button class="btn ghost" data-close>닫기</button>');
 };
@@ -133,7 +133,7 @@ A.coll = function () {
   var tabs = '<div class="tabs"><button class="' + (A.ctab === 'mon' ? 'on' : '') + '" data-act="ctab:mon">몬스터 도감</button><button class="' + (A.ctab === 'title' ? 'on' : '') + '" data-act="ctab:title">칭호</button></div>';
   var body = '';
   if (A.ctab === 'mon') {
-    W.worlds.forEach(function (w) {
+    W.worlds.concat(W.world('final')).forEach(function (w) {
       body += '<h3 class="wh">' + w.name + '</h3><div class="cgrid">';
       W.stageList(w).forEach(function (s) {
         var got = W.stars(s.id) > 0;
