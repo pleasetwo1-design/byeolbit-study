@@ -349,6 +349,16 @@
     /* 연결된 집의 학년은 부모 폰에서 바꿔요 */
     var g = !link && plLinked() && app.querySelector('[data-act^="gradeset:"]');
     if (g) g.parentNode.parentNode.innerHTML = '<div class="hint">학년은 부모님 폰의 별빛공부에서 바꿔요.</div>';
+    if (link) return;
+    /* 부모 폰에는 아직 없는 두 가지. 부모 폰으로 옮길 때까지 비밀번호 뒤 설정에 둬요 */
+    var body = app.querySelector('.pbody'), t = document.createElement('div'), list = S.s.say || [];
+    if (S.s.link && S.s.link.send) {
+      t.innerHTML = A.giftAdmin();
+      [].slice.call(t.children).forEach(function (c) { if (/목록/.test(c.querySelector('h3').textContent)) body.appendChild(c); });
+    }
+    if (list.length) body.insertAdjacentHTML('beforeend', '<div class="card list"><h3>내 말로 설명한 기록</h3><div class="hint">아이가 직접 쓴 설명이에요. 이 기기에만 저장돼요.</div>' + list.slice(0, 5).map(function (x) {
+      return '<div class="li"><div class="meta">' + esc(x.d) + ' · ' + esc(x.topic) + '</div>' + esc(x.q) + '<br><b>설명:</b> ' + esc(x.t) + '</div>';
+    }).join('') + '</div>');
   };
   /* 선물은 부모 폰에서 들어줘요. 연결 전에 코인만 내고 기다리는 일이 없게 신청을 막아요 */
   var ogift = A.giftHtml;
