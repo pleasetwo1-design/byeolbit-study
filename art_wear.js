@@ -31,20 +31,20 @@ Art.wear = {
   'pants-hood': [220, 515, 167, 155],
   'pants-stripe': [226, 521, 151, 147],
   'pants-tee': [231, 526, 139, 94],
-  'pet-bear-body': [190, 457, 220, 232],
-  'pet-bear-head': [120, 155, 363, 315],
+  'pet-bear-body': [190, 442, 220, 247],
+  'pet-bear-head': [120, 171, 363, 298],
   'pet-cat-body': [195, 457, 211, 242],
   'pet-cat-head': [128, 163, 347, 307],
   'pet-chick-body': [194, 457, 216, 236],
-  'pet-chick-head': [126, 149, 354, 321],
-  'pet-fox-body': [199, 457, 267, 224],
-  'pet-fox-head': [131, 113, 352, 357],
-  'pet-panda-body': [194, 457, 211, 226],
-  'pet-panda-head': [121, 160, 352, 310],
+  'pet-chick-head': [126, 149, 354, 320],
+  'pet-fox-body': [199, 440, 268, 241],
+  'pet-fox-head': [131, 131, 352, 338],
+  'pet-panda-body': [194, 447, 211, 236],
+  'pet-panda-head': [121, 172, 352, 297],
   'pet-rabbit-body': [194, 457, 212, 240],
-  'pet-rabbit-head': [128, 69, 344, 401],
-  'pet-uni-body': [191, 457, 218, 236],
-  'pet-uni-head': [118, 61, 363, 409],
+  'pet-rabbit-head': [128, 69, 344, 399],
+  'pet-uni-body': [191, 444, 218, 249],
+  'pet-uni-head': [118, 75, 363, 394],
   'shoes-blue': [218, 634, 163, 69],
   'shoes-boots': [210, 611, 180, 97],
   'shoes-flat': [224, 648, 152, 51],
@@ -54,7 +54,7 @@ Art.wear = {
 (function () {
   var oa = Art.avatar, oi = Art.itemIcon, K = 0.2, DY = -19.2;
   /* 친구마다 눈 높이가 조금 달라서 모자와 얼굴 꾸미기를 그만큼 올려요(토끼 기준) */
-  var LIFT = { 'pet-bear': -4.2, 'pet-fox': -3.8, 'pet-panda': -3.4, 'pet-chick': -1.6, 'pet-uni': -3.8 };
+  var LIFT = { 'pet-bear': -1, 'pet-fox': -.2, 'pet-panda': -1, 'pet-chick': -1.6, 'pet-uni': -1 };
   function img(f, dy) { return '<image href="img/wear/' + f + '.webp" x="0" y="' + (DY + (dy || 0)) + '" width="120" height="148.8" onerror="Art.wearFail(this)"/>'; }
   /* 인터넷이 끊겨 처음 보는 그림을 못 받으면 코드 그림으로 바꿔요 */
   var alt = {}, no = 0;
