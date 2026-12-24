@@ -162,7 +162,7 @@ A.reset = function () {
     A._pcode = null; A.B = null; S.noSave = false; S.markWipe();
     S.s = S.fresh(); S.rollDay(); S.save(); V.toast('모두 지웠어요'); A.home(); return; }
   el.setAttribute('data-sure', '1'); el.textContent = '정말 지울까요? 한 번 더 누르면 지워져요';
-  if (S.s.link) el.insertAdjacentHTML('afterend', '<p class="hint" style="margin-top:8px">이 버튼은 이 폰의 기록만 지워요. 부모 폰으로 보낸 기록은 먼저 \'연결 끊고 서버 기록 지우기\'를 눌러 지워 주세요.</p>');
+  if (S.s.link) el.insertAdjacentHTML('afterend', '<p class="hint" style="margin-top:8px">이 버튼은 이 폰의 기록만 지워요. 부모 폰으로 보낸 기록은 먼저 설정의 \'부모님 연결 관리\'에서 \'연결 끊고 서버 기록 지우기\'를 눌러 지워 주세요.</p>');
 };
 
 /* ---------- 버튼 처리와 시작 ---------- */
