@@ -1,5 +1,5 @@
 -- 별빛공부 '오늘 공부 끝' 알림(부모 폰): 서버 설정 (link.sql 다음에 한 번만 실행)
--- link.sql의 함수는 하나도 바꾸지 않아요. 연결이 끊기면 아래 트리거가 알림 주소를 지워요.
+-- link.sql의 함수는 bb_cmds에 'push' 한 줄만 더해요. 연결이 끊기면 아래 트리거가 알림 주소를 지워요.
 -- 보호자가 부모 폰 화면에서 '알림 받기'를 직접 켤 때만, 그 기기의 알림 주소(구독 정보)를 가족 코드에 묶어 저장해요.
 -- 아이 정보는 새로 모으지 않고, 알림에는 고정 문구만 들어가요. 끄거나 연결을 끊으면 바로 지워져요.
 create table if not exists public.bb_push (
@@ -60,6 +60,21 @@ create trigger bb_push_cut_par after delete on public.bb_par for each row execut
 drop trigger if exists bb_push_cut_fam on public.bb_fam;
 create trigger bb_push_cut_fam after update of pkey_hash on public.bb_fam for each row when (old.pkey_hash is distinct from new.pkey_hash) execute function public.bb_push_cut();
 
+-- 아이 폰: link.sql의 bb_cmds에 '알림을 켠 부모 폰이 있는지'만 더함. 없는 집에서는 아이 폰이 공부 끝 신호를 보내지 않음(법무 12/24)
+create or replace function public.bb_cmds(p_code text, p_ck text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not bb_kid(p_code, p_ck) then return jsonb_build_object('fam', false, 'cmds', '[]'::jsonb); end if;
+  return (select jsonb_build_object(
+    'fam', exists (select 1 from bb_fam where code = p_code),
+    'send', exists (select 1 from bb_fam where code = p_code and agreed_at is not null),
+    'wait', (select count(*) from bb_par where code = p_code and not seen),
+    'push', exists (select 1 from bb_push where code = p_code),
+    'linked', exists (select 1 from bb_kv where code = p_code and k = 'plink' and ts > now() - interval '30 days'),
+    'consent', exists (select 1 from bb_kv where code = p_code and k = 'plink' and v->>'c' = '2' and ts > now() - interval '30 days'),
+    'cmds', (select coalesce(jsonb_agg(jsonb_build_object('id', substr(k, 5), 'c', v) order by ts), '[]'::jsonb) from bb_kv where code = p_code and k like 'cmd:%')));
+end $$;
+
 -- 발송용(서버 함수만): 아이 폰 열쇠가 맞고 오늘(한국 시각) 처음이면 표시를 남기고 그 집의 알림 주소를 돌려줌. 아침 7시~밤 9시에만, 하루 한 번
 create or replace function public.bb_done_claim(p_code text, p_ck text) returns table(endpoint text, p256dh text, auth text)
 language plpgsql security definer set search_path = public as $$
@@ -91,4 +106,5 @@ grant execute on function public.bb_push_on(text, text, text, text, text), publi
 grant execute on function public.bb_done_claim(text, text), public.bb_push_done(text, boolean), public.bb_push_secret(text) to service_role;
 
 -- 비밀 값(이 파일에 넣지 않아요): vault에 bb_vapid_public, bb_vapid_private 를 저장. 예약 발송(pg_cron)은 쓰지 않아요.
--- 되돌리기: donePush를 false로 한 뒤 drop table public.bb_push cascade; drop trigger bb_push_cut_par on public.bb_par; drop trigger bb_push_cut_fam on public.bb_fam; drop function public.bb_push_cut(), public.bb_push_tidy(), public.bb_push_on(text,text,text,text,text), public.bb_push_off(text), public.bb_done_claim(text,text), public.bb_push_done(text,boolean), public.bb_push_secret(text); delete from public.bb_kv where k = 'done';
+-- 매일 정리(위 내용을 확인한 뒤 마지막에 따로 켬): select cron.schedule('bb-push-tidy', '25 19 * * *', 'select public.bb_push_tidy()');
+-- 되돌리기: donePush를 false로 하고, 매일 정리를 켰으면 select cron.unschedule('bb-push-tidy'); link.sql의 bb_cmds(text, text)를 다시 실행한 뒤 drop table public.bb_push cascade; drop trigger bb_push_cut_par on public.bb_par; drop trigger bb_push_cut_fam on public.bb_fam; drop function public.bb_push_cut(), public.bb_push_tidy(), public.bb_push_on(text,text,text,text,text), public.bb_push_off(text), public.bb_done_claim(text,text), public.bb_push_done(text,boolean), public.bb_push_secret(text); delete from public.bb_kv where k = 'done';

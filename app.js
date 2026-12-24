@@ -46,7 +46,7 @@ A.gradePick = function () {
 };
 /* 월드 지도 위: 지금 학년만 보여 줌. 학년 바꾸기는 설정(보호자 비밀번호)이나 부모 폰에서 */
 A.gradeBar = function () {
-  return '<p class="hint light" style="margin:0 0 10px">' + W.grade + '학년 공부 중 · ' + (S.s.link && S.s.link.pl ? '학년은 부모님 폰에서 바꿔요' : '학년은 설정에서 보호자가 바꿔요') + '</p>';
+  return '<p class="hint light" style="margin:0 0 10px">' + W.grade + '학년 공부 중 · ' + (S.s.link && S.s.link.pl ? '학년은 부모님 폰에서 바꿔요' : '학년은 보호자 설정에서 바꿔요') + '</p>';
 };
 /* 보호자 화면 설정 안의 학년 버튼 */
 A.gradeSet = function () {

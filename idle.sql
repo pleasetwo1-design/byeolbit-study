@@ -53,4 +53,5 @@ revoke all on function public.bb_last_use(text), public.bb_req_fresh(jsonb), pub
 
 -- 먼저 세기(읽기만, 위 함수를 만들기 전에도 됨):
 -- select count(*) as homes, count(*) filter (where greatest(f.created_at, f.agreed_at, (select max(ts) from bb_kv where code = f.code and k in ('sum', 'plink'))) < now() - interval '180 days') as old from bb_fam f;
--- 되돌리기: link.sql의 bb_cleanup과 bb_parent_get을 다시 실행한 뒤 drop function public.bb_last_use(text), public.bb_req_fresh(jsonb); (이미 지운 기록은 돌아오지 않음)
+-- 매일 정리(위 함수를 손으로 한 번 돌려 확인한 뒤 마지막에 따로 켬, 새벽 4시 20분): select cron.schedule('bb-cleanup', '20 19 * * *', 'select public.bb_cleanup()');
+-- 되돌리기: 매일 정리를 켰으면 먼저 select cron.unschedule('bb-cleanup'); link.sql의 bb_cleanup과 bb_parent_get을 다시 실행한 뒤 drop function public.bb_last_use(text), public.bb_req_fresh(jsonb); (이미 지운 기록은 돌아오지 않음)

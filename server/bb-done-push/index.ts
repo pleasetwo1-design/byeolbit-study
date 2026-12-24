@@ -17,9 +17,12 @@ Deno.serve(async (req) => {
   const { data: subs, error } = await db.rpc("bb_done_claim", { p_code: code, p_ck: ck });
   if (error) return new Response("{}", { status: 500, headers: cors });
   const payload = JSON.stringify({ t: "별빛공부", b: "오늘 공부를 마쳤어요. 칭찬 한마디 어때요?", u: "/?pl=1" });
+  // 밤 9시(한국 시각)까지 전하지 못한 알림은 버려요
+  const kst = new Date(Date.now() + 9 * 3600e3);
+  const TTL = Math.max(0, Math.min(10800, 21 * 3600 - (kst.getUTCHours() * 3600 + kst.getUTCMinutes() * 60 + kst.getUTCSeconds())));
   for (const s of (subs || []) as { endpoint: string; p256dh: string; auth: string }[]) {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 10800 });
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL });
       await db.rpc("bb_push_done", { p_end: s.endpoint, p_gone: false });
     } catch (e) {
       const c = (e as { statusCode?: number }).statusCode;

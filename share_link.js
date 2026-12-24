@@ -103,7 +103,7 @@
       '<li><b>저장하는 것</b> 아이 별명, 학년, 학습 통계(푼 문제 수, 과목·단원별 정답률, 연속 출석일, 레벨, 이번 주와 지난주 요약), 보호자가 보낸 칭찬 메시지, 연결에 쓰는 임의의 코드, 동의한 시각</li>' +
       '<li><b>쓰는 곳</b> 보호자가 아이의 학습 현황을 보고 격려하는 데만</li>' +
       '<li><b>보관</b> 연결을 끊을 때까지. 아이 폰에서 끊으면 모두 바로 지웁니다. 연결된 부모 폰이 모두 끊으면 아이의 별명과 기록, 동의한 시각을 바로 지우고, 임의의 연결 코드와 열쇠의 암호화한 값은 7일이 지난 뒤 다음 정리 때 지웁니다.' +
-      (window.APP_CFG && APP_CFG.idleCut ? ' 180일 동안 쓰지 않으면 연결이 끊기고 서버 기록이 지워져요.' : '') + '</li>' +
+      (window.APP_CFG && APP_CFG.idleCut ? ' 아이 폰과 부모 폰을 모두 180일 동안 쓰지 않으면 서버의 연결 정보와 기록을 다음 정리 때 지웁니다.' : '') + '</li>' +
       '<li><b>동의하지 않으면</b> 아이는 앱을 그대로 쓸 수 있고, 부모 폰에서 기록만 볼 수 없습니다.</li></ul>' +
       '<p><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>' +
       '<label class="ckl"><input id="agrok" type="checkbox"> <span>저는 이 아이의 부모 또는 법정대리인이며, 위 내용에 동의합니다.</span></label>' +
@@ -152,13 +152,13 @@
     A.parRpc('bb_invite_agree', { p_t: joinKey, p_pkey: key, p_doc: DOC }).then(function (r) {
       if (r && r.err === 'full') { V.toast('부모님 폰은 4대까지 연결할 수 있어요'); return; }
       if (!r || r.err) { join(joinKey, true); return; }
-      A.setPar({ code: r.code, key: key }); A.plView();
+      A.setPar({ code: r.code, key: key, n180: !!(window.APP_CFG && APP_CFG.idleCut) }); A.plView();
     }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
   };
   /* 예전에 비밀번호로 연결한 부모 폰: 한 번만 동의를 받아요 */
   A.acts.plagree = function () {
     var p = A.getPar(); if (!p || !agreed()) return;
-    A.parRpc('bb_agree', { p_code: p.code, p_pkey: p.key, p_doc: DOC }).then(function () { A.plView(); }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
+    A.parRpc('bb_agree', { p_code: p.code, p_pkey: p.key, p_doc: DOC }).then(function () { if (window.APP_CFG && APP_CFG.idleCut) { p.n180 = true; A.setPar(p); } A.plView(); }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
   };
   var os = A.start;
   A.start = function () { var k = CFG.url && hashKey(); if (k) { join(k); return; } return os.apply(this, arguments); };

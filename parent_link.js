@@ -110,8 +110,10 @@
     var l = S.s.link;
     if (!l || !l.send) return '<div class="card"><h3>👪 부모 폰과 연결</h3>' +
       '<div class="hint">부모님이 자기 폰으로 QR을 찍고 동의하면 두 폰이 연결돼요. 그 뒤에 아이의 별명, 학년, 학습 통계가 서버로 올라가요. 문제 내용과 사진은 올라가지 않아요.</div><div style="height:10px"></div>' +
-      (window.APP_CFG && APP_CFG.idleCut ? '<div class="hint">180일 동안 쓰지 않으면 연결이 끊기고 서버 기록이 지워져요.</div><div style="height:10px"></div>' : '') +
-      '<button class="btn mint" data-act="lnkinvite">연결 시작하기</button></div>';
+      (window.APP_CFG && APP_CFG.idleCut ? '<div class="hint">두 폰 모두 180일 동안 쓰지 않으면 연결이 끊기고 서버 기록이 지워져요.</div><div style="height:10px"></div>' : '') +
+      '<button class="btn mint" data-act="lnkinvite">연결 시작하기</button>' +
+      /* 예전 방식으로 연결하고 아직 다시 동의하지 않은 집도 서버 기록을 지울 수 있어야 해요(법무 12/24) */
+      (l ? '<div style="height:12px"></div><div class="hint">아직 부모님이 동의하지 않은 연결이 있어요. 서버에 남은 연결 정보와 예전 기록을 지울 수 있어요.</div><div style="height:8px"></div><button class="btn ghost" data-act="lnkoff">연결 끊고 서버 기록 지우기</button>' : '') + '</div>';
     return '<div class="card"><h3>👪 부모 폰과 연결됨</h3><div class="li">마지막 전송: ' + (l.at ? ago(l.at) : '아직 없음') + '</div>' +
       (getPar() ? '<button class="btn" data-act="plview" style="margin-top:8px">아이 기록 보러 가기</button>' : '') +
       '<button class="btn alt" data-act="lnksend" style="margin-top:8px">지금 보내기</button><div style="height:8px"></div>' +

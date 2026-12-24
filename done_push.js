@@ -24,10 +24,11 @@
     if (!ok) { el.innerHTML = '<div class="card"><h3>🔔 오늘 공부 끝 알림</h3><div class="hint">이 브라우저는 알림을 지원하지 않아요. 안드로이드 크롬에서 열어 주세요. 아이폰은 홈 화면에 추가한 뒤에 쓸 수 있어요.</div></div>'; return; }
     cur().then(function (sub) {
       el.innerHTML = '<div class="card"><h3>🔔 오늘 공부 끝 알림</h3>' +
-        '<div class="hint" style="line-height:1.6">· 저장하는 것: 이 기기의 알림 주소(이름·연락처는 받지 않아요)<br>' +
+        '<div class="hint" style="line-height:1.6">· 저장하는 것: 이 기기의 알림 주소, 마지막으로 알림을 보낸 날짜(이름·연락처는 받지 않아요)<br>' +
         '· 쓰는 곳: 아이가 오늘의 미션을 모두 마친 날 한 번 "오늘 공부를 마쳤어요" 알림. 아침 7시 전과 밤 9시 뒤에는 보내지 않아요<br>' +
-        '· 아이 폰이 오늘의 미션을 마쳤다는 신호를 서버로 보내요. 알림은 이 기기 브라우저 회사의 푸시 서버(구글, 애플 등, 미국)를 거쳐 암호화해 전달돼요. 아이 정보는 알림에 넣지 않아요.<br>' +
-        '· 끄는 방법: 아래 "알림 끄기", 또는 연결을 끊으면 바로 지워져요. 30일 동안 부모 화면을 열지 않으면 다음 정리 때 지워져요.</div>' +
+        '· 아이 폰이 오늘의 미션을 마쳤다는 신호를 서버로 보내요. 알림은 이 기기 브라우저 회사의 푸시 서버(구글, 애플 등, 미국)를 거쳐 암호화해 전달돼요. 아이 정보는 알림에 넣지 않아요<br>' +
+        '· 켜지 않아도 부모 화면의 다른 기능은 그대로 쓸 수 있어요<br>' +
+        '· 끄는 방법: 아래 "알림 끄기", 또는 연결을 끊으면 바로 지워져요. 30일 동안 부모 화면을 열지 않으면 다음 정리 때 지워져요</div>' +
         (sub ? '<div class="li">✅ 이 기기에서 알림을 받고 있어요.</div><button class="btn ghost" data-act="pushoff">알림 끄기</button>'
              : '<button class="btn mint" data-act="pushon">알림 받기</button>') + '</div>';
     });
@@ -67,11 +68,11 @@
   var po = A.acts.plout;
   A.acts.plout = function () { off().catch(function () {}).then(function () { po(); }); };
 
-  /* 아이 폰: 오늘의 미션을 모두 마쳤을 때 하루 한 번 서버에 알려요(연결된 부모 폰이 있을 때만) */
+  /* 아이 폰: 오늘의 미션을 모두 마쳤을 때 하루 한 번 서버에 알려요(알림을 켠 부모 폰이 있을 때만) */
   var oh = A.home;
   A.home = function () {
     oh.apply(this, arguments);
-    var l = S.s.link; if (!l || !l.pl || !CFG.url || S.s.doneSent === S.today() || !A.todayDone || !A.todayDone()) return;
+    var l = S.s.link; if (!l || !l.push || !CFG.url || S.s.doneSent === S.today() || !A.todayDone || !A.todayDone()) return;
     S.s.doneSent = S.today(); S.save();
     fetch(CFG.url + '/functions/v1/bb-done-push', { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ code: l.code, ck: A.kidKey(l) }) }).catch(function () {});
   };

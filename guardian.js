@@ -35,8 +35,8 @@
     V.modal('<h3>⚙️ 설정</h3>' +
       '<button class="btn ghost" data-act="kidsnd" data-close>효과음 ' + (s.sound ? '끄기' : '켜기') + '</button><div style="height:8px"></div>' +
       '<button class="btn ghost" data-act="kidbgm" data-close>배경음악 ' + (s.music ? '끄기' : '켜기') + '</button><div style="height:8px"></div>' +
-      '<button class="btn ghost" data-act="kidparent" data-close>🔒 학년·별명·기록 지우기</button><div style="height:8px"></div>' +
-      (s.link && s.link.send ? '<button class="btn ghost" data-act="plmanage" data-close>🔒 부모님 연결 관리</button><div style="height:8px"></div>' : '') +
+      '<button class="btn ghost" data-act="kidparent" data-close>🔒 보호자 설정</button><div style="height:8px"></div>' +
+      (s.link ? '<button class="btn ghost" data-act="plmanage" data-close>🔒 부모님 연결 관리</button><div style="height:8px"></div>' : '') +
       '<button class="btn" data-close>닫기</button>');
   };
   A.acts.kidsnd = function () { S.s.sound = !S.s.sound; S.save(); V.toast('효과음 ' + (S.s.sound ? '켰어요' : '껐어요')); };
@@ -231,6 +231,15 @@
     if (!body.children.length) body.innerHTML = '<div class="card"><div class="hint">' + (EMPTY[cur] || '아직 내용이 없어요.') + '</div></div>';
     box.appendChild(nav); box.appendChild(body); app.appendChild(box);
   };
+  /* 180일 정리를 켜기 전에 연결한 집에는 부모 화면에서 한 번 알리고 확인을 받아요(법무 12/24). 켠 뒤에 동의한 집은 동의문에서 이미 봤어요 */
+  var otabs = A.plTabs;
+  A.plTabs = function () {
+    otabs.apply(this, arguments);
+    var p = A.getPar(), body = document.querySelector('#app .pbody');
+    if (!(window.APP_CFG && APP_CFG.idleCut) || !p || p.n180 || !body) return;
+    body.insertAdjacentHTML('afterbegin', '<div class="card" id="n180"><h3>보관 기간이 바뀌었어요</h3><div class="hint">아이 폰과 부모 폰을 모두 180일 동안 쓰지 않으면 서버의 연결 정보와 기록을 지워요. 아이 폰 안의 기록은 그대로 있어요. 원하지 않으면 지금 연결을 끊을 수 있어요.</div><div style="height:12px"></div><button class="btn mint" data-act="n180ok">확인</button></div>');
+  };
+  A.acts.n180ok = function () { var p = A.getPar(), c = document.getElementById('n180'); if (p) { p.n180 = true; A.setPar(p); } if (c) c.remove(); };
   A.acts.pltab = function (t) {
     A.pltab = t;
     var app = document.getElementById('app');
@@ -301,7 +310,7 @@
         if (A.idle(l.at)) V.modal('<h3>👪 부모님 연결</h3><p class="askp">오래 쓰지 않아 연결이 끊겼어요. 다시 연결해 주세요.</p><p class="hint">이 폰의 공부 기록은 그대로 있어요.</p><button class="btn" data-act="plink" data-close>부모님 연결</button><div style="height:10px"></div><button class="btn ghost" data-close>다음에 할게요</button>');
         if (was && document.querySelector('#app #plbtn')) A.home(); return;
       }
-      var wasS = !!l.send; l.send = !!r.send;
+      var wasS = !!l.send; l.send = !!r.send; l.push = !!r.push; /* 알림을 켠 부모 폰이 있는지 */
       if (+r.wait && A.askPar) A.askPar();
       if ((l.cons !== wasC || (l.send && !wasS)) && A.linkSync) A.linkSync(true);
       (r.cmds || []).forEach(function (x) {
@@ -345,7 +354,7 @@
     var link = A.ptab === 'link'; if (!link) A.ptab = 'set';
     opv.apply(this, arguments);
     var app = document.getElementById('app'), nav = app.querySelector('.pnav'), chip = app.querySelector('.top .chip'); if (nav) nav.remove();
-    if (chip) chip.textContent = link ? '👪 연결 관리' : '⚙️ 설정';
+    if (chip) chip.textContent = link ? '👪 연결 관리' : '🔒 설정';
     /* 연결된 집의 학년은 부모 폰에서 바꿔요 */
     var g = !link && plLinked() && app.querySelector('[data-act^="gradeset:"]');
     if (g) g.parentNode.parentNode.innerHTML = '<div class="hint">학년은 부모님 폰의 별빛공부에서 바꿔요.</div>';
@@ -355,6 +364,8 @@
     if (S.s.link && S.s.link.send) {
       t.innerHTML = A.giftAdmin();
       [].slice.call(t.children).forEach(function (c) { if (/목록/.test(c.querySelector('h3').textContent)) body.appendChild(c); });
+    } else if (!(A.parOnly && A.parOnly())) {
+      body.insertAdjacentHTML('beforeend', '<div class="card"><h3>👪 공부 기록 보기</h3><div class="hint">정답률과 약한 단원은 부모님 폰을 연결하면 볼 수 있어요.</div><div style="height:12px"></div><button class="btn mint" data-act="plink">부모님 연결</button></div>');
     }
     if (list.length) body.insertAdjacentHTML('beforeend', '<div class="card list"><h3>내 말로 설명한 기록</h3><div class="hint">아이가 직접 쓴 설명이에요. 이 기기에만 저장돼요.</div>' + list.slice(0, 5).map(function (x) {
       return '<div class="li"><div class="meta">' + esc(x.d) + ' · ' + esc(x.topic) + '</div>' + esc(x.q) + '<br><b>설명:</b> ' + esc(x.t) + '</div>';
@@ -364,10 +375,15 @@
   var ogift = A.giftHtml;
   A.giftHtml = function () {
     if (plLinked()) return ogift.apply(this, arguments);
-    var wait = (S.s.gifts || []).filter(function (g) { return !g.done; }), on = S.s.link && S.s.link.send;
+    var wait = (S.s.gifts || []).map(function (g, i) { return { g: g, i: i }; }).filter(function (x) { return !x.g.done; }), on = S.s.link && S.s.link.send;
     return '<div class="card"><h3>부모님께 선물 받기</h3><div class="hint">' + (A.parOnly && A.parOnly() ? '선물 신청은 아이 폰에서 해요.' :
       on ? '부모님이 오래 안 보셨어요. 부모님 폰에서 별빛공부를 한 번 열면 다시 신청할 수 있어요.' : '모은 코인으로 부모님께 선물을 부탁해요. 부모님 폰과 연결하면 쓸 수 있어요.</div><div style="height:12px"></div><button class="btn mint" data-act="plink">👪 부모님 연결</button><div>') + '</div></div>' +
-      (wait.length ? '<div class="card list"><h3>기다리는 선물</h3>' + wait.map(function (g) { return '<div class="li">' + esc(g.e) + ' ' + esc(g.n) + '<div class="meta">' + esc(g.date) + ' 신청</div></div>'; }).join('') + '</div>' : '');
+      (wait.length ? '<div class="card list"><h3>기다리는 선물</h3>' + wait.map(function (x) { return '<div class="li">' + esc(x.g.e) + ' ' + esc(x.g.n) + '<div class="meta">' + esc(x.g.date) + ' 신청</div><button class="btn ghost" style="margin-top:6px" data-act="giftback:' + x.i + '">취소하고 🪙 ' + (+x.g.p || 0) + ' 돌려받기</button></div>'; }).join('') + '</div>' : '');
+  };
+
+  A.acts.giftback = function (i) {
+    var g = (S.s.gifts || [])[+i]; if (!g || g.done || plLinked()) return;
+    g.done = true; g.no = true; S.s.coins += +g.p || 0; S.save(); V.beep('coin'); V.toast('신청을 취소하고 🪙' + (+g.p || 0) + ' 돌려받았어요'); A.shop();
   };
 
   /* ---------- 부모 폰: 선물·설정·신문 탭 채우기 ---------- */
