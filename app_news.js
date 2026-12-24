@@ -70,7 +70,7 @@ A.news = function () {
   }).join('') || '<div class="hint">아직 요약이 없어요. 오늘 읽은 신문 기사를 정리해 봐요!</div>';
   V.render(
     V.top('reading', '신문 요약') +
-    '<div class="card"><h3>📰 신문 읽고 요약하기</h3><div class="hint">육하원칙으로 정리하고, 손글씨 요약을 사진으로 찍어 보호자에게 보내요. 보호자 도장을 받으면 코인을 받아요!</div><div style="height:10px"></div>' +
+    '<div class="card"><h3>📰 신문 읽고 요약하기</h3><div class="hint">육하원칙으로 정리하고, 손글씨 요약을 사진으로 찍어 보호자에게 보내요. ' + (S.s.link && S.s.link.pl ? '보호자 도장을 받으면 코인을 받아요!' : '부모님 폰과 연결하면 보호자 도장과 코인도 받을 수 있어요.') + '</div><div style="height:10px"></div>' +
     '<button class="btn" data-act="newsnew">새 요약 쓰기</button></div>' +
     '<div class="card list"><h3>내 요약</h3>' + rows + '</div>'
   );
