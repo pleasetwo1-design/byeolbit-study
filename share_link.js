@@ -27,6 +27,7 @@
       '<button class="lnktxt" data-act="plcode" data-close>아이 폰에서 본 번호 넣기</button></div>');
   }
   A.acts.lnkinvite = function () {
+    if (A.parOnly && A.parOnly()) { V.toast('이 폰은 부모 폰이에요. 연결은 아이 폰에서 해 주세요'); return; }
     var l = S.s.link; if (!l) l = { code: rand(12), seen: [] };
     A.parRpc('bb_invite', { p_code: l.code, p_ck: A.kidKey(l) }).then(function (r) {
       if (r && r.err === 'denied' && S.s.link) { delete S.s.link; S.save(); A.acts.lnkinvite(); return; }

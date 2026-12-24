@@ -169,7 +169,7 @@
   var oh2 = A.acts.home;
   A.acts.home = function () { if (!S.s.seenIntro) { A.intro(); return; } return oh2.apply(this, arguments); };
   /* 12/22 사장님: 아이 화면에는 부모 화면 버튼을 두지 않음. 같이 쓰는 폰은 홈 아래 '부모님 연결' → 비밀번호 → '아이 기록 보러 가기' */
-  /* 12/22 사장님: 부모로 연결된 폰은 열면 언제나 부모 화면부터. 아이 기록은 그대로 두고 위쪽 '아이로 문제 풀기'로 들어가요 */
+  /* 12/22 사장님: 부모로 연결된 폰은 열면 언제나 부모 화면부터. 아이 기록은 그대로 두고 위쪽 '아이 화면으로 보기'로 들어가요 */
   var os = A.start;
   /* 폰 하나를 아이와 같이 쓰면(이 폰의 기록을 이 폰에서 봄) 아이가 선물을 스스로 들어줄 수 있어서 보호자 비밀번호를 한 번 물어요 */
   function same() { try { return !!(S.s.link && S.s.link.code === JSON.parse(localStorage.getItem(PAR)).code); } catch (e) { return false; } }
@@ -181,14 +181,28 @@
       '<button class="btn alt" data-act="plopen">보호자예요 (아이 기록 보기)</button><div style="height:10px"></div><button class="btn" data-act="kidgo">학생이에요 (문제 풀기)</button></div>');
   };
   A.acts.plopen = function () { V.pin('보호자 비밀번호', function (v) { if (v === S.s.pin) A.plView(); else V.toast('비밀번호가 달라요'); }); };
-  A.acts.kidgo = function () { os(); };
-  /* 12/24 사장님: 운영자 폰은 부모로 연결돼 있어도 아이 화면을 볼 수 있어야 함. 일반 부모 폰에는 보이지 않아요 */
+  /* 12/24 사장님: 부모 폰은 부모 화면으로 열리고, '아이 화면으로 보기'를 누르면 아이 화면을 볼 수 있어요(모든 부모 폰).
+     여기서 풀어 본 것은 이 폰 안에만 남고 서버로 가지 않아요. 이미 아이 폰으로 쓰던 폰(link.send)은 그대로 둬요 */
+  function parOnly() { return linked() && !same() && !(S.s.link && S.s.link.send); }
+  /* 레벨과 코인이 연결된 아이의 것으로 보이지 않게 맨 위에 알려요 */
+  function parBar() {
+    if (!linked() || same()) return;
+    document.getElementById('app').insertAdjacentHTML('afterbegin', '<div class="parbar"><span>눌러 보는 화면이에요.<br>아이 기록과는 따로예요.</span><button class="mini" data-act="plview">부모 화면</button></div>');
+  }
+  A.acts.kidgo = function () {
+    os();
+    if (document.querySelector('#app .intro')) parBar();
+  };
   var oh3 = A.home;
   A.home = function () {
     oh3.apply(this, arguments);
-    if (!window.BB_OP || !linked() || same()) return;
-    var g = document.querySelector('#app .top .grow'); if (g) g.insertAdjacentHTML('beforeend', ' <button class="mini kidgo" data-act="plview">부모 화면</button>');
+    if (!linked() || same()) return;
+    parBar();
+    var b = document.querySelector('#app [data-act="plink"]');
+    if (b && parOnly()) { b.setAttribute('data-act', 'plview'); b.textContent = '👪 부모 화면'; }
   };
+  /* 부모 폰에서 다시 '부모님 연결'을 만들면 부모가 눌러 본 기록이 서버로 가게 돼요. 만들지 못하게 막아요(법무 12/24). share_link.js가 부르기 전에 봐요 */
+  A.parOnly = parOnly;
 })();
 
 /* 12/20 사장님: 부모 폰 화면도 왼쪽 카테고리 탭으로 */

@@ -145,11 +145,10 @@
   /* 부모 폰의 연결 정보와 받아 둔 아이 기록을 지워요. 다른 탭도 새로 열려요 */
   function forget() { setPar(null); A._plR = A._plHtml = A._plQuick = null; S.markWipe(); }
   function app() { return document.getElementById('app'); }
-  /* 12/23 사장님: 부모 폰에는 문제 풀기가 필요 없어요. 이 폰 자체가 다른 부모님과 연결된 아이 폰일 때만 단추를 둬요 */
-  function kidHere() { return !!(S.s.link && S.s.link.send); }
+  /* 12/23 사장님: 부모 폰에는 문제 풀기가 필요 없어요. 12/24 사장님: 열면 부모 화면이 먼저 나오고, 옆 단추로 아이 화면을 볼 수 있어요 */
   function shell(inner) {
     /* 연결된 부모 폰에서는 이 화면이 첫 화면이라 '←'가 없어요 */
-    app().innerHTML = '<div class="top">' + (getPar() ? '<div class="grow"><span class="chip">👪 부모 화면</span>' + (!kidHere() && window.BB_OP ? ' <button class="mini kidgo" data-act="kidgo">아이 화면으로 보기</button>' : '') + '</div>' + (kidHere() ? '<button class="mini kidgo" data-act="kidgo">아이로 문제 풀기</button>' : '') :
+    app().innerHTML = '<div class="top">' + (getPar() ? '<div class="grow"><span class="chip">👪 부모 화면</span>' + ' <button class="mini kidgo" data-act="kidgo">아이 화면으로 보기</button></div>' :
       '<button class="iconbtn" data-act="home" aria-label="뒤로">←</button><div class="grow"><span class="chip">👪 부모 화면</span></div>') + '</div>' + inner;
   }
   A.plView = function (quiet) {
