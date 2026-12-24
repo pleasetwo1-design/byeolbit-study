@@ -132,6 +132,9 @@
     V.render(V.top('home', '상점') +
       '<div class="stage" style="background:' + (S.item(pe.bg) && S.item(pe.bg).css || V.bgCss()) + '"><div class="stage-av">' + Art.avatar(pe) + '</div><div class="nm">' + V.esc(S.s.name) + (A.cart.length ? ' · 미리보기' : '') + '</div></div>' +
       bar + '<div class="tabs">' + th + '</div>' + (A.tab === 'gift' ? items : '<div class="shop">' + items + '</div>'), true);
+    /* 뒤쪽 칸(얼굴·소품·배경)을 골라도 고른 이름이 화면에 보이게 */
+    var tb = document.querySelector('.tabs'), ton = tb && tb.querySelector('.on');
+    if (ton) tb.scrollLeft = ton.offsetLeft - tb.offsetLeft - (tb.clientWidth - ton.offsetWidth) / 2;
   };
   A.buy = function (id) {
     var it = S.item(id); if (!it) return;

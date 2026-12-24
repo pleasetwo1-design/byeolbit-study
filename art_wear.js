@@ -60,6 +60,8 @@ Art.wear = {
   var alt = {}, no = 0;
   Art.wearFail = function (el) { var v = el.closest('svg'), f = v && alt[v.getAttribute('data-w')]; if (f) v.outerHTML = f(); };
   function tag(f) { no = (no + 1) % 300; alt[no] = f; return ' data-w="' + no + '"'; }
+  /* 몸 뒤에 깔리는 그림(망토, 꼬리, 날개, 튜브 뒤쪽)은 '-back' 파일이에요 */
+  function back(id) { return Art.wear[id + '-back'] ? img(id + '-back') : ''; }
   function hat(id, up) {
     if (!id) return '';
     if (Art.wear[id]) return img(id, up);
@@ -75,13 +77,19 @@ Art.wear = {
     var up = LIFT[pet] || 0, on = function (s) { return s ? '<g transform="translate(3 ' + (up - 13.2) + ') scale(.95 .9)">' + s + '</g>' : ''; };
     var ph = eq.side === 'side-phones', side = Art.sides[eq.side] || '';
     return '<svg class="avatar-svg ' + (cls || '') + '"' + tag(function () { return oa(copy, cls); }) + ' viewBox="-14 -12 148 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="120" rx="30" ry="4.5" fill="#000" opacity=".18"/>' +
-      (ph ? '' : on(side)) + (Art.wear[eq.cloth + '-back'] ? img(eq.cloth + '-back') : '') + img(pet + '-body') + (eq.shoes ? img(eq.shoes) : '') + (eq.pants ? img(eq.pants) : '') + (eq.cloth ? img(eq.cloth) : '') +
-      img(pet + '-head') + on(Art.faces[eq.face]) + hat(eq.hat, up) + (ph ? on(side) : '') + '</svg>';
+      (ph ? '' : on(side)) + back(eq.side) + back(eq.pants) + back(eq.cloth) + img(pet + '-body') + (eq.shoes ? img(eq.shoes) : '') + (eq.pants ? img(eq.pants) : '') + (eq.cloth ? img(eq.cloth) : '') + (Art.wear[eq.side] ? img(eq.side) : '') +
+      img(pet + '-head') + (Art.wear[eq.face] ? img(eq.face, up) : on(Art.faces[eq.face])) + hat(eq.hat, up) + (ph ? on(side) : '') + '</svg>';
   };
+  /* 상점 그림: 뒤쪽 그림까지 함께, 그림이 있는 자리만 꽉 차게 */
   Art.itemIcon = function (id) {
-    var h = Art.wear[id + '-head'], b = h || Art.wear[id];
-    if (!b) return oi(id);
-    var v = [b[0] * K - 2, b[1] * K + DY - 2, b[2] * K + 4, b[3] * K + 4].map(function (n) { return Math.round(n * 10) / 10; }).join(' ');
-    return '<svg viewBox="' + v + '"' + tag(function () { return oi(id); }) + ' class="ico" aria-hidden="true">' + img(h ? id + '-head' : id) + '</svg>';
+    var fs = Art.wear[id + '-head'] ? [id + '-head'] : [id + '-back', id].filter(function (f) { return Art.wear[f]; });
+    if (!fs.length) return oi(id);
+    /* 따로 두면 무엇인지 모르는 것은 토끼와 함께 보여 줘요 */
+    if (id === 'face-stickers') fs.unshift('pet-rabbit-head');
+    if (id === 'cloth-cape') fs.splice(1, 0, 'pet-rabbit-body');
+    var x0 = 600, y0 = 744, x1 = 0, y1 = 0;
+    fs.forEach(function (f) { var b = Art.wear[f]; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[0] + b[2]); y1 = Math.max(y1, b[1] + b[3]); });
+    var v = [x0 * K - 2, y0 * K + DY - 2, (x1 - x0) * K + 4, (y1 - y0) * K + 4].map(function (n) { return Math.round(n * 10) / 10; }).join(' ');
+    return '<svg viewBox="' + v + '"' + tag(function () { var h = oi(id); return h.indexOf('undefined') < 0 ? h : '<span class="ico">🎁</span>'; }) + ' class="ico" aria-hidden="true">' + fs.map(function (f) { return img(f); }).join('') + '</svg>';
   };
 })();
