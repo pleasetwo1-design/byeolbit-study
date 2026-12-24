@@ -149,7 +149,7 @@
   function kidHere() { return !!(S.s.link && S.s.link.send); }
   function shell(inner) {
     /* 연결된 부모 폰에서는 이 화면이 첫 화면이라 '←'가 없어요 */
-    app().innerHTML = '<div class="top">' + (getPar() ? '<div class="grow"><span class="chip">👪 부모 화면</span></div>' + (kidHere() ? '<button class="mini kidgo" data-act="kidgo">아이로 문제 풀기</button>' : '') :
+    app().innerHTML = '<div class="top">' + (getPar() ? '<div class="grow"><span class="chip">👪 부모 화면</span>' + (!kidHere() && window.BB_OP ? ' <button class="mini kidgo" data-act="kidgo">아이 화면으로 보기</button>' : '') + '</div>' + (kidHere() ? '<button class="mini kidgo" data-act="kidgo">아이로 문제 풀기</button>' : '') :
       '<button class="iconbtn" data-act="home" aria-label="뒤로">←</button><div class="grow"><span class="chip">👪 부모 화면</span></div>') + '</div>' + inner;
   }
   A.plView = function (quiet) {

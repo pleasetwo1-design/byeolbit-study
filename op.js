@@ -8,6 +8,7 @@
     on = localStorage.getItem(K) === '1';
   } catch (e) {}
   if (m) setTimeout(function () { if (window.V && V.toast) V.toast(on ? '🔓 운영자 모드: 모든 스테이지가 열려요' : '운영자 모드를 껐어요', 2600); }, 1200);
+  window.BB_OP = on;   /* 부모 화면에 '아이 화면으로 보기' 단추를 보여 줘요(parent_link.js, guardian.js) */
   if (!on || !window.W) return;
   W.unlocked = function () { return true; };
 })();

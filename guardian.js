@@ -182,6 +182,13 @@
   };
   A.acts.plopen = function () { V.pin('보호자 비밀번호', function (v) { if (v === S.s.pin) A.plView(); else V.toast('비밀번호가 달라요'); }); };
   A.acts.kidgo = function () { os(); };
+  /* 12/24 사장님: 운영자 폰은 부모로 연결돼 있어도 아이 화면을 볼 수 있어야 함. 일반 부모 폰에는 보이지 않아요 */
+  var oh3 = A.home;
+  A.home = function () {
+    oh3.apply(this, arguments);
+    if (!window.BB_OP || !linked() || same()) return;
+    var g = document.querySelector('#app .top .grow'); if (g) g.insertAdjacentHTML('beforeend', ' <button class="mini kidgo" data-act="plview">부모 화면</button>');
+  };
 })();
 
 /* 12/20 사장님: 부모 폰 화면도 왼쪽 카테고리 탭으로 */
