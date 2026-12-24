@@ -346,3 +346,4 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* 부모 폰의 아이 화면 맨 위 */
 .parbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 8px 8px 8px 14px; border-radius: 14px; background: rgba(255,255,255,.12); color: #fff; font-size: 14px; line-height: 1.4; }
 .parbar .mini { flex: none; min-height: 40px; }
+.parbar.one { justify-content: flex-end; padding: 0; background: none; }

@@ -184,10 +184,10 @@
   /* 12/24 사장님: 부모 폰은 부모 화면으로 열리고, '아이 화면으로 보기'를 누르면 아이 화면을 볼 수 있어요(모든 부모 폰).
      여기서 풀어 본 것은 이 폰 안에만 남고 서버로 가지 않아요. 이미 아이 폰으로 쓰던 폰(link.send)은 그대로 둬요 */
   function parOnly() { return linked() && !same() && !(S.s.link && S.s.link.send); }
-  /* 레벨과 코인이 연결된 아이의 것으로 보이지 않게 맨 위에 알려요 */
+  /* 레벨과 코인이 연결된 아이의 것으로 보이지 않게 맨 위에 알려요. 이미 아이 폰으로 쓰는 폰은 기록이 서버로 가므로 단추만 둬요(법무 12/24) */
   function parBar() {
     if (!linked() || same()) return;
-    document.getElementById('app').insertAdjacentHTML('afterbegin', '<div class="parbar"><span>눌러 보는 화면이에요.<br>아이 기록과는 따로예요.</span><button class="mini" data-act="plview">부모 화면</button></div>');
+    document.getElementById('app').insertAdjacentHTML('afterbegin', (parOnly() ? '<div class="parbar"><span>눌러 보는 화면이에요.<br>아이 기록과는 따로예요.</span>' : '<div class="parbar one">') + '<button class="mini" data-act="plview">부모 화면</button></div>');
   }
   A.acts.kidgo = function () {
     os();
