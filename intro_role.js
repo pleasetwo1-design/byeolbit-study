@@ -8,7 +8,7 @@
   var opin = V.pin;
   function setPin(done, forgot) {
     var m = V.modal('<h3>보호자 비밀번호 ' + (forgot ? '다시 ' : '') + '정하기</h3><p class="hint">' +
-      (forgot ? '새로 정하면 이 폰에서 보던 부모 화면은 연결이 풀려요. 아이의 공부 기록은 그대로예요.' : '여기부터는 보호자 화면이에요. 보호자님이 아이가 모르는 숫자 4자리로 정해 주세요.') + '</p>' +
+      (forgot ? '새로 정하면 이 폰에서 보던 부모 화면은 연결이 풀려요. 아이의 공부 기록은 그대로예요.' : '여기부터는 보호자님이 쓰는 설정이에요. 보호자님이 아이가 모르는 숫자 4자리로 정해 주세요.') + '</p>' +
       '<input id="np1" class="field" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리" autocomplete="new-password">' +
       '<input id="np2" class="field" type="password" inputmode="numeric" maxlength="4" placeholder="한 번 더" autocomplete="new-password">' +
       '<label class="ckl"><input id="npok" type="checkbox"> <span>저는 보호자예요</span></label>' +

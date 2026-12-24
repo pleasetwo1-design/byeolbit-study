@@ -35,14 +35,14 @@
     V.modal('<h3>⚙️ 설정</h3>' +
       '<button class="btn ghost" data-act="kidsnd" data-close>효과음 ' + (s.sound ? '끄기' : '켜기') + '</button><div style="height:8px"></div>' +
       '<button class="btn ghost" data-act="kidbgm" data-close>배경음악 ' + (s.music ? '끄기' : '켜기') + '</button><div style="height:8px"></div>' +
-      '<button class="btn ghost" data-act="kidparent" data-close>🔒 보호자 화면</button><div style="height:8px"></div>' +
+      '<button class="btn ghost" data-act="kidparent" data-close>🔒 학년·별명·기록 지우기</button><div style="height:8px"></div>' +
+      (s.link && s.link.send ? '<button class="btn ghost" data-act="plmanage" data-close>🔒 부모님 연결 관리</button><div style="height:8px"></div>' : '') +
       '<button class="btn" data-close>닫기</button>');
   };
-  A.acts.kidparent = function () { A.parent('gift'); };
   A.acts.kidsnd = function () { S.s.sound = !S.s.sound; S.save(); V.toast('효과음 ' + (S.s.sound ? '켰어요' : '껐어요')); };
   A.acts.kidbgm = function () { S.s.music = !S.s.music; S.save(); Snd.init(); Snd.refresh(); V.toast('배경음악 ' + (S.s.music ? '켰어요' : '껐어요')); };
 
-  /* 4·7) 보호자 화면: 왼쪽 카테고리 */
+  /* 4·7) 카테고리로 나누기. 아이 폰에서는 아래쪽 '연결되면 보호자 화면 숨김' 묶음이 설정과 연결 칸만 남겨요 */
   var TABS = [['link', '👪', '아이 폰과 연결'], ['gift', '🎁', '선물·칭찬'], ['set', '⚙️', '설정'], ['news', '📰', '신문 요약'], ['learn', '📊', '학습 활동']];
   function cat(h) {
     if (/부모 폰|연결/.test(h)) return 'link';
@@ -336,15 +336,28 @@
     }
     return opar.apply(this, arguments);
   };
+  /* 12/24 사장님: 아이 폰에서는 부모 화면이 필요 없어요. 비밀번호 뒤에는 '학년·별명·기록 지우기'와 '부모님 연결 관리' 두 칸만 열려요.
+     선물·신문 도장·학습 활동은 부모 폰에서 해요 */
   A.acts.plmanage = function () { A._plm = true; A.parent('link'); A._plm = false; };
+  A.acts.kidparent = function () { A._plm = true; A.parent('set'); A._plm = false; };
   var opv = A.parentView;
   A.parentView = function () {
-    if (plLinked()) A.ptab = 'link';
+    var link = A.ptab === 'link'; if (!link) A.ptab = 'set';
     opv.apply(this, arguments);
-    if (!plLinked()) return;
-    [].slice.call(document.querySelectorAll('#app .pnav button')).forEach(function (b) { if (b.getAttribute('data-act') !== 'ptab:link') b.remove(); });
-    var body = document.querySelector('#app .pbody');
-    if (body) { var n = document.createElement('div'); n.className = 'card'; n.innerHTML = '<div class="hint">부모님 폰과 연결되어 있어서 선물·학년·신문 도장은 부모님 폰에서 해요. 아래에서 연결을 끊으면 이 폰에서 다시 할 수 있어요.</div>'; body.insertBefore(n, body.firstChild); }
+    var app = document.getElementById('app'), nav = app.querySelector('.pnav'), chip = app.querySelector('.top .chip'); if (nav) nav.remove();
+    if (chip) chip.textContent = link ? '👪 연결 관리' : '⚙️ 설정';
+    /* 연결된 집의 학년은 부모 폰에서 바꿔요 */
+    var g = !link && plLinked() && app.querySelector('[data-act^="gradeset:"]');
+    if (g) g.parentNode.parentNode.innerHTML = '<div class="hint">학년은 부모님 폰의 별빛공부에서 바꿔요.</div>';
+  };
+  /* 선물은 부모 폰에서 들어줘요. 연결 전에 코인만 내고 기다리는 일이 없게 신청을 막아요 */
+  var ogift = A.giftHtml;
+  A.giftHtml = function () {
+    if (plLinked()) return ogift.apply(this, arguments);
+    var wait = (S.s.gifts || []).filter(function (g) { return !g.done; }), on = S.s.link && S.s.link.send;
+    return '<div class="card"><h3>부모님께 선물 받기</h3><div class="hint">' + (A.parOnly && A.parOnly() ? '선물 신청은 아이 폰에서 해요.' :
+      on ? '부모님이 오래 안 보셨어요. 부모님 폰에서 별빛공부를 한 번 열면 다시 신청할 수 있어요.' : '모은 코인으로 부모님께 선물을 부탁해요. 부모님 폰과 연결하면 쓸 수 있어요.</div><div style="height:12px"></div><button class="btn mint" data-act="plink">👪 부모님 연결</button><div>') + '</div></div>' +
+      (wait.length ? '<div class="card list"><h3>기다리는 선물</h3>' + wait.map(function (g) { return '<div class="li">' + esc(g.e) + ' ' + esc(g.n) + '<div class="meta">' + esc(g.date) + ' 신청</div></div>'; }).join('') + '</div>' : '');
   };
 
   /* ---------- 부모 폰: 선물·설정·신문 탭 채우기 ---------- */
