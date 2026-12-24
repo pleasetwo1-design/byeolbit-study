@@ -128,10 +128,10 @@
         (on ? '착용 중' : own ? '내 것' : inc ? '🛒 담음' : '🪙 ' + it.price) + '</button>';
     }).join('');
     var tot = A.cart.reduce(function (a, id) { var it = S.item(id); return a + (it ? it.price : 0); }, 0);
-    var bar = A.cart.length ? '<div class="cartbar"><div>🛒 ' + A.cart.length + '개 · 🪙 ' + tot + '<div class="meta">위 캐릭터는 미리보기예요</div></div><button class="mini" data-act="cartclr">비우기</button><button class="btn" data-act="cartbuy">구매하기</button></div>' : '';
+    var bar = A.cart.length ? '<div class="cartbar"><div class="cart-av" style="background:' + (S.item(pe.bg) && S.item(pe.bg).css || V.bgCss()) + '">' + Art.avatar(pe) + '</div><div class="cart-t">🛒 ' + A.cart.length + '개<br>🪙 ' + tot + '</div><button class="mini" data-act="cartclr">비우기</button><button class="btn" data-act="cartbuy">구매하기</button></div>' : '';
     V.render(V.top('home', '상점') +
       '<div class="stage" style="background:' + (S.item(pe.bg) && S.item(pe.bg).css || V.bgCss()) + '"><div class="stage-av">' + Art.avatar(pe) + '</div><div class="nm">' + V.esc(S.s.name) + (A.cart.length ? ' · 미리보기' : '') + '</div></div>' +
-      bar + '<div class="tabs">' + th + '</div>' + (A.tab === 'gift' ? items : '<div class="shop">' + items + '</div>'), true);
+      '<div class="tabs">' + th + '</div>' + (A.tab === 'gift' ? items : '<div class="shop">' + items + '</div>') + bar, true);
     /* 뒤쪽 칸(얼굴·소품·배경)을 골라도 고른 이름이 화면에 보이게 */
     var tb = document.querySelector('.tabs'), ton = tb && tb.querySelector('.on');
     if (ton) tb.scrollLeft = ton.offsetLeft - tb.offsetLeft - (tb.clientWidth - ton.offsetWidth) / 2;

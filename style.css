@@ -288,8 +288,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @media (min-width: 700px) { .pnav { width: 130px; } .pnav button { font-size: 15px; } }
 /* 상점 장바구니 */
 .cartbar { display: flex; align-items: center; gap: 8px; background: #fff; color: var(--ink); border-radius: 16px; padding: 10px 12px; margin: 10px 0; font-family: var(--font); }
-.cartbar > div { flex: 1; font-size: 16px; }
-.cartbar .meta { font-family: var(--body); font-size: 12px; color: var(--mute); }
+/* 목록 아래쪽 물건을 골라도 보이게 화면 아래에 붙어 있어요 */
+#app > .cartbar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 6px 24px rgba(10,8,30,.55); }
+.cartbar .cart-t { flex: 1; min-width: 0; font-size: 16px; line-height: 1.4; white-space: nowrap; }
+.cartbar .cart-av { flex: none; width: 60px; height: 60px; border-radius: 12px; overflow: hidden; }
+.cartbar .cart-av .avatar-svg { width: 60px; height: 60px; animation: none; }
+.cartbar .mini, .cartbar .btn { flex: none; white-space: nowrap; }
+body:has(.cartbar) .toast { bottom: 104px; }
+@media (max-width: 359px) { .cartbar { padding: 8px; gap: 6px; } .cartbar .cart-av, .cartbar .cart-av .avatar-svg { width: 48px; height: 48px; } .cartbar .cart-t { font-size: 14px; } .cartbar .mini { padding: 8px; font-size: 13px; } .cartbar .btn { font-size: 15px; padding: 10px; } }
 .cartbar .btn { width: auto; padding: 10px 16px; margin: 0; }
 .item.incart { outline: 4px solid #ffc93c; }
 
