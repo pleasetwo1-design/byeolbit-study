@@ -202,7 +202,8 @@
     if (!linked() || same()) return;
     parBar();
     var b = document.querySelector('#app [data-act="plink"]');
-    if (b && parOnly()) { b.setAttribute('data-act', 'plview'); b.textContent = '👪 부모 화면'; }
+    /* 부모 화면으로 가는 단추는 맨 위에 하나만 둬요(12/24 사장님). 아래에는 설정만 가운데에 남아요 */
+    if (b && parOnly()) { b.parentNode.classList.add('one'); b.remove(); }
   };
   /* 부모 폰에서 다시 '부모님 연결'을 만들면 부모가 눌러 본 기록이 서버로 가게 돼요. 만들지 못하게 막아요(법무 12/24). share_link.js가 부르기 전에 봐요 */
   A.parOnly = parOnly;
