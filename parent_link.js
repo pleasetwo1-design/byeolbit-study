@@ -110,6 +110,7 @@
     var l = S.s.link;
     if (!l || !l.send) return '<div class="card"><h3>👪 부모 폰과 연결</h3>' +
       '<div class="hint">부모님이 자기 폰으로 QR을 찍고 동의하면 두 폰이 연결돼요. 그 뒤에 아이의 별명, 학년, 학습 통계가 서버로 올라가요. 문제 내용과 사진은 올라가지 않아요.</div><div style="height:10px"></div>' +
+      (window.APP_CFG && APP_CFG.idleCut ? '<div class="hint">180일 동안 쓰지 않으면 연결이 끊기고 서버 기록이 지워져요.</div><div style="height:10px"></div>' : '') +
       '<button class="btn mint" data-act="lnkinvite">연결 시작하기</button></div>';
     return '<div class="card"><h3>👪 부모 폰과 연결됨</h3><div class="li">마지막 전송: ' + (l.at ? ago(l.at) : '아직 없음') + '</div>' +
       (getPar() ? '<button class="btn" data-act="plview" style="margin-top:8px">아이 기록 보러 가기</button>' : '') +
@@ -164,8 +165,9 @@
     /* 앱을 켜면 바로 이 화면이라, 서버 답이 8초 넘게 없으면 '다시 시도'를 보여 줘요 */
     Promise.race([rpc('bb_parent_get', { p_code: p.code, p_pkey: p.key }), new Promise(function (_, no) { setTimeout(no, 8000); })]).then(function (r) {
       if (!live()) return;
-      if (r.err) { if (r.err === 'denied') forget(); shell('<div class="card"><div class="li">' + errMsg(r.err) + '</div><button class="btn alt" data-act="plview">' + (r.err === 'denied' ? '번호 넣기' : '다시 시도') + '</button></div>'); return; }
+      if (r.err) { if (r.err === 'denied') forget(); shell('<div class="card"><div class="li">' + (r.err === 'denied' && A.idle(p.t) ? '오래 쓰지 않아 연결이 끊겼어요. 다시 연결해 주세요. 아이 폰에서 ‘부모님 연결’을 누르면 돼요' : errMsg(r.err)) + '</div><button class="btn alt" data-act="plview">' + (r.err === 'denied' ? '번호 넣기' : '다시 시도') + '</button></div>'); return; }
       if (r.agreed === false) { shell(A.agreeHtml('plagree', '동의하고 계속 보기')); return; }
+      p.t = Date.now(); setPar(p); /* 마지막으로 연 때. 오래 쓰지 않아 끊겼는지 알려 줄 때만 써요 */
       render(r);
     }, function () { if (!live()) return; shell('<div class="card"><div class="li">' + errMsg() + '</div><button class="btn alt" data-act="plview">다시 시도</button></div>'); });
   };

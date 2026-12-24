@@ -9,12 +9,12 @@ const cors = { "Access-Control-Allow-Origin": "https://study.gotganlink.com", "A
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  const { code } = await req.json().catch(() => ({}));
-  if (typeof code !== "string" || !/^[a-z0-9]{12}$/.test(code)) return new Response("{}", { status: 400, headers: cors });
+  const { code, ck } = await req.json().catch(() => ({}));
+  if (typeof code !== "string" || !/^[a-z0-9]{12}$/.test(code) || typeof ck !== "string" || ck.length < 24 || ck.length > 60) return new Response("{}", { status: 400, headers: cors });
   const pub = await secret("bb_vapid_public"), priv = await secret("bb_vapid_private");
   if (!pub || !priv) return new Response("{}", { status: 500, headers: cors });
   webpush.setVapidDetails("mailto:cs@gotganlink.com", pub, priv);
-  const { data: subs, error } = await db.rpc("bb_done_claim", { p_code: code });
+  const { data: subs, error } = await db.rpc("bb_done_claim", { p_code: code, p_ck: ck });
   if (error) return new Response("{}", { status: 500, headers: cors });
   const payload = JSON.stringify({ t: "별빛공부", b: "오늘 공부를 마쳤어요. 칭찬 한마디 어때요?", u: "/?pl=1" });
   for (const s of (subs || []) as { endpoint: string; p256dh: string; auth: string }[]) {

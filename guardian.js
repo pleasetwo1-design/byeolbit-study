@@ -263,6 +263,11 @@
     (S.s.gifts || []).forEach(function (g) { if (!g.done && !fresh30(g)) { g.done = true; g.no = true; back += +g.p || 0; } });
     if (back) { S.s.coins += back; V.toast('30일이 지난 선물 신청은 닫고 🪙' + back + ' 돌려줬어요'); }
   }
+  /* 부모 폰으로 도장을 받는 집에서는 30일이 지난 글이 부모 폰에 보이지 않아요. 계속 기다리지 않게 닫혔다고 알려요 */
+  var obd = A.badge;
+  A.badge = function (e) { return e.status === 'wait' && S.s.link && S.s.link.cons && !fresh30(e) ? '<span class="badge">오래된 글이라 닫았어요</span>' : obd(e); };
+  /* 서버는 두 폰 모두 180일 동안 쓰지 않은 연결을 지워요(idle.sql). 이 폰이 마지막으로 연결된 때로 까닭을 알려 줘요 */
+  A.idle = function (t) { return !!t && Date.now() - t >= 180 * 864e5; };
   A.reqData = function () {
     ensureIds();
     return {
@@ -290,7 +295,11 @@
     return rpc('bb_cmds', { p_code: l.code, p_ck: A.kidKey(l) }).then(function (r) {
       if (!r) return;
       var was = !!l.pl, wasC = !!l.cons, ids = []; l.pl = !!r.linked; l.cons = !!r.consent; l.done = l.done || [];
-      if (r.fam === false) { delete S.s.link; S.save(); if (was && document.querySelector('#app #plbtn')) A.home(); return; }
+      if (r.fam === false) {
+        delete S.s.link; S.save();
+        if (A.idle(l.at)) V.modal('<h3>👪 부모님 연결</h3><p class="askp">오래 쓰지 않아 연결이 끊겼어요. 다시 연결해 주세요.</p><p class="hint">이 폰의 공부 기록은 그대로 있어요.</p><button class="btn" data-act="plink" data-close>부모님 연결</button><div style="height:10px"></div><button class="btn ghost" data-close>다음에 할게요</button>');
+        if (was && document.querySelector('#app #plbtn')) A.home(); return;
+      }
       var wasS = !!l.send; l.send = !!r.send;
       if (+r.wait && A.askPar) A.askPar();
       if ((l.cons !== wasC || (l.send && !wasS)) && A.linkSync) A.linkSync(true);
@@ -407,7 +416,7 @@
     else if (p[0] === 'news') { var m = document.getElementById('plnm-' + p[1]); c = { t: 'news', id: p[1], coins: A._plCoin[p[1]] || 20, msg: m ? m.value.trim().slice(0, 60) : '' }; }
     if (!c) return;
     rpc('bb_cmd', { p_code: par.code, p_pkey: par.key, p_id: gid(), p_c: c }).then(function (r) {
-      if (r && r.err) { V.toast(r.err === 'denied' ? '연결이 끊겼어요. 다시 연결해 주세요' : r.err === 'consent' ? '먼저 보호자 동의를 해 주세요' : '잠시 뒤에 다시 해 주세요'); return; }
+      if (r && r.err) { V.toast(r.err === 'consent' ? '먼저 보호자 동의를 해 주세요' : A.parErr(r.err)); return; }
       V.toast('보냈어요. 아이가 앱을 열면 반영돼요'); A.plView();
     }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
   };

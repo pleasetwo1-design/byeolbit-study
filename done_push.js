@@ -42,7 +42,7 @@
       }).then(function (sub) {
         var j = sub.toJSON();
         return rpc('bb_push_on', { p_code: p.code, p_pkey: p.key, p_end: j.endpoint, p_p256: j.keys.p256dh, p_auth: j.keys.auth }).then(function (r) {
-          if (r && r.err) { sub.unsubscribe(); V.toast(r.err === 'locked' ? '잠시 뒤에 다시 해 주세요' : '연결 정보를 확인해 주세요'); return; }
+          if (r && r.err) { sub.unsubscribe(); V.toast(r.err === 'bad' ? '이 기기에서는 알림을 켤 수 없어요' : A.parErr(r.err)); return; }
           V.toast('알림을 켰어요 🔔'); A.pushCard();
         });
       });
@@ -73,6 +73,6 @@
     oh.apply(this, arguments);
     var l = S.s.link; if (!l || !l.pl || !CFG.url || S.s.doneSent === S.today() || !A.todayDone || !A.todayDone()) return;
     S.s.doneSent = S.today(); S.save();
-    fetch(CFG.url + '/functions/v1/bb-done-push', { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ code: l.code }) }).catch(function () {});
+    fetch(CFG.url + '/functions/v1/bb-done-push', { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ code: l.code, ck: A.kidKey(l) }) }).catch(function () {});
   };
 })();

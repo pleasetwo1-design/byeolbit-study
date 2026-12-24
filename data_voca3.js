@@ -54,7 +54,7 @@ cucumber|오이|A cucumber is long and green.|오이는 길고 초록색이에�
 pumpkin|호박|We made pumpkin soup.|우리는 호박죽을 만들었어요.
 mushroom|버섯|This mushroom grows on trees.|이 버섯은 나무에서 자라요.
 bean|콩|I planted a bean.|나는 콩을 하나 심었어요.
-nut|견과|The squirrel hides a nut.|다람쥐가 견과를 숨겨요.
+nut|견과(호두, 땅콩 등)|The squirrel hides a nut.|다람쥐가 견과를 숨겨요.
 cookie|쿠키|Who ate my cookie?|누가 내 쿠키를 먹었지?
 candy|사탕|Too much candy is bad for you.|사탕을 너무 많이 먹으면 몸에 나빠요.
 chocolate|초콜릿|I like hot chocolate.|나는 따뜻한 초콜릿 음료를 좋아해요.
@@ -308,7 +308,7 @@ camel|낙타|A camel can walk in the desert for days.|낙타는 사막에서 며
 squirrel|다람쥐|The squirrel climbed the tree.|다람쥐가 나무에 올라갔어요.
 `);
 BANK.vocaAdd('describe', '꾸며 주는 말', '✨', '도전', `
-easy|쉬운|This question is easy.|이 질문은 쉬워요.
+easy|쉬운|This question is easy.|이 문제는 쉬워요.
 important|중요한|Breakfast is important.|아침 식사는 중요해요.
 famous|유명한|This town is famous for apples.|이 마을은 사과로 유명해요.
 special|특별한|Today is a special day.|오늘은 특별한 날이에요.
@@ -330,5 +330,5 @@ simple|간단한|The rule is simple.|그 규칙은 간단해요.
 strange|이상한|I had a strange dream.|나는 이상한 꿈을 꿨어요.
 `);
 /* 뜻이 가까워 보기 하나가 또 다른 답처럼 보일 수 있는 짝: 같은 문제의 보기로 함께 내지 않아요 */
-BANK.vocaNear = 'big tall,tall long,small short,make create,make bake,create design,back behind,pain hurt,pain headache,coat jacket,clothes shirt,clothes dress,clothes coat,clothes uniform,think guess,think believe,know understand,know learn,learn study,excited happy,scared worried,storm thunder,danger emergency,danger accident,festival holiday,festival parade,tradition custom,tradition culture,culture custom,people citizen,people member,man adult,woman adult,run race,game race,game puzzle,toy doll,toy robot,up above,up top,down bottom,inside middle,heat fire,heat steam,strong hard,watch clock,story report,problem test,question homework,desk table,street traffic,singer musician,class grade,world country,trip tourist,special strange,easy simple,important special,leave arrive,snack cookie,snack candy,bright light,forest nature,ocean beach,sister family,day today,hope wonder,hurt break'
+BANK.vocaNear = 'big tall,tall long,small short,make create,make bake,create design,back behind,pain hurt,pain headache,coat jacket,clothes shirt,clothes dress,clothes coat,clothes uniform,think guess,think believe,know understand,know learn,learn study,excited happy,scared worried,storm thunder,danger emergency,danger accident,festival holiday,festival parade,tradition custom,tradition culture,culture custom,people citizen,people member,man adult,woman adult,run race,game race,game puzzle,toy doll,toy robot,up above,up top,down bottom,inside middle,heat fire,heat steam,strong hard,watch clock,story report,problem test,question homework,desk table,street traffic,singer musician,class grade,world country,trip tourist,special strange,easy simple,important special,leave arrive,snack cookie,snack candy,bright light,forest nature,ocean beach,sister family,day today,hope wonder,hurt break,between middle,guess imagine,fall drop,artist musician,wash brush,cup glass,chocolate snack,chocolate candy,all whole,half part,famous popular,accident emergency,clothes pants,clothes skirt,clothes sweater,clothes jacket'
   .split(',').map(function (p) { return p.split(' '); });

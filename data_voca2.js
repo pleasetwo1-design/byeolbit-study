@@ -89,7 +89,7 @@ pocket|주머니|The coin is in my pocket.|동전이 내 주머니에 있어요.
 glasses|안경|My father wears glasses.|우리 아버지는 안경을 쓰세요.
 watch|손목시계|My watch is slow.|내 손목시계는 느리게 가요.
 ring|반지|She has a gold ring.|그녀는 금반지가 있어요.
-uniform|제복, 단체복|Our team has a blue uniform.|우리 팀은 파란색 단체복이 있어요.
+uniform|유니폼, 교복|Our team has a blue uniform.|우리 팀은 파란색 유니폼이 있어요.
 clothes|옷|Put your clothes in the box.|옷을 상자에 넣어요.
 `);
 BANK.vocaAdd('play', '놀이와 운동', '⚽', '기초', `
@@ -172,7 +172,7 @@ engineer|기술자|The engineer fixed the machine.|기술자가 기계를 고쳤
 soldier|군인|My brother is a soldier.|우리 형은 군인이에요.
 firefighter|소방관|The firefighter saved a cat.|소방관이 고양이를 구했어요.
 baker|제빵사|The baker gets up at four.|제빵사는 네 시에 일어나요.
-judge|판사, 심판관|The judge listened to them.|판사는 그들의 말을 들었어요.
+judge|판사, 심사 위원|The judge listened to them.|판사는 그들의 말을 들었어요.
 lawyer|변호사|The lawyer helps people.|변호사는 사람들을 도와요.
 musician|음악가|The musician plays the violin.|그 음악가는 바이올린을 연주해요.
 king|왕|The king lived in a palace.|왕은 궁전에 살았어요.

@@ -110,7 +110,7 @@
       body: JSON.stringify({ p_code: par.code, p_pkey: par.key, p_id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p_c: c }) })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(function (r) {
-        if (r && r.err) { V.toast(r.err === 'consent' ? '먼저 보호자 동의를 해 주세요' : r.err === 'denied' ? '연결이 끊겼어요. 다시 연결해 주세요' : '잠시 뒤에 다시 해 주세요'); return; }
+        if (r && r.err) { V.toast(r.err === 'consent' ? '먼저 보호자 동의를 해 주세요' : A.parErr(r.err)); return; }
         V.toast('보냈어요. 아이가 앱을 열면 반영돼요'); A.plView();
       }, function () { V.toast('잠시 뒤에 다시 해 주세요'); });
   }
