@@ -1,6 +1,6 @@
--- 부모 폰 명령 종류에 'goal'(이번 주 약속)과 'coin'(깜짝 선물 코인)을 더함. link.sql 다음에 실행하고, 그 뒤에 config.js의 parentGift를 true로.
+-- 부모 폰 명령 종류에 'goal'(이번 주 약속)과 'coin'(깜짝 선물 코인)을 더함. link.sql 다음에 실행하고, 그 뒤에 config.js의 parentCoin(코인 선물)이나 parentGift(약속)를 켠 웹을 배포.
 -- 종류 두 개를 더한 것 말고는 link.sql의 bb_cmd와 같음. 표와 자료는 바꾸지 않음.
--- 되돌리기: parentGift를 false로 한 뒤 link.sql의 bb_cmd만 다시 실행
+-- 되돌리기: parentCoin과 parentGift를 모두 false로 배포한 뒤 link.sql의 bb_cmd만 다시 실행
 create or replace function public.bb_cmd(p_code text, p_pkey text, p_id text, p_c jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare a text;

@@ -207,8 +207,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .stamp { background: #fff1c2; border-radius: 14px; padding: 10px 12px; margin: 8px 0; font-family: var(--font); color: #4a3200; }
 .stamp .msg { font-family: var(--body); margin-top: 4px; }
 .chips { display: flex; gap: 8px; margin-top: 8px; }
-.chipbtn { flex: 1; border: 3px solid var(--line); background: #fff; border-radius: 12px; padding: 9px 4px; font-family: var(--font); font-size: 16px; cursor: pointer; color: var(--ink); }
+.chipbtn { flex: 1; min-width: 0; border: 3px solid var(--line); background: #fff; border-radius: 12px; padding: 9px 4px; font-family: var(--font); font-size: 16px; cursor: pointer; color: var(--ink); }
 .chipbtn.on { border-color: var(--mint); background: #effff9; }
+@media (max-width: 359px) { .chips { display: grid; grid-template-columns: 1fr 1fr; } }
 
 /* 가족 연결 */
 .linkbtn { display: block; margin: 18px auto 0; background: none; border: 0; color: #fff; text-decoration: underline; font-size: 15px; opacity: .85; cursor: pointer; font-family: var(--body); padding: 10px; }

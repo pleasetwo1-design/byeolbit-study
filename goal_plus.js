@@ -69,7 +69,7 @@
     /* 부모가 먼저 보내는 선물 코인. 같은 명령은 한 번만 적용돼요(guardian.js의 l.done) */
     if (c.t === 'coin') {
       var n = +c.n; if (GIFT.indexOf(n) < 0) return;
-      S.s.pgift = { n: n, m: String(c.m || '').slice(0, 40) }; S.addCoins(n); S.save(); return;
+      S.s.pgift = [].concat(S.s.pgift || [], { n: n, m: String(c.m || '').slice(0, 40) }); S.addCoins(n); /* 아이가 열기 전에 여러 번 보내도 한마디가 모두 남게 모아 둠 */ S.save(); return;
     }
     if (c.t !== 'goal') return;
     if (c.clear) A.goalClear(); else A.goalSet(c.n, c.c, 'parent');
@@ -92,27 +92,39 @@
   /* 약속이 없어도 부모가 먼저 보내는 선물(앱 안 코인만) */
   function giftCard(r) {
     var n = A._gift || 100, w = (r.cmds || []).filter(function (x) { return x.c && x.c.t === 'coin'; });
-    return '<div class="card"><h3>🪙 코인 선물하기</h3><div class="hint">아이가 신청하지 않아도 코인을 선물할 수 있어요. 코인은 돈이 아니고 앱 안에서만 써요.</div>' +
+    return '<div class="card"><h3>🪙 코인 선물하기</h3><div class="hint">아이가 신청하지 않아도 코인을 선물할 수 있어요. 코인은 돈으로 사거나 팔 수 없어요. 상점과 부모님이 정한 선물에만 써요.</div>' +
       '<div class="chips" style="margin-top:8px">' + GIFT.map(function (c) { return '<button class="chipbtn ' + (c === n ? 'on' : '') + '" data-act="plgiftn:' + c + '">🪙 ' + c + '</button>'; }).join('') + '</div>' +
-      '<input id="plgm" class="field" maxlength="40" placeholder="한마디 (선택, 이름·학교·전화번호는 적지 마세요)"><button class="btn mint" data-act="plgift">코인 보내기</button>' +
-      (w.length ? '<div class="meta">🪙 ' + w.map(function (x) { return +x.c.n; }).join(', ') + ' 선물을 보냈어요 · 아이가 앱을 열면 받아요</div>' : '') + '</div>';
+      '<input id="plgm" class="field" style="margin-top:8px" maxlength="40" placeholder="한마디 (선택, 이름·학교·전화번호는 적지 마세요)"><button class="btn mint" data-act="plgift">코인 보내기</button>' +
+      (w.length ? '<div class="meta" style="margin-top:14px">🪙 ' + w.map(function (x) { return +x.c.n; }).join(', ') + ' 선물을 보냈어요 · 아이가 앱을 열면 받아요</div>' : '') + '</div>';
   }
   A.giftCele = function () {
-    var g = S.s.pgift; if (!g || document.querySelector('.modal')) return;
+    var g = [].concat(S.s.pgift || []), sum = 0; if (!g.length || document.querySelector('.modal')) return;
+    g.forEach(function (x) { sum += x.n; });
     S.s.pgift = null; S.save();
-    V.modal('<div class="gcele"><div class="gci">🎁</div><div class="gcn">부모님 선물이에요!</div>' + (g.m ? '<div class="gcm">“' + V.esc(g.m) + '”</div>' : '') + '<div class="gcc">🪙 +' + g.n + '</div><div style="height:12px"></div><button class="btn mint" data-close>고맙습니다!</button></div>');
+    V.modal('<div class="gcele"><div class="gci">🎁</div><div class="gcn">부모님 선물이에요!</div>' + '<div style="max-height:34vh;overflow-y:auto">' + g.map(function (x) { return x.m ? '<div class="gcm">“' + V.esc(x.m) + '”' + (g.length > 1 ? ' 🪙 ' + x.n : '') + '</div>' : ''; }).join('') + '</div><div class="gcc">🪙 +' + sum + '</div><div style="height:12px"></div><button class="btn mint" data-close>고맙습니다!</button></div>');
     if (window.Snd) Snd.sfx('win');
   };
+  /* 서버 답이 올 때까지 단추를 잠금. 답을 못 받아 다시 누르면 같은 번호로 보내서 선물이 두 번 가지 않음 */
+  var busy = false, last = null;
+  function lock(on) {
+    busy = on;
+    document.querySelectorAll('[data-act="plgift"],[data-act^="plgoal"]').forEach(function (b) { b.disabled = on; if (b.dataset.act === 'plgift') b.textContent = on ? '보내는 중…' : '코인 보내기'; });
+  }
   function send(c) {
+    if (busy) return;
     var CFG = window.SYNC_CFG || {}, par = null; try { par = JSON.parse(localStorage.getItem(PAR) || 'null'); } catch (e) {}
     if (!par || !CFG.url) return;
+    var key = par.code + JSON.stringify(c);
+    if (!last || last.key !== key) last = { key: key, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+    lock(true);
     fetch(CFG.url + '/rest/v1/rpc/bb_cmd', { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_code: par.code, p_pkey: par.key, p_id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p_c: c }) })
+      body: JSON.stringify({ p_code: par.code, p_pkey: par.key, p_id: last.id, p_c: c }) })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(function (r) {
+        last = null; lock(false);
         if (r && r.err) { V.toast(r.err === 'consent' ? '먼저 보호자 동의를 해 주세요' : A.parErr(r.err)); return; }
         V.toast('보냈어요. 아이가 앱을 열면 반영돼요'); A.plView();
-      }, function () { V.toast('잠시 뒤에 다시 해 주세요'); });
+      }, function () { lock(false); V.toast('잠시 뒤에 다시 해 주세요'); });
   }
   Object.assign(A.acts, {
     gsel: function (a) { var p = a.split(':'); A._gsel = A._gsel || { n: 30, c: 300 }; A._gsel[p[0]] = +p[1]; if (document.querySelector('#app [data-act^="pltab:"]')) A.acts.pltab('gift'); else A.parentView(); },
