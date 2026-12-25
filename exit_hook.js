@@ -8,7 +8,10 @@
   var ignore = 0, busy = false, queued = false;
   function topModal() { var ms = document.querySelectorAll('.modal'); return ms[ms.length - 1] || null; }
   function backBtn() { return document.querySelector('#app .top button[aria-label="뒤로"]'); }
-  function need() { return !!(topModal() || backBtn()); }
+  /* 12/25 사장님: 부모 화면에서 다른 칸(선물·칭찬, 설정…)을 보다가 뒤로를 누르면 꺼지지 않고 첫 칸(학습 활동)으로 가요 */
+  function parTab() { return document.querySelector('#app .pnav [data-act^="pltab"]') && (A.pltab || 'learn') !== 'learn'; }
+  function need() { return !!(topModal() || backBtn() || parTab()); }
+  function goBack() { var b = backBtn(); if (b) b.click(); else if (parTab()) A.acts.pltab('learn'); }
   function onIn() { return !!(history.state && history.state.bbIn); }
   window.ggIsRoot = function () { return !need(); };
   /* 글을 쓰던 칸(처음 값과 다르게 적은 칸)이 있으면 바로 닫지 않고 물어요 */
@@ -30,6 +33,8 @@
   function sync() {
     queued = false;
     if (busy || ignore) return;      /* 기록을 지우는 중이면 끝난 뒤(popstate) 다시 맞춰요. 두 번 지우면 앱 밖으로 나가요 */
+    /* 종료 파일(exit-guard.js)은 화면을 만질 때만 다시 확인해요. 부모 화면처럼 서버 답을 받은 뒤 바뀌는 화면은 여기서 알려 줘요 */
+    setTimeout(function () { if (!ignore) window.dispatchEvent(new Event('keydown')); }, 0);
     if (need()) { if (!onIn()) history.pushState({ bbIn: 1 }, ''); }
     else if (onIn()) { ignore = 1; history.back(); }   /* 화면의 '←'로 홈에 온 경우: 남은 기록 하나를 지워요 */
   }
@@ -43,14 +48,15 @@
       var m = topModal(), app = document.getElementById('app');
       if (m && !m.classList.contains('bbask') && dirty(m)) { history.pushState({ bbIn: 1 }, ''); askLeave(function () { m.click(); if (m.parentNode) m.parentNode.removeChild(m); }); }
       else if (m) { m.click(); if (m.parentNode) m.parentNode.removeChild(m); }
-      else if (dirty(app)) { history.pushState({ bbIn: 1 }, ''); askLeave(function () { var b = backBtn(); if (b) b.click(); }); }
-      else { var b = backBtn(); if (b) b.click(); }
+      else if (dirty(app)) { history.pushState({ bbIn: 1 }, ''); askLeave(function () { goBack(); [].forEach.call(app.querySelectorAll('.pbody input, .pbody textarea'), function (x) { x.value = x.defaultValue; }); }); }
+      else goBack();
     } catch (e) {}
     busy = false;
     later();
   });
   var orr = V.render;
   V.render = function () { var r = orr.apply(this, arguments); later(); return r; };
-  try { new MutationObserver(later).observe(document.body, { childList: true }); } catch (e) {}
+  /* 부모 화면은 V.render를 거치지 않고 #app을 바로 바꿔서 #app도 함께 봐요 */
+  try { var mo = new MutationObserver(later); mo.observe(document.body, { childList: true }); mo.observe(document.getElementById('app'), { childList: true }); } catch (e) {}
   later();
 })();
