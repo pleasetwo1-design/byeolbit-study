@@ -52,8 +52,8 @@
   function off() {
     return cur().then(function (sub) {
       if (!sub) return;
-      var e = sub.endpoint;
-      return sub.unsubscribe().then(function () { return rpc('bb_push_off', { p_end: e }).catch(function () {}); });
+      var e = sub.endpoint, k = (sub.toJSON().keys || {}).auth;
+      return sub.unsubscribe().then(function () { return rpc('bb_push_off', { p_end: e, p_auth: k }).catch(function () {}); });
     });
   }
   A.acts.pushoff = function () { off().then(function () { V.toast('알림을 껐어요'); A.pushCard(); }, function () { V.toast('알림을 끄지 못했어요'); }); };

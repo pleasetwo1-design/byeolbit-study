@@ -24,25 +24,30 @@ language sql security definer set search_path = public as $$
 -- 알림 켜기: 동의하고 연결된 부모 폰만. 한 집에 기기 5대까지.
 create or replace function public.bb_push_on(p_code text, p_pkey text, p_end text, p_p256 text, p_auth text) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare a text;
+declare a text; n int;
 begin
   a := bb_auth(p_code, p_pkey);
   if a <> 'ok' then return jsonb_build_object('err', a); end if;
   if not exists (select 1 from bb_fam where code = p_code and agreed_at is not null) then return jsonb_build_object('err', 'agree'); end if;
-  if coalesce(p_end, '') !~ '^https://' or length(p_end) > 1000 or coalesce(length(p_p256), 999) > 200 or coalesce(length(p_auth), 999) > 100 then return jsonb_build_object('err', 'bad'); end if;
+  -- 브라우저 회사의 알림 서버 주소만 받음
+  if coalesce(p_end, '') !~ '^https://(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*notify\.windows\.com)/' or length(p_end) > 1000 or coalesce(length(p_p256), 999) > 200 or coalesce(length(p_auth), 999) > 100 then return jsonb_build_object('err', 'bad'); end if;
   perform bb_plink_touch(p_code);
   perform bb_push_tidy();
+  -- 이미 있는 주소는 그 기기만 아는 값(p256dh, auth)이 같을 때만 이 집으로 옮김. 주소만 아는 남이 자기 집에 붙이지 못하게
   insert into bb_push(endpoint, code, pkey_hash, p256dh, auth) values (p_end, p_code, bb_hash(p_code, p_pkey), p_p256, p_auth)
-    on conflict (endpoint) do update set code = excluded.code, pkey_hash = excluded.pkey_hash, p256dh = excluded.p256dh, auth = excluded.auth, created_at = now();
+    on conflict (endpoint) do update set code = excluded.code, pkey_hash = excluded.pkey_hash, created_at = now()
+      where bb_push.p256dh = excluded.p256dh and bb_push.auth = excluded.auth;
+  get diagnostics n = row_count;
+  if n = 0 then return jsonb_build_object('err', 'bad'); end if;
   delete from bb_push where code = p_code and endpoint not in (select endpoint from bb_push where code = p_code order by created_at desc limit 5);
   return jsonb_build_object('err', null);
 end $$;
 
--- 알림 끄기: 그 기기의 알림 주소를 아는 쪽(그 기기)만 지울 수 있어요.
-create or replace function public.bb_push_off(p_end text) returns jsonb
+-- 알림 끄기: 알림 주소와 그 기기만 아는 값(auth)이 모두 맞아야 지워요.
+create or replace function public.bb_push_off(p_end text, p_auth text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 begin
-  delete from bb_push where endpoint = p_end;
+  delete from bb_push where endpoint = p_end and auth = p_auth;
   return jsonb_build_object('err', null);
 end $$;
 
@@ -100,11 +105,11 @@ language sql security definer set search_path = public, vault as $$
   select decrypted_secret from vault.decrypted_secrets where name = p_name and name like 'bb_%'
 $$;
 
-revoke all on function public.bb_push_on(text, text, text, text, text), public.bb_push_off(text),
+revoke all on function public.bb_push_on(text, text, text, text, text), public.bb_push_off(text, text),
   public.bb_done_claim(text, text), public.bb_push_done(text, boolean), public.bb_push_secret(text), public.bb_push_tidy(), public.bb_push_cut() from public, anon, authenticated;
-grant execute on function public.bb_push_on(text, text, text, text, text), public.bb_push_off(text) to anon, authenticated;
+grant execute on function public.bb_push_on(text, text, text, text, text), public.bb_push_off(text, text) to anon, authenticated;
 grant execute on function public.bb_done_claim(text, text), public.bb_push_done(text, boolean), public.bb_push_secret(text) to service_role;
 
 -- 비밀 값(이 파일에 넣지 않아요): vault에 bb_vapid_public, bb_vapid_private 를 저장. 예약 발송(pg_cron)은 쓰지 않아요.
 -- 매일 정리(위 내용을 확인한 뒤 마지막에 따로 켬): select cron.schedule('bb-push-tidy', '25 19 * * *', 'select public.bb_push_tidy()');
--- 되돌리기: donePush를 false로 하고, 매일 정리를 켰으면 select cron.unschedule('bb-push-tidy'); link.sql의 bb_cmds(text, text)를 다시 실행한 뒤 drop table public.bb_push cascade; drop trigger bb_push_cut_par on public.bb_par; drop trigger bb_push_cut_fam on public.bb_fam; drop function public.bb_push_cut(), public.bb_push_tidy(), public.bb_push_on(text,text,text,text,text), public.bb_push_off(text), public.bb_done_claim(text,text), public.bb_push_done(text,boolean), public.bb_push_secret(text); delete from public.bb_kv where k = 'done';
+-- 되돌리기: donePush를 false로 하고, 매일 정리를 켰으면 select cron.unschedule('bb-push-tidy'); link.sql의 bb_cmds(text, text)를 다시 실행한 뒤 drop table public.bb_push cascade; drop trigger bb_push_cut_par on public.bb_par; drop trigger bb_push_cut_fam on public.bb_fam; drop function public.bb_push_cut(), public.bb_push_tidy(), public.bb_push_on(text,text,text,text,text), public.bb_push_off(text, text), public.bb_done_claim(text,text), public.bb_push_done(text,boolean), public.bb_push_secret(text); delete from public.bb_kv where k = 'done';

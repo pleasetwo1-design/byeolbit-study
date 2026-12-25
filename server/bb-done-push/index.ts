@@ -20,14 +20,19 @@ Deno.serve(async (req) => {
   // 밤 9시(한국 시각)까지 전하지 못한 알림은 버려요
   const kst = new Date(Date.now() + 9 * 3600e3);
   const TTL = Math.max(0, Math.min(10800, 21 * 3600 - (kst.getUTCHours() * 3600 + kst.getUTCMinutes() * 60 + kst.getUTCSeconds())));
-  for (const s of (subs || []) as { endpoint: string; p256dh: string; auth: string }[]) {
+  // 한꺼번에 보내고 하나에 10초까지만 기다림. 답하지 않는 주소 하나 때문에 다른 부모 폰의 알림이 막히지 않게
+  await Promise.all(((subs || []) as { endpoint: string; p256dh: string; auth: string }[]).map(async (s) => {
+    let t: ReturnType<typeof setTimeout> | undefined;
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL });
+      await Promise.race([
+        webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL, timeout: 10000 }),
+        new Promise((_, no) => { t = setTimeout(() => no(new Error("timeout")), 10000); }),
+      ]);
       await db.rpc("bb_push_done", { p_end: s.endpoint, p_gone: false });
     } catch (e) {
       const c = (e as { statusCode?: number }).statusCode;
       if (c === 404 || c === 410) await db.rpc("bb_push_done", { p_end: s.endpoint, p_gone: true });
-    }
-  }
+    } finally { clearTimeout(t); }
+  }));
   return new Response("{}", { headers: cors });
 });
