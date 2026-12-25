@@ -2,13 +2,13 @@
    Art.wear에는 준비된 파일과 그림이 있는 자리([왼쪽, 위, 너비, 높이])를 적어요. 친구 그림은 '-head'와 '-body' 두 장이에요.
    옷이나 신발 파일이 없으면 art_body.js가 그린 그림을 통째로 써요. 모자는 파일이 없으면 코드 그림을 새 머리 위에 얹어요 */
 Art.wear = {
-  'cloth-cape-back': [139, 528, 323, 144],
-  'cloth-cape': [223, 458, 155, 35],
-  'cloth-dress': [191, 462, 219, 130],
-  'cloth-hanbok': [191, 462, 219, 130],
-  'cloth-hood': [191, 433, 219, 166],
-  'cloth-stripe': [191, 462, 219, 114],
-  'cloth-tee': [208, 461, 186, 141],
+  'cloth-cape-back': [125, 449, 350, 237],
+  'cloth-cape': [225, 444, 150, 62],
+  'cloth-dress': [185, 443, 230, 159],
+  'cloth-hanbok': [185, 443, 230, 170],
+  'cloth-hood': [185, 443, 230, 159],
+  'cloth-stripe': [185, 445, 230, 157],
+  'cloth-tee': [193, 445, 214, 157],
   'hat-beret': [125, 176, 318, 145],
   'hat-cap': [132, 176, 313, 158],
   'hat-cowboy': [105, 154, 390, 152],
@@ -25,12 +25,12 @@ Art.wear = {
   'hat-star': [151, 168, 299, 116],
   'hat-top': [146, 148, 312, 151],
   'hat-wizard': [129, 65, 343, 226],
-  'pants-cape': [226, 537, 151, 139],
-  'pants-dress': [208, 518, 183, 116],
-  'pants-hanbok': [196, 462, 207, 219],
-  'pants-hood': [220, 515, 167, 155],
-  'pants-stripe': [226, 521, 151, 147],
-  'pants-tee': [231, 526, 139, 94],
+  'pants-cape': [223, 549, 154, 118],
+  'pants-dress': [201, 549, 198, 95],
+  'pants-hanbok': [181, 463, 238, 223],
+  'pants-hood': [223, 549, 154, 118],
+  'pants-stripe': [223, 549, 154, 118],
+  'pants-tee': [219, 549, 162, 92],
   'pet-bear-body': [190, 442, 220, 247],
   'pet-bear-head': [120, 171, 363, 298],
   'pet-cat-body': [195, 457, 211, 242],
@@ -86,7 +86,6 @@ Art.wear = {
     if (!fs.length) return oi(id);
     /* 따로 두면 무엇인지 모르는 것은 토끼와 함께 보여 줘요 */
     if (id === 'face-stickers') fs.unshift('pet-rabbit-head');
-    if (id === 'cloth-cape') fs.splice(1, 0, 'pet-rabbit-body');
     var x0 = 600, y0 = 744, x1 = 0, y1 = 0;
     fs.forEach(function (f) { var b = Art.wear[f]; x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[0] + b[2]); y1 = Math.max(y1, b[1] + b[3]); });
     var v = [x0 * K - 2, y0 * K + DY - 2, (x1 - x0) * K + 4, (y1 - y0) * K + 4].map(function (n) { return Math.round(n * 10) / 10; }).join(' ');

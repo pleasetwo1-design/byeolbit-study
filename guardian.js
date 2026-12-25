@@ -128,10 +128,14 @@
         (on ? '착용 중' : own ? '내 것' : inc ? '🛒 담음' : '🪙 ' + it.price) + '</button>';
     }).join('');
     var tot = A.cart.reduce(function (a, id) { var it = S.item(id); return a + (it ? it.price : 0); }, 0);
-    var bar = A.cart.length ? '<div class="cartbar"><div class="cart-av" style="background:' + (S.item(pe.bg) && S.item(pe.bg).css || V.bgCss()) + '">' + Art.avatar(pe) + '</div><div class="cart-t">🛒 ' + A.cart.length + '개<br>🪙 ' + tot + '</div><button class="mini" data-act="cartclr">비우기</button><button class="btn" data-act="cartbuy">구매하기</button></div>' : '';
-    V.render(V.top('home', '상점') +
+    var bar = A.cart.length ? '<div class="cartbar"><div class="cart-t">🛒 ' + A.cart.length + '개<br>🪙 ' + tot + '</div><button class="mini" data-act="cartclr">비우기</button><button class="btn" data-act="cartbuy">구매하기</button></div>' : '';
+    /* 12/25 사장님: 캐릭터 창과 종류 단추는 그대로 두고 아이템 칸만 위아래로 움직여요. 다시 그려도 보던 자리를 지켜요 */
+    var ol = document.querySelector('.shopl'), keep = ol && A._shopTab === A.tab ? ol.scrollTop : 0;
+    A._shopTab = A.tab;
+    V.render('<div class="shopv">' + V.top('home', '상점') +
       '<div class="stage" style="background:' + (S.item(pe.bg) && S.item(pe.bg).css || V.bgCss()) + '"><div class="stage-av">' + Art.avatar(pe) + '</div><div class="nm">' + V.esc(S.s.name) + (A.cart.length ? ' · 미리보기' : '') + '</div></div>' +
-      '<div class="tabs">' + th + '</div>' + (A.tab === 'gift' ? items : '<div class="shop">' + items + '</div>') + bar, true);
+      '<div class="tabs">' + th + '</div><div class="shopl">' + (A.tab === 'gift' ? items : '<div class="shop">' + items + '</div>') + '</div>' + bar + '</div>', true);
+    document.querySelector('.shopl').scrollTop = keep;
     /* 뒤쪽 칸(얼굴·소품·배경)을 골라도 고른 이름이 화면에 보이게 */
     var tb = document.querySelector('.tabs'), ton = tb && tb.querySelector('.on');
     if (ton) tb.scrollLeft = ton.offsetLeft - tb.offsetLeft - (tb.clientWidth - ton.offsetWidth) / 2;
