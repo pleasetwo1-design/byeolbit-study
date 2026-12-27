@@ -367,3 +367,7 @@ body:has(.cartbar) .toast { bottom: 104px; }
 .parbar .mini { flex: none; min-height: 40px; }
 .m6.one { grid-template-columns: calc(50% - 5px); justify-content: center; }
 .parbar.one { justify-content: flex-end; padding: 0; background: none; }
+.spots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.spots .btn { margin: 0; }
+.spots small { display: block; font-size: 12px; opacity: .7; }
+.modal .intro-mon svg.ico { width: 72px; height: 72px; }
