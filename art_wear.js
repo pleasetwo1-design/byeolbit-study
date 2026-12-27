@@ -98,10 +98,12 @@ Art.wear = {
     return [[eq.side, eq.at1], [eq.side2, eq.at2], [eq.side3, eq.at3]].filter(function (w) { return w[0]; }).map(function (w) { return { id: w[0], at: w[1] || '' }; });
   };
   /* 고른 자리의 가운데와 크기 */
-  var SPOT = { left: [10, 90, 30], right: [110, 90, 30], head: [119, 8, 26], waist: [79, 94, 16], legs: [36, 111, 22] };
+  /* 왼손·오른손은 손끝(x 39·81)에 걸치게 크게, 왼손 것은 좌우를 뒤집어 손잡이가 손 쪽으로 가게 해요 */
+  var SPOT = { left: [30, 81, 40], right: [90, 81, 40], head: [103, 18, 28], waist: [79, 95, 20], legs: [36, 104, 34] };
   function placed(w) {
     var p = SPOT[w.at], s = p[2];
-    return Art.itemIcon(w.id).replace(/ data-w="\d+"/, '').replace(' class="ico"', '').replace('<svg ', '<svg x="' + (p[0] - s / 2) + '" y="' + (p[1] - s / 2) + '" width="' + s + '" height="' + s + '" ');
+    var svg = Art.itemIcon(w.id).replace(/ data-w="\d+"/, '').replace(' class="ico"', '').replace('<svg ', '<svg x="' + (p[0] - s / 2) + '" y="' + (p[1] - s / 2) + '" width="' + s + '" height="' + s + '" ');
+    return w.at === 'left' ? '<g transform="translate(' + p[0] * 2 + ' 0) scale(-1 1)">' + svg + '</g>' : svg;
   }
   Art.avatar = function (eq, cls) {
     eq = eq || S.s.eq;
