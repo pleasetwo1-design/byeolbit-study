@@ -47,7 +47,7 @@ Art.wear = {
   'pet-uni-head': [118, 75, 363, 394],
   'shoes-blue': [218, 634, 163, 69],
   'shoes-boots': [210, 611, 180, 97],
-  'shoes-flat': [224, 648, 152, 51],
+  'shoes-flat': [206, 650, 189, 56],
   'shoes-sneaker': [218, 634, 163, 69],
   'shoes-space': [208, 611, 184, 101]
 };
@@ -68,7 +68,7 @@ Art.wear = {
     return Art.hats[id] ? '<g transform="translate(-1.8 ' + (25 + up - (Art.hatSeat[id] || 30) * 1.03) + ') scale(1.03)">' + Art.hats[id] + '</g>' : '';
   }
   /* 신발은 발을 다 덮게 크기를 고르게 맞춰요. 값: 옆으로 늘리는 비율, 그림 바닥(px). 오리발은 원래 커서 그대로예요 */
-  var FIT = { 'shoes-blue': [1.16, 703], 'shoes-sneaker': [1.16, 703], 'shoes-flat': [1.24, 699], 'shoes-sandal': [1.17, 708], 'shoes-robot': [1.17, 703],
+  var FIT = { 'shoes-blue': [1.16, 703], 'shoes-sneaker': [1.16, 703], 'shoes-sandal': [1.17, 708], 'shoes-robot': [1.17, 703],
     'shoes-bolt': [1.18, 702], 'shoes-dino': [1.18, 701], 'shoes-fairy': [1.18, 701], 'shoes-pirate': [1.18, 702], 'shoes-skate': [1.18, 720], 'shoes-soccer': [1.18, 702],
     'shoes-boots': [1.05, 708], 'shoes-space': [1.02, 711] };
   function shoe(id) {
@@ -77,8 +77,14 @@ Art.wear = {
     var y = Math.round((f[1] * K + DY) * 10) / 10;
     return '<g transform="translate(60 ' + y + ') scale(' + f[0] + ' 1.05) translate(-60 ' + -y + ')">' + img(id) + '</g>';
   }
+  /* 목이 긴 신발은 바지를 신발 안에 넣어 신어요. 치마 모양 하의는 치마가 신발 위를 덮어요 */
+  var TALL = /^shoes-(boots|space|pirate|soccer|skate|bolt)$/, SKIRT = /^pants-(hanbok|dress|princess|fairy|jungle)$/;
+  function legs(eq) {
+    var s = eq.shoes ? shoe(eq.shoes) : '', p = eq.pants ? img(eq.pants) : '';
+    return eq.pants && TALL.test(eq.shoes) && !SKIRT.test(eq.pants) ? p + s : s + p;
+  }
   /* 몸이 옷과 신발 밖으로 비어져 나오지 않게 가려요. 신발을 신으면 발 아래쪽을(샌들과 구두는 발이 보이는 모양이라 조금만), 윗옷을 입으면 어깨 끝을 가려요 */
-  var CUT = { 'shoes-sandal': 690, 'shoes-flat': 678, 'shoes-flipper': 668 };
+  var CUT = { 'shoes-sandal': 690, 'shoes-flat': 668, 'shoes-flipper': 668 };
   var clipNo = 0;
   function body(pet, eq) {
     if (!eq.shoes && !eq.cloth) return img(pet + '-body');
@@ -86,6 +92,16 @@ Art.wear = {
     /* 윗부분은 가운데(x 228~372px)와 꼬리 쪽만 남겨요 */
     var d = eq.cloth ? 'M45.6 -30H' + (pet === 'pet-fox' ? 140 : 74.4) + 'V' + top + 'H45.6Z M-20 ' + top + 'H140V' + y1 + 'H-20Z M84 -30H140V' + top + 'H84Z' : 'M-20 -30H140V' + y1 + 'H-20Z';
     return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + ')">' + img(pet + '-body') + '</g>';
+  }
+  /* 소품은 3개까지 달아요. 첫 칸은 예전 그대로 eq.side, 둘째·셋째는 side2·side3, 자리는 at1~at3('' = 그 소품의 원래 자리) */
+  Art.worn = function (eq) {
+    return [[eq.side, eq.at1], [eq.side2, eq.at2], [eq.side3, eq.at3]].filter(function (w) { return w[0]; }).map(function (w) { return { id: w[0], at: w[1] || '' }; });
+  };
+  /* 고른 자리의 가운데와 크기 */
+  var SPOT = { left: [16, 88, 34], right: [104, 88, 34], head: [98, 16, 30], waist: [60, 92, 22], legs: [74, 108, 22] };
+  function placed(w) {
+    var p = SPOT[w.at], s = p[2];
+    return Art.itemIcon(w.id).replace(/ data-w="\d+"/, '').replace(' class="ico"', '').replace('<svg ', '<svg x="' + (p[0] - s / 2) + '" y="' + (p[1] - s / 2) + '" width="' + s + '" height="' + s + '" ');
   }
   Art.avatar = function (eq, cls) {
     eq = eq || S.s.eq;
@@ -95,10 +111,14 @@ Art.wear = {
     /* 얼굴 꾸미기와 소품은 눈 높이(y 72 → 51.6)에 맞춰 옮겨요 */
     var copy = Object.assign({}, eq);
     var up = LIFT[pet] || 0, on = function (s) { return s ? '<g transform="translate(3 ' + (up - 13.2) + ') scale(.95 .9)">' + s + '</g>' : ''; };
-    var ph = eq.side === 'side-phones', side = Art.sides[eq.side] || '';
+    var worn = Art.worn(eq), own = worn.filter(function (w) { return !SPOT[w.at]; }).map(function (w) { return w.id; });
+    var ph = own.indexOf('side-phones') >= 0;
+    var vec = function (id) { return Art.wear[id] || id === 'side-phones' ? '' : on(Art.sides[id] || ''); };
     return '<svg class="avatar-svg ' + (cls || '') + '"' + tag(function () { return oa(copy, cls); }) + ' viewBox="-14 -12 148 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="120" rx="30" ry="4.5" fill="#000" opacity=".18"/>' +
-      (ph ? '' : on(side)) + back(eq.side) + back(eq.pants) + back(eq.cloth) + body(pet, eq) + (eq.shoes ? shoe(eq.shoes) : '') + (eq.pants ? img(eq.pants) : '') + (eq.cloth ? img(eq.cloth) : '') + (Art.wear[eq.side] ? img(eq.side) : '') +
-      img(pet + '-head') + (Art.wear[eq.face] ? img(eq.face, up) : on(Art.faces[eq.face])) + hat(eq.hat, up) + (ph ? on(side) : '') + '</svg>';
+      own.map(vec).join('') + own.map(back).join('') + back(eq.pants) + back(eq.cloth) + body(pet, eq) + legs(eq) + (eq.cloth ? img(eq.cloth) : '') +
+      own.map(function (id) { return Art.wear[id] ? img(id) : ''; }).join('') +
+      img(pet + '-head') + (Art.wear[eq.face] ? img(eq.face, up) : on(Art.faces[eq.face])) + hat(eq.hat, up) + (ph ? on(Art.sides['side-phones']) : '') +
+      worn.filter(function (w) { return SPOT[w.at]; }).map(placed).join('') + '</svg>';
   };
   /* 상점 그림: 뒤쪽 그림까지 함께, 그림이 있는 자리만 꽉 차게 */
   Art.itemIcon = function (id) {
