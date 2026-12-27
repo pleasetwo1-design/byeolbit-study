@@ -67,6 +67,26 @@ Art.wear = {
     if (Art.wear[id]) return img(id, up);
     return Art.hats[id] ? '<g transform="translate(-1.8 ' + (25 + up - (Art.hatSeat[id] || 30) * 1.03) + ') scale(1.03)">' + Art.hats[id] + '</g>' : '';
   }
+  /* 신발은 발을 다 덮게 크기를 고르게 맞춰요. 값: 옆으로 늘리는 비율, 그림 바닥(px). 오리발은 원래 커서 그대로예요 */
+  var FIT = { 'shoes-blue': [1.16, 703], 'shoes-sneaker': [1.16, 703], 'shoes-flat': [1.24, 699], 'shoes-sandal': [1.17, 708], 'shoes-robot': [1.17, 703],
+    'shoes-bolt': [1.18, 702], 'shoes-dino': [1.18, 701], 'shoes-fairy': [1.18, 701], 'shoes-pirate': [1.18, 702], 'shoes-skate': [1.18, 720], 'shoes-soccer': [1.18, 702],
+    'shoes-boots': [1.05, 708], 'shoes-space': [1.02, 711] };
+  function shoe(id) {
+    var f = FIT[id];
+    if (!f) return img(id);
+    var y = Math.round((f[1] * K + DY) * 10) / 10;
+    return '<g transform="translate(60 ' + y + ') scale(' + f[0] + ' 1.05) translate(-60 ' + -y + ')">' + img(id) + '</g>';
+  }
+  /* 몸이 옷과 신발 밖으로 비어져 나오지 않게 가려요. 신발을 신으면 발 아래쪽을(샌들과 구두는 발이 보이는 모양이라 조금만), 윗옷을 입으면 어깨 끝을 가려요 */
+  var CUT = { 'shoes-sandal': 690, 'shoes-flat': 678, 'shoes-flipper': 668 };
+  var clipNo = 0;
+  function body(pet, eq) {
+    if (!eq.shoes && !eq.cloth) return img(pet + '-body');
+    var y1 = (eq.shoes ? CUT[eq.shoes] || 662 : 744) * K + DY, top = 480 * K + DY, id = 'bc' + (++clipNo);
+    /* 윗부분은 가운데(x 228~372px)와 꼬리 쪽만 남겨요 */
+    var d = eq.cloth ? 'M45.6 -30H' + (pet === 'pet-fox' ? 140 : 74.4) + 'V' + top + 'H45.6Z M-20 ' + top + 'H140V' + y1 + 'H-20Z M84 -30H140V' + top + 'H84Z' : 'M-20 -30H140V' + y1 + 'H-20Z';
+    return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + ')">' + img(pet + '-body') + '</g>';
+  }
   Art.avatar = function (eq, cls) {
     eq = eq || S.s.eq;
     var pet = eq.pet || 'pet-rabbit', wearing = [eq.shoes, eq.pants, eq.cloth].filter(Boolean);
@@ -77,7 +97,7 @@ Art.wear = {
     var up = LIFT[pet] || 0, on = function (s) { return s ? '<g transform="translate(3 ' + (up - 13.2) + ') scale(.95 .9)">' + s + '</g>' : ''; };
     var ph = eq.side === 'side-phones', side = Art.sides[eq.side] || '';
     return '<svg class="avatar-svg ' + (cls || '') + '"' + tag(function () { return oa(copy, cls); }) + ' viewBox="-14 -12 148 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="120" rx="30" ry="4.5" fill="#000" opacity=".18"/>' +
-      (ph ? '' : on(side)) + back(eq.side) + back(eq.pants) + back(eq.cloth) + img(pet + '-body') + (eq.shoes ? img(eq.shoes) : '') + (eq.pants ? img(eq.pants) : '') + (eq.cloth ? img(eq.cloth) : '') + (Art.wear[eq.side] ? img(eq.side) : '') +
+      (ph ? '' : on(side)) + back(eq.side) + back(eq.pants) + back(eq.cloth) + body(pet, eq) + (eq.shoes ? shoe(eq.shoes) : '') + (eq.pants ? img(eq.pants) : '') + (eq.cloth ? img(eq.cloth) : '') + (Art.wear[eq.side] ? img(eq.side) : '') +
       img(pet + '-head') + (Art.wear[eq.face] ? img(eq.face, up) : on(Art.faces[eq.face])) + hat(eq.hat, up) + (ph ? on(side) : '') + '</svg>';
   };
   /* 상점 그림: 뒤쪽 그림까지 함께, 그림이 있는 자리만 꽉 차게 */
