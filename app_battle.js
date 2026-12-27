@@ -48,7 +48,7 @@ A.question = function () {
     V.top('quit', st.boss ? '보스전!' : '싸우는 중') +
     '<div class="arena ' + (st.boss ? 'bossarena' : '') + '">' + Art.scene(st.id === 'review' ? 'reading' : st.world) +
     '<div class="arow"><span class="chip">' + V.esc(st.name) + ' ' + (B.i + 1) + '/' + B.n + '</span><span class="hearts" id="hearts">' + h + '</span></div>' +
-    '<div class="monbox"><div class="mon bob" id="mon">' + A.monHTML('idle') + '</div></div>' +
+    '<div class="monbox"><div class="monname">' + V.esc(st.mon[0]) + '</div><div class="mon bob" id="mon">' + A.monHTML('idle') + '</div></div>' +
     '<div class="hp"><div id="hpbar" style="width:' + (B.hp / B.n * 100) + '%"></div></div>' +
     '<div class="arow2"><div class="combo" id="combo">' + (B.combo >= 2 ? '🔥 ' + B.combo + '연속!' : '') + '</div>' + lv + '</div></div>' +
     (q.passage ? '<div class="passage">' + q.passage + '</div>' : '') +

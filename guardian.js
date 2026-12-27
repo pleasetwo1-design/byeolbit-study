@@ -229,7 +229,7 @@
   /* 레벨과 코인이 연결된 아이의 것으로 보이지 않게 맨 위에 알려요. 이미 아이 폰으로 쓰는 폰은 기록이 서버로 가므로 단추만 둬요(법무 12/24) */
   function parBar() {
     if (!linked() || same()) return;
-    document.getElementById('app').insertAdjacentHTML('afterbegin', (parOnly() ? '<div class="parbar"><span>눌러 보는 화면이에요.<br>아이 기록과는 따로예요.</span>' : '<div class="parbar one">') + '<button class="mini" data-act="plview">부모 화면</button></div>');
+    document.getElementById('app').insertAdjacentHTML('afterbegin', (parOnly() ? '<div class="parbar"><span>눌러 보는 화면이에요.<br>아이 기록에 포함되지 않아요.</span>' : '<div class="parbar one">') + '<button class="mini" data-act="plview">부모 화면</button></div>');
   }
   A.acts.kidgo = function () {
     os();
