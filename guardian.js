@@ -128,7 +128,7 @@
   function isWorn(e, id) { return Art.worn(e).some(function (w) { return w.id === id; }); }
   function pickSpot(it) {
     var now = Art.worn(prevEq());
-    V.modal('<div class="intro-mon" style="font-size:54px">' + Art.itemIcon(it.id) + '</div><h3>' + V.esc(it.name) + ' 어디에 달까요?</h3><div class="hint">소품은 3개까지 달 수 있어요</div><div class="spots">' +
+    V.modal('<div class="intro-mon acc-ico">' + Art.itemIcon(it.id) + '</div><h3>' + V.esc(it.name) + ' 어디에 달까요?</h3><div class="hint">소품은 3개까지 달 수 있어요</div><div class="spots">' +
       SPOTS.map(function (p) {
         var cur = p[0] && now.filter(function (w) { return w.at === p[0]; })[0];
         return '<button class="btn' + (cur ? ' ghost' : '') + '" data-act="acc:' + it.id + ':' + p[0] + '" data-close>' + p[1] + (cur ? '<small>' + V.esc(S.item(cur.id).name) + ' 대신</small>' : '') + '</button>';

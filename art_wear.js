@@ -98,7 +98,7 @@ Art.wear = {
     return [[eq.side, eq.at1], [eq.side2, eq.at2], [eq.side3, eq.at3]].filter(function (w) { return w[0]; }).map(function (w) { return { id: w[0], at: w[1] || '' }; });
   };
   /* 고른 자리의 가운데와 크기 */
-  var SPOT = { left: [16, 88, 34], right: [104, 88, 34], head: [98, 16, 30], waist: [60, 92, 22], legs: [74, 108, 22] };
+  var SPOT = { left: [10, 90, 30], right: [110, 90, 30], head: [119, 8, 26], waist: [79, 94, 16], legs: [36, 111, 22] };
   function placed(w) {
     var p = SPOT[w.at], s = p[2];
     return Art.itemIcon(w.id).replace(/ data-w="\d+"/, '').replace(' class="ico"', '').replace('<svg ', '<svg x="' + (p[0] - s / 2) + '" y="' + (p[1] - s / 2) + '" width="' + s + '" height="' + s + '" ');
