@@ -93,13 +93,23 @@ Art.wear = {
     var d = eq.cloth ? 'M45.6 -30H' + (pet === 'pet-fox' ? 140 : 74.4) + 'V' + top + 'H45.6Z M-20 ' + top + 'H140V' + y1 + 'H-20Z M84 -30H140V' + top + 'H84Z' : 'M-20 -30H140V' + y1 + 'H-20Z';
     return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + ')">' + img(pet + '-body') + '</g>';
   }
-  /* 소품은 3개까지 달아요. 첫 칸은 예전 그대로 eq.side, 둘째·셋째는 side2·side3, 자리는 at1~at3('' = 그 소품의 원래 자리) */
+  /* 소품은 4개까지 달아요. 첫 칸은 예전 그대로 eq.side, 둘째부터 side2~side4, 자리는 at1~at4 */
+  /* 몸에 입는 것은 자리를 고르지 않고 제자리에 달아요 */
+  Art.onBody = { 'side-phones': 1, 'side-sparkles': 1, 'side-bowtie': 1, 'side-scarf': 1, 'side-necklace': 1, 'side-pack': 1, 'side-wings': 1, 'side-angel': 1, 'side-tube': 1, 'side-duck': 1 };
+  /* 그림이 몸 뒤에 그려져 머리에 가려지는 것(마이크·요술봉·로켓 등)은 제자리가 없어요 */
+  Art.hides = function (id) { return !Art.onBody[id] && !Art.wear[id]; };
+  var AUTO = ['right', 'left', 'head', 'legs', 'waist'];
   Art.worn = function (eq) {
-    return [[eq.side, eq.at1], [eq.side2, eq.at2], [eq.side3, eq.at3]].filter(function (w) { return w[0]; }).map(function (w) { return { id: w[0], at: w[1] || '' }; });
+    var l = [[eq.side, eq.at1], [eq.side2, eq.at2], [eq.side3, eq.at3], [eq.side4, eq.at4]].filter(function (w) { return w[0]; }).map(function (w) { return { id: w[0], at: w[1] || '' }; });
+    /* 자리 없이 저장된 가려지는 소품은 빈자리에 보여 줘요 */
+    var used = {};
+    l.forEach(function (w) { if (w.at) used[w.at] = 1; });
+    l.forEach(function (w) { if (!w.at && Art.hides(w.id)) { w.at = AUTO.filter(function (a) { return !used[a]; })[0]; used[w.at] = 1; } });
+    return l;
   };
   /* 고른 자리의 가운데와 크기 */
   /* 왼손·오른손은 손끝(x 39·81)에 걸치게 크게, 왼손 것은 좌우를 뒤집어 손잡이가 손 쪽으로 가게 해요 */
-  var SPOT = { left: [30, 81, 40], right: [90, 81, 40], head: [103, 18, 28], waist: [79, 95, 20], legs: [36, 104, 34] };
+  var SPOT = { left: [30, 81, 40], right: [90, 81, 40], head: [102, 20, 34], waist: [79, 95, 20], legs: [36, 104, 34] };
   function placed(w) {
     var p = SPOT[w.at], s = p[2];
     var svg = Art.itemIcon(w.id).replace(/ data-w="\d+"/, '').replace(' class="ico"', '').replace('<svg ', '<svg x="' + (p[0] - s / 2) + '" y="' + (p[1] - s / 2) + '" width="' + s + '" height="' + s + '" ');

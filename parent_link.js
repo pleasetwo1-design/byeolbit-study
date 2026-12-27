@@ -229,7 +229,7 @@
       return '<div class="li">' + V.esc(t.t) + (t.r + t.w < MIN ? ' <span class="hint">아직 적게 풀었어요</span>' : ' ' + Math.round(t.r / (t.r + t.w) * 100) + '%') + (c ? '<div class="meta" style="line-height:1.5">🔎 ' + V.esc(c[0]) + '<br>💡 ' + V.esc(c[1]) + '</div>' : '') + '</div>';
     }).join('') || '<div class="hint">약한 단원이 아직 없어요.</div>';
     var quick = ['🌟 오늘도 잘했어!', '👏 끝까지 해냈구나', '💪 어려운 단원도 도전해 보자', '🎉 정말 자랑스러워'];
-    var sent = (r.praises || []).map(function (p) { return '<div class="li">' + V.esc(p.v && p.v.t || '') + ' <span class="hint">' + ago(p.ts) + '</span></div>'; }).join('') || '<div class="hint">아직 보낸 메시지가 없어요.</div>';
+    var sent = (r.praises || []).slice(0, 5).map(function (p) { return '<div class="li">' + V.esc(p.v && p.v.t || '') + ' <span class="hint">' + ago(p.ts) + '</span></div>'; }).join('') || '<div class="hint">아직 보낸 메시지가 없어요.</div>';
     shell(
       '<div class="card"><h3>📚 ' + V.esc(sm.nick || '아이') + '의 별빛공부</h3>' +
       '<div class="li">푼 문제 ' + tot + '개 · 연속 출석 ' + (sm.streak || 0) + '일 · 레벨 ' + (sm.level || 1) + '</div>' +
@@ -240,7 +240,7 @@
       '<div class="card"><h3>💌 칭찬 메시지 보내기</h3>' +
       quick.map(function (q, i) { return '<button class="btn mint" style="margin-bottom:8px" data-act="plsend:' + i + '">' + q + '</button>'; }).join('') +
       '<input id="plm" class="field" placeholder="직접 쓰기 (최대 100자)" maxlength="100"><button class="btn alt" data-act="plsend:x">보내기</button></div>' +
-      '<div class="card list"><h3>보낸 메시지</h3>' + sent + '</div>' +
+      '<div class="card list"><h3>보낸 메시지 (최근 5개)</h3>' + sent + '</div>' +
       '<div class="card"><button class="btn ghost" data-act="plview">새로고침</button><div style="height:8px"></div><button class="btn ghost" data-act="plout">이 폰에서 연결 해제</button></div>'
     );
     A._plQuick = quick;

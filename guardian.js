@@ -116,20 +116,20 @@
     A.cart.forEach(function (id) { var it = S.item(id); if (!it) return; if (it.type === 'side') wear(e, id, A.cartAt[id]); else e[it.type] = id; });
     return e;
   }
-  /* 소품 3개까지. 자리를 고른 소품은 한 자리에 하나씩이에요 */
+  /* 소품 4개까지. 자리를 고른 소품은 한 자리에 하나씩이에요 */
   var SPOTS = [['left', '왼쪽'], ['right', '오른쪽'], ['head', '머리'], ['waist', '허리'], ['legs', '다리'], ['', '딱 맞는 자리']];
   A.cartAt = A.cartAt || {};
-  function setWorn(e, list) { [0, 1, 2].forEach(function (i) { var w = list[i]; e[['side', 'side2', 'side3'][i]] = w ? w.id : ''; e['at' + (i + 1)] = w ? w.at : ''; }); }
+  function setWorn(e, list) { [0, 1, 2, 3].forEach(function (i) { var w = list[i]; e[['side', 'side2', 'side3', 'side4'][i]] = w ? w.id : ''; e['at' + (i + 1)] = w ? w.at : ''; }); }
   function wear(e, id, at) {
     var l = Art.worn(e).filter(function (w) { return w.id !== id && !(at && w.at === at); });
-    l.push({ id: id, at: at || '' }); setWorn(e, l.slice(-3));
+    l.push({ id: id, at: at || '' }); setWorn(e, l.slice(-4));
   }
   function unwear(e, id) { setWorn(e, Art.worn(e).filter(function (w) { return w.id !== id; })); }
   function isWorn(e, id) { return Art.worn(e).some(function (w) { return w.id === id; }); }
   function pickSpot(it) {
     var now = Art.worn(prevEq());
-    V.modal('<div class="intro-mon acc-ico">' + Art.itemIcon(it.id) + '</div><h3>' + V.esc(it.name) + ' 어디에 달까요?</h3><div class="hint">소품은 3개까지 달 수 있어요</div><div class="spots">' +
-      SPOTS.map(function (p) {
+    V.modal('<div class="intro-mon acc-ico">' + Art.itemIcon(it.id) + '</div><h3>' + V.esc(it.name) + ' 어디에 달까요?</h3><div class="hint">소품은 4개까지 달 수 있어요</div><div class="spots">' +
+      SPOTS.filter(function (p) { return p[0] || !Art.hides(it.id); }).map(function (p) {
         var cur = p[0] && now.filter(function (w) { return w.at === p[0]; })[0];
         return '<button class="btn' + (cur ? ' ghost' : '') + '" data-act="acc:' + it.id + ':' + p[0] + '" data-close>' + p[1] + (cur ? '<small>' + V.esc(S.item(cur.id).name) + ' 대신</small>' : '') + '</button>';
       }).join('') + '</div><button class="btn ghost" data-close>취소</button>');
@@ -137,7 +137,7 @@
   A.acts.acc = function (arg) {
     var id = arg.split(':')[0], at = arg.split(':')[1] || '';
     var pe = prevEq();
-    if (Art.worn(pe).length >= 3 && !Art.worn(pe).some(function (w) { return at && w.at === at; })) { V.toast('소품은 3개까지예요. 달고 있는 것을 하나 눌러서 빼 주세요'); return; }
+    if (Art.worn(pe).length >= 4 && !Art.worn(pe).some(function (w) { return at && w.at === at; })) { V.toast('소품은 4개까지예요. 달고 있는 것을 하나 눌러서 빼 주세요'); return; }
     if (S.s.owned.indexOf(id) >= 0) { wear(S.s.eq, id, at); S.save(); }
     else {
       A.cart = A.cart.filter(function (x) { return !(at && S.item(x) && S.item(x).type === 'side' && A.cartAt[x] === at); });
@@ -174,6 +174,7 @@
     if (it.type === 'side') {
       if (A.cart.indexOf(id) >= 0) { A.cart.splice(A.cart.indexOf(id), 1); A.shop(); }
       else if (isWorn(S.s.eq, id)) { unwear(S.s.eq, id); S.save(); A.shop(); }
+      else if (Art.onBody[id]) A.acts.acc(id);
       else pickSpot(it);
       return;
     }

@@ -80,11 +80,12 @@
     opt.apply(this, arguments);
     var r = A._plR, body = document.querySelector('#app .pbody');
     if (!r || !body || (A.pltab || 'learn') !== 'gift' || !r.consent || !(window.APP_CFG && (APP_CFG.parentCoin || APP_CFG.parentGift))) return;
-    var q = r.sum && r.sum.v && r.sum.v.req; if (!q) return;
+    /* 코인 선물은 아이 기록이 아직 안 와도 보낼 수 있어요. 약속은 진행 상황이 있어야 보여요 */
+    var q = r.sum && r.sum.v && r.sum.v.req;
     var w = (r.cmds || []).filter(function (x) { return x.c && x.c.t === 'goal'; }).pop();
     var wait = w ? (w.c.clear ? '약속 지우기를 보냈어요' : '약속(정답 ' + w.c.n + '개 → 🪙' + w.c.c + ')를 보냈어요') + ' · 아이가 앱을 열면 반영돼요' : '';
-    var g = q.goal && q.goal.wk === S.weekKey() ? q.goal : null;
-    if (APP_CFG.parentGift) body.insertAdjacentHTML('afterbegin', card(g, g ? g.p : 0, 'plgoal:set', 'plgoal:clear', wait));
+    var g = q && q.goal && q.goal.wk === S.weekKey() ? q.goal : null;
+    if (APP_CFG.parentGift && q) body.insertAdjacentHTML('afterbegin', card(g, g ? g.p : 0, 'plgoal:set', 'plgoal:clear', wait));
     body.insertAdjacentHTML('afterbegin', giftCard(r));
     var seen = false; try { seen = !!localStorage.getItem('bb_goal_note'); } catch (e) {}
     if (!seen) body.insertAdjacentHTML('afterbegin', '<div class="card" id="gnote"><div class="hint" style="line-height:1.6">📢 ' + (APP_CFG.parentGift ? '\'이번 주 약속\'과 \'코인 선물\'이 생겨서, 약속의 숫자(정답 개수·보상 코인·진행 개수)와 선물 코인·한마디도' : '\'코인 선물\'이 생겨서, 선물 코인과 한마디도') + ' 다른 처리 내용과 함께 서버에 저장돼요. 지우는 규칙은 같아요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div><div style="height:8px"></div><button class="btn ghost" data-act="gnoteok">확인했어요</button></div>');
