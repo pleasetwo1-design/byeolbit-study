@@ -373,3 +373,5 @@ body:has(.cartbar) .toast { bottom: 104px; }
 .spots small { display: block; font-size: 12px; opacity: .7; }
 .modal .intro-mon.acc-ico { height: auto; } .modal .acc-ico svg.ico { width: 72px; height: 72px; }
 .hearts { white-space: nowrap; flex: none; }
+.arow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.arow .chip { min-width: 0; white-space: normal; }
