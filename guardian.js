@@ -445,6 +445,7 @@
       '<div class="hint" style="line-height:1.6;margin:8px 0">처리하면 바로 지워지고, 처리하지 않은 것은 30일 뒤 자동으로 지워져요. 이 폰에서 연결을 해제하면 바로 지워져요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>' +
       '<button class="btn mint" data-act="plconsent">동의하고 쓰기</button></div>';
   }
+  A.consentCard = consentCard;
   A.acts.plconsent = function () {
     var par = getPar(); if (!par) return;
     rpc('bb_consent', { p_code: par.code, p_pkey: par.key }).then(function (r) {

@@ -212,11 +212,20 @@
     if (document.hidden) { document.addEventListener('visibilitychange', again, { once: true }); return; }
     A.plView(true);
   }
+  /* 아이 기록이 오기 전 안내 화면. 5초마다 살피지만 바뀐 것이 없으면 다시 그리지 않아 쓰던 한마디와 자판이 그대로 있어요 */
+  var waitT = 0, waitH = '';
+  function drawWait(r) {
+    var h = A.waitHtml() + (A.waitExtra ? A.waitExtra(r) : '');
+    if (h === waitH && document.getElementById('plwait')) return;
+    var old = document.getElementById('plgm'), m = old ? old.value : '';
+    shell(h); waitH = h;
+    var i = document.getElementById('plgm'); if (i) i.value = m;
+  }
   function render(r) {
     A._plR = r;
     var sm = r.sum && r.sum.v, wCause = A.wkCause || {};
     /* 방금 연결했을 때: 아이 폰이 기록을 보내면 바로 보이게 잠시 살펴봐요 */
-    if (!sm) { shell(A.waitHtml()); if (++waits < 60) setTimeout(again, 5000); return; }
+    if (!sm) { drawWait(r); clearTimeout(waitT); if (++waits < 60) waitT = setTimeout(again, 5000); return; }
     waits = 0;
     var SN = A.subName, tot = sm.tot.r + sm.tot.w;
     var bars = ['math', 'korean', 'english', 'know', 'reading'].filter(function (k) { return sm.subs && sm.subs[k]; }).map(function (k) {

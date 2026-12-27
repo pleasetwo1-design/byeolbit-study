@@ -87,8 +87,17 @@
     var g = q && q.goal && q.goal.wk === S.weekKey() ? q.goal : null;
     if (APP_CFG.parentGift && q) body.insertAdjacentHTML('afterbegin', card(g, g ? g.p : 0, 'plgoal:set', 'plgoal:clear', wait));
     body.insertAdjacentHTML('afterbegin', giftCard(r));
+    var note = noteCard(); if (note) body.insertAdjacentHTML('afterbegin', note);
+  };
+  function noteCard() {
     var seen = false; try { seen = !!localStorage.getItem('bb_goal_note'); } catch (e) {}
-    if (!seen) body.insertAdjacentHTML('afterbegin', '<div class="card" id="gnote"><div class="hint" style="line-height:1.6">📢 ' + (APP_CFG.parentGift ? '\'이번 주 약속\'과 \'코인 선물\'이 생겨서, 약속의 숫자(정답 개수·보상 코인·진행 개수)와 선물 코인·한마디도' : '\'코인 선물\'이 생겨서, 선물 코인과 한마디도') + ' 다른 처리 내용과 함께 서버에 저장돼요. 지우는 규칙은 같아요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div><div style="height:8px"></div><button class="btn ghost" data-act="gnoteok">확인했어요</button></div>');
+    return seen ? '' : '<div class="card" id="gnote"><div class="hint" style="line-height:1.6">📢 ' + (APP_CFG.parentGift ? '\'이번 주 약속\'과 \'코인 선물\'이 생겨서, 약속의 숫자(정답 개수·보상 코인·진행 개수)와 선물 코인·한마디도' : '\'코인 선물\'이 생겨서, 선물 코인과 한마디도') + ' 다른 처리 내용과 함께 서버에 저장돼요. 지우는 규칙은 같아요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div><div style="height:8px"></div><button class="btn ghost" data-act="gnoteok">확인했어요</button></div>';
+  }
+  /* 방금 연결해 아이 기록이 아직 없는 화면에서도 코인을 보낼 수 있게. 보호자 동의를 해야 하는 것은 같아요 */
+  A.waitExtra = function (r) {
+    if (!(window.APP_CFG && APP_CFG.parentCoin)) return '';
+    if (!r.consent) return A.consentCard ? A.consentCard() : '';
+    return noteCard() + giftCard(r);
   };
   /* 약속이 없어도 부모가 먼저 보내는 선물(앱 안 코인만) */
   function giftCard(r) {
@@ -96,7 +105,7 @@
     return '<div class="card"><h3>🪙 코인 선물하기</h3><div class="hint">아이가 신청하지 않아도 코인을 선물할 수 있어요. 코인은 돈으로 사거나 팔 수 없어요. 상점과 부모님이 정한 선물에만 써요.</div>' +
       '<div class="chips" style="margin-top:8px">' + GIFT.map(function (c) { return '<button class="chipbtn ' + (c === n ? 'on' : '') + '" data-act="plgiftn:' + c + '">🪙 ' + c + '</button>'; }).join('') + '</div>' +
       '<input id="plgm" class="field" style="margin-top:8px" maxlength="40" placeholder="한마디 (선택, 이름·학교·전화번호는 적지 마세요)"><button class="btn mint" data-act="plgift">코인 보내기</button>' +
-      (w.length ? '<div class="meta" style="margin-top:14px">🪙 ' + w.map(function (x) { return +x.c.n; }).join(', ') + ' 선물을 보냈어요 · 아이가 앱을 열면 받아요</div>' : '') + '</div>';
+      (w.length ? '<div class="meta" style="margin-top:14px">🪙 ' + w.map(function (x) { return +x.c.n; }).join(', ') + ' 선물을 보냈어요 · 아이가 앱을 열면 받아요. 30일 안에 열어야 해요.</div>' : '') + '</div>';
   }
   A.giftCele = function () {
     var g = [].concat(S.s.pgift || []), sum = 0; if (!g.length || document.querySelector('.modal')) return;
@@ -131,7 +140,7 @@
   Object.assign(A.acts, {
     gsel: function (a) { var p = a.split(':'); A._gsel = A._gsel || { n: 30, c: 300 }; A._gsel[p[0]] = +p[1]; if (document.querySelector('#app [data-act^="pltab:"]')) A.acts.pltab('gift'); else A.parentView(); },
     gset: function () { var s = A._gsel || { n: 30, c: 300 }; A.goalSet(s.n, s.c, 'kid'); V.toast('이번 주 약속을 정했어요'); A.parentView(); },
-    plgiftn: function (n) { var m = (document.getElementById('plgm') || {}).value || ''; A._gift = +n; A.acts.pltab('gift'); var i = document.getElementById('plgm'); if (i) i.value = m; },
+    plgiftn: function (n) { var m = (document.getElementById('plgm') || {}).value || ''; A._gift = +n; if (!document.querySelector('#app .pnav')) { document.querySelectorAll('[data-act^="plgiftn:"]').forEach(function (b) { b.classList.toggle('on', b.dataset.act === 'plgiftn:' + n); }); return; } A.acts.pltab('gift'); var i = document.getElementById('plgm'); if (i) i.value = m; },
     plgift: function () { var m = ((document.getElementById('plgm') || {}).value || '').trim().slice(0, 40); send(m ? { t: 'coin', n: A._gift || 100, m: m } : { t: 'coin', n: A._gift || 100 }); },
     gnoteok: function () { try { localStorage.setItem('bb_goal_note', '1'); } catch (e) {} var n = document.getElementById('gnote'); if (n) n.remove(); },
     gclr: function () { A.goalClear(); V.toast('약속을 지웠어요'); A.parentView(); },
