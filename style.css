@@ -375,3 +375,4 @@ body:has(.cartbar) .toast { bottom: 104px; }
 .hearts { white-space: nowrap; flex: none; }
 .arow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .arow .chip { min-width: 0; white-space: normal; }
+.fb .lvnote { font-size: 14px; margin-top: 4px; font-family: var(--font); }

@@ -93,15 +93,17 @@ A.pick = function (i) {
     if (B.mode === 'review') S.reviewWrong(q); else S.addWrong(q);
   }
   /* 난이도 자동 조절: 보스전에서는 문제가 나온 단원 기준으로 반영해요 */
+  var note = ''; /* 난이도 알림은 보기를 가리지 않게 정답 설명 칸 안에 적어요 */
   if (B.mode === 'stage') {
     var sid = q.fromStage || st.id, ch = S.adapt(sid, ok);
     if (ch !== 0 && W.world(W.find(sid).world).adaptive) {
-      setTimeout(function () { V.toast(ch > 0 ? '👍 잘하고 있어요! 다음부터 난이도가 올라가요' : '💪 천천히 해요. 다음부터 조금 쉬워져요', 2600); if (ch > 0) V.beep('level'); }, 700);
+      note = '<div class="lvnote">' + (ch > 0 ? '👍 잘하고 있어요! 다음부터 난이도가 올라가요' : '💪 천천히 해요. 다음부터 조금 쉬워져요') + '</div>';
+      if (ch > 0) setTimeout(function () { V.beep('level'); }, 700);
     }
   }
   var last = (B.i >= B.n - 1) || B.hearts <= 0;
   document.getElementById('after').innerHTML =
-    '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '<b>정답!</b>' + msg : '<b>아쉬워요. 정답은 “' + q.choices[q.ans] + '”</b>' + (q.why && q.why[q.choices[+i]] ? '<div class="why">내가 고른 “' + q.choices[+i] + '”: ' + q.why[q.choices[+i]] + '</div>' : '')) + '<div class="expl">' + q.exp + '</div></div>' +
+    '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '<b>정답!</b>' + msg : '<b>아쉬워요. 정답은 “' + q.choices[q.ans] + '”</b>' + (q.why && q.why[q.choices[+i]] ? '<div class="why">내가 고른 “' + q.choices[+i] + '”: ' + q.why[q.choices[+i]] + '</div>' : '')) + '<div class="expl">' + q.exp + '</div>' + note + '</div>' +
     (q.say && q.sayAfter ? '<div style="margin-bottom:10px"><button class="btn ghost" data-act="say">🔊 발음 듣기</button></div>' : '') +
     '<button class="btn mint" data-act="next">' + (last ? '결과 보기' : '다음 문제') + '</button>';
   var after = document.getElementById('after');
