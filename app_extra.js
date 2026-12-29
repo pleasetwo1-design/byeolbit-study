@@ -165,6 +165,14 @@ A.reset = function () {
   if (S.s.link) el.insertAdjacentHTML('afterend', '<p class="hint" style="margin-top:8px">이 버튼은 이 폰의 기록만 지워요. 부모 폰으로 보낸 기록은 먼저 설정의 \'부모님 연결 관리\'에서 \'연결 끊고 서버 기록 지우기\'를 눌러 지워 주세요.</p>');
 };
 
+/* PC: 입력 칸에서 Enter를 누르면 그 칸의 단추를 눌러요. 칸마다 짝을 정해 두어 다른 단추가 눌리지 않게 해요 */
+var ENTER = { nm: '[data-act="introgo"]', plm: '[data-act="plsend:x"]', plc: '[data-act="plgo"]', np1: '#npgo', np2: '#npgo' };
+document.addEventListener('keydown', function (ev) {
+  if (ev.key !== 'Enter' || ev.isComposing || ev.repeat) return;
+  var b = ENTER[ev.target.id] && document.querySelector(ENTER[ev.target.id]);
+  if (b) { ev.preventDefault(); b.click(); }
+});
+
 /* ---------- 버튼 처리와 시작 ---------- */
 A.acts = {
   grade: function (g) { var f = document.getElementById('nm'); if (f && f.value.trim()) S.s.name = f.value.trim(); S.s.grade = +g; W.useGrade(+g); S.save(); A.intro(); },

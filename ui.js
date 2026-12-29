@@ -116,4 +116,11 @@ V.pin = function (title, done) {
   });
   draw();
   document.body.appendChild(m);
+  /* PC: 키보드 숫자·지우기·Esc로도 누를 수 있게 */
+  document.addEventListener('keydown', function kd(ev) {
+    if (!m.parentNode) { document.removeEventListener('keydown', kd); return; }
+    var k = ev.key === 'Backspace' ? '←' : ev.key === 'Escape' ? '취소' : /^[0-9]$/.test(ev.key) ? ev.key : '';
+    var b = k && m.querySelector('button[data-k="' + k + '"]');
+    if (b) { ev.preventDefault(); b.click(); }
+  });
 };

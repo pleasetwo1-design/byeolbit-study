@@ -376,3 +376,9 @@ body:has(.cartbar) .toast { bottom: 104px; }
 .arow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .arow .chip { min-width: 0; white-space: normal; }
 .fb .lvnote { font-size: 14px; margin-top: 4px; font-family: var(--font); }
+/* 12/29 점검: 낱말 중간에서 줄이 바뀌지 않게, 좁은 폰에서 윗줄이 넘치지 않게 */
+body { word-break: keep-all; overflow-wrap: break-word; }
+.top .grow { min-width: 0; }
+.top .grow .chip:only-child { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; box-sizing: border-box; }
+.card > .li + [data-act="plview"] { margin-top: 12px; }
+@media (max-width: 359px) { .top { gap: 6px; } .top .chip { padding: 6px 9px; font-size: 15px; } }

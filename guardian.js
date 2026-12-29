@@ -167,6 +167,8 @@
     document.querySelector('.shopl').scrollTop = keep;
     /* 뒤쪽 칸(얼굴·소품·배경)을 골라도 고른 이름이 화면에 보이게 */
     var tb = document.querySelector('.tabs'), ton = tb && tb.querySelector('.on');
+    /* PC: 옆으로 밀 수 없으니 마우스 바퀴로 종류 단추 줄을 움직여요 */
+    if (tb) tb.addEventListener('wheel', function (ev) { if (ev.deltaY && tb.scrollWidth > tb.clientWidth) { tb.scrollLeft += ev.deltaY; ev.preventDefault(); } }, { passive: false });
     if (ton) tb.scrollLeft = ton.offsetLeft - tb.offsetLeft - (tb.clientWidth - ton.offsetWidth) / 2;
   };
   A.buy = function (id) {
