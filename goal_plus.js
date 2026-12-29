@@ -102,7 +102,7 @@
   /* 약속이 없어도 부모가 먼저 보내는 선물(앱 안 코인만) */
   function giftCard(r) {
     var n = A._gift || 100, w = (r.cmds || []).filter(function (x) { return x.c && x.c.t === 'coin'; });
-    return '<div class="card"><h3>🪙 코인 선물하기</h3><div class="hint">아이가 신청하지 않아도 코인을 선물할 수 있어요. 코인은 돈으로 사거나 팔 수 없어요. 상점과 부모님이 정한 선물에만 써요.</div>' +
+    return '<div class="card"><h3>🪙 코인 선물하기</h3><div class="hint">아이가 신청하지 않아도 코인을 선물할 수 있어요. 코인은 상점에서 꾸미기를 살 때와 부모님이 정한 선물에 써요. 회사가 돈으로 바꿔 주지는 않아요.</div>' +
       '<div class="chips" style="margin-top:8px">' + GIFT.map(function (c) { return '<button class="chipbtn ' + (c === n ? 'on' : '') + '" data-act="plgiftn:' + c + '">🪙 ' + c + '</button>'; }).join('') + '</div>' +
       '<input id="plgm" class="field" style="margin-top:8px" maxlength="40" placeholder="한마디 (선택, 이름·학교·전화번호는 적지 마세요)"><button class="btn mint" data-act="plgift">코인 보내기</button>' +
       (w.length ? '<div class="meta" style="margin-top:14px">🪙 ' + w.map(function (x) { return +x.c.n; }).join(', ') + ' 선물을 보냈어요 · 아이가 앱을 열면 받아요. 30일 안에 열어야 해요.</div>' : '') + '</div>';
