@@ -155,6 +155,13 @@
     app().innerHTML = '<div class="top">' + (getPar() ? '<div class="grow"><span class="chip">👪 부모 화면</span>' + ' <button class="mini kidgo" data-act="kidgo">아이 화면으로 보기</button></div>' :
       '<button class="iconbtn" data-act="home" aria-label="뒤로">←</button><div class="grow"><span class="chip">👪 부모 화면</span></div>') + '</div>' + inner;
   }
+  /* 받은 아이 학년을 연결 정보에 적어 둬요. 연결을 끊거나 새로 연결하면 함께 지워져요. 그사이 '아이 화면' 홈을 보고 있으면 다시 그려요 */
+  function noteGrade(p, r) {
+    var v = r && !r.err && r.sum && r.sum.v, g = v && +((v.req && v.req.grade) || v.grade), n = getPar();
+    if (!g || !n || n.code !== p.code || n.grade === g) return;
+    n.grade = g; setPar(n);
+    if (document.querySelector('#app .parbar') && document.querySelector('#app .mission')) A.home();
+  }
   A.plView = function (quiet) {
     var p = getPar();
     if (!p) {
@@ -167,6 +174,7 @@
     function live() { var n = getPar(); return !!(n && n.code === p.code && app().firstChild === box); }
     /* 앱을 켜면 바로 이 화면이라, 서버 답이 8초 넘게 없으면 '다시 시도'를 보여 줘요 */
     Promise.race([rpc('bb_parent_get', { p_code: p.code, p_pkey: p.key }), new Promise(function (_, no) { setTimeout(no, 8000); })]).then(function (r) {
+      noteGrade(p, r);
       if (!live()) return;
       if (r.err) { if (r.err === 'denied') forget(); shell('<div class="card"><div class="li">' + errMsg(r.err) + '</div><button class="btn alt" data-act="plview">' + (r.err === 'denied' ? '번호 넣기' : '다시 시도') + '</button></div>'); return; }
       if (r.agreed === false) { shell(A.agreeHtml('plagree', '동의하고 계속 보기')); return; }
