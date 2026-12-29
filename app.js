@@ -77,7 +77,7 @@ A.home = function () {
     '<div class="nm">' + V.esc(s.name) + ' · Lv.' + S.level() + '</div><div class="bar"><div style="width:' + pct + '%"></div></div></div>' +
     '<button class="btn go m2" data-act="map"><span class="go-mon go-map">🗺️</span><span class="go-t">월드 지도<small>다음 모험: ' + V.esc(A.subjName(nx.world) + nx.name) + '</small></span></button>' +
     '</div><div class="hm-r"></div></div><div class="hm2"><div class="grid2 m5" style="margin-bottom:12px">' +
-    '<button id="diagbtn" class="sub-tile" data-act="diag"><span>📋</span>진단평가<small>어디가 약한지 찾아요</small></button>' +
+    '<button id="diagbtn" class="sub-tile" data-act="diag"><span>📋</span>진단평가<small>살펴볼 단원을 찾아요</small></button>' +
     '<button class="sub-tile" data-act="wrong"><span>🗒️</span>오답 복습<small>오늘 할 문제 ' + due + '개</small></button>' +
     '<button class="sub-tile" data-act="shop"><span>🛍️</span>꾸미기 상점<small>🪙 ' + s.coins + '</small></button>' +
     '<button class="sub-tile" data-act="ctab:title"><span>🏅</span>칭호<small>' + s.titles.length + '/' + R.titles.length + '</small></button></div>' +

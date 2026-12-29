@@ -4,10 +4,27 @@
   function store() { var s = S.s; s.diag = s.diag || { hist: [] }; s.diag.hist = s.diag.hist || []; return s.diag; }
   var SUBS = { math: '수학', korean: '국어', english: '영어', know: '과학·사회', reading: '독해' };
 
+  /* 12/29 사장님: 진단 결과가 매일 공부로 이어지게. 살펴볼 단원은 잠겨 있어도 연습할 수 있고, 연습해서 깨기 전까지 '오늘의 미션'에 먼저 나와요(이 기기 안에서만) */
+  function focus() { var d = S.s.diag; return d && Array.isArray(d.focus) ? d.focus : []; }
+  function inFocus(id) { return focus().filter(function (f) { return f && f.g === W.grade && f.id === id; }); }
+  var ounl = W.unlocked;
+  W.unlocked = function (stage) { return ounl.apply(this, arguments) || W.stars(stage.id) > 0 || inFocus(stage.id).length > 0; };
+  A.focusNext = function () {
+    var l = focus(), i, st;
+    for (i = 0; i < l.length; i++) if (l[i] && l[i].g === W.grade && !l[i].done && (st = W.find(l[i].id))) return st;
+    return null;
+  };
+  var ores = A.result;
+  A.result = function () {
+    var B = A.B;
+    if (B && B.mode === 'stage' && B.stage && B.hearts > 0 && B.ok / B.n >= 0.6) inFocus(B.stage.id).forEach(function (f) { f.done = true; });
+    return ores.apply(this, arguments);
+  };
+
   A.diag = function () {
     A.B = null;
     var h = store().hist.slice(-4).reverse().map(function (x) {
-      return '<div class="li">' + x.date + ' · ' + x.sub + ' · ' + x.g + '학년 · ' + x.ok + '/' + x.n + '<div class="meta">먼저 볼 단원: ' + (x.weak.length ? V.esc(x.weak.join(', ')) : '없음, 잘하고 있어요!') + '</div></div>';
+      return '<div class="li">' + x.date + ' · ' + x.sub + ' · ' + x.g + '학년 · ' + x.ok + '/' + x.n + '<div class="meta">살펴볼 단원: ' + (x.weak.length ? V.esc(x.weak.join(', ')) : '없음, 잘하고 있어요!') + '</div></div>';
     }).join('') || '<div class="hint">아직 진단 기록이 없어요.</div>';
     var btns = W.worlds.map(function (w) {
       var n = W.stageList(w).filter(function (s) { return !s.boss && s.gen; }).length;
@@ -76,6 +93,10 @@
     var d = new Date(), date = (d.getMonth() + 1) + '/' + d.getDate(), c = store();
     c.hist.push({ date: date, g: W.grade, sub: SUBS[D.world.id] || D.world.name, ok: ok, n: D.list.length, weak: weak });
     if (c.hist.length > 20) c.hist.shift();
+    /* 같은 과목을 다시 진단하면 그 과목의 목록을 새 결과로 바꿔요. 많이 틀린 단원부터 */
+    c.focus = focus().filter(function (f) { return !(f.g === W.grade && f.w === D.world.id); }).concat(
+      order.filter(function (u) { return u.ok < u.n; }).sort(function (a, b) { return a.ok - b.ok; }).map(function (u) { return { g: W.grade, w: D.world.id, id: u.id, done: false }; }));
+    if (A.focusToday) A.focusToday();
     S.addCoins(ok); S.addXp(ok * 3);
     try { S.logEvent('진단평가 ' + (SUBS[D.world.id] || '') + ' ' + ok + '/' + D.list.length); } catch (e) {}
     S.save(); A.B = null;
@@ -86,11 +107,11 @@
   A.diagResult = function () {
     var R2 = D.result; if (!R2) return A.diag();
     var rows = R2.order.map(function (u) {
-      var lv = u.ok === u.n ? ['🟢', '잘해요'] : u.ok ? ['🟡', '조금 더 연습'] : ['🔴', '먼저 공부해요'];
+      var lv = u.ok === u.n ? ['🟢', '잘해요'] : u.ok ? ['🟡', '조금 더 연습'] : ['🔴', '꼭 살펴봐요'];
       return '<div class="li">' + lv[0] + ' ' + V.esc(u.name) + ' <span class="hint">' + u.ok + '/' + u.n + ' · ' + lv[1] + '</span>' +
         (u.ok < u.n ? '<br><button class="btn mint" style="margin-top:6px;padding:10px 12px;min-height:38px;font-size:15px" data-act="stage:' + u.id + '">이 단원 연습하기</button>' : '') + '</div>';
     }).join('');
-    var msg = R2.weak.length ? '먼저 공부할 단원 ' + R2.weak.length + '개를 찾았어요. 🔴·🟡 단원부터 하나씩 깨 봐요!' : '모든 단원을 잘해요!' + (window.APP_CFG && APP_CFG.contest ? ' 경시대회에 도전해 봐도 좋아요.' : ' 다음 단원에도 도전해 봐요.');
+    var msg = R2.weak.length ? '살펴볼 단원 ' + R2.weak.length + '개를 찾았어요. 오늘의 미션에도 나와요.' : '모든 단원을 잘해요!' + (window.APP_CFG && APP_CFG.contest ? ' 경시대회에 도전해 봐도 좋아요.' : ' 다음 단원에도 도전해 봐요.');
     V.render(
       V.top('home', '진단 결과') +
       '<div class="card"><h3>' + (SUBS[D.world.id] || D.world.name) + ' 진단 결과: ' + R2.ok + ' / ' + R2.n + '</h3><div class="hint">' + msg + '</div><div style="margin-top:8px"><span class="reward">🪙 +' + R2.coins + '</span></div></div>' +

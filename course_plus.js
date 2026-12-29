@@ -4,6 +4,8 @@
 
   /* 오늘의 단원: 과목이 날마다 돌아가요. 그 과목에 자주 틀린 단원이 있으면 그것, 없으면 다음 단원 */
   function dayStage() {
+    var f = A.focusNext && A.focusNext();
+    if (f) return { s: f, d: '살펴볼 단원' };
     var d = new Date(), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
     var w = W.worlds[n % W.worlds.length], st = S.s.stats, weak = null;
     var list = W.stageList(w).filter(function (s) { return !s.boss && W.unlocked(s); });
@@ -34,6 +36,13 @@
       S.save();
     }
     return c;
+  };
+
+  /* 진단을 마치면 아직 안 한 오늘의 단원을 살펴볼 단원으로 바꿔요 */
+  A.focusToday = function () {
+    var c = S.s.day.course, f = A.focusNext();
+    if (!c || c.paid || c.done.dy || !f) return;
+    c.steps = c.steps.filter(function (s) { return s.id !== 'dy'; }).concat({ id: 'dy', t: f.name, d: '살펴볼 단원', sid: f.id, sub: f.world });
   };
 
   var or = A.result;
