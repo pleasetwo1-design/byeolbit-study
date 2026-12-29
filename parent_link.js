@@ -173,7 +173,20 @@
   };
   A.acts.plview = function () { waits = 0; A.plView(); };
   A.parShell = shell; A.parErr = errMsg; A.parRpc = rpc; A.getPar = getPar; A.setPar = setPar;
-  A.acts.plout = function () { var p = getPar(); if (p) rpc('bb_unplink', { p_code: p.code, p_pkey: p.key }).catch(function () {}); forget(); A.plView(); };
+  /* 12/29: 서버가 지웠다고 답한 뒤에만 이 폰의 연결을 지워요. 인터넷이 끊기면 서버에 남는데 화면만 끊기던 것을 고침 */
+  var outBusy = false;
+  A.acts.plout = function () {
+    var p = getPar();
+    if (!p) { forget(); A.plView(); return; }
+    if (outBusy) return;
+    outBusy = true; V.toast('연결을 끊는 중이에요…');
+    function fail(e) { outBusy = false; V.toast('아직 연결을 끊지 못했어요. ' + errMsg(e), 3500); }
+    Promise.race([rpc('bb_unplink', { p_code: p.code, p_pkey: p.key }), new Promise(function (_, no) { setTimeout(no, 8000); })]).then(function (r) {
+      /* 'denied'는 서버에 이미 이 연결이 없다는 뜻이라 폰에서도 지워요 */
+      if (r && r.err && r.err !== 'denied') return fail(r.err);
+      outBusy = false; forget(); A.plView();
+    }, function () { fail(); });
+  };
   /* 12/22 사장님: 주간 공부 리포트와 '어디에 힘을 줄까요?'를 한 장으로. 이미 받는 통계만 쓰고 새로 올리는 자료는 없어요.
      점수·등수·다른 아이와 비교는 넣지 않고, 10문제보다 적게 푼 것은 판단하지 않아요 */
   var MIN = 10, SUBS = ['math', 'korean', 'english', 'know', 'reading'];
