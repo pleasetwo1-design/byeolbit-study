@@ -382,3 +382,5 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .top .grow .chip:only-child { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; box-sizing: border-box; }
 .card > .li + [data-act="plview"] { margin-top: 12px; }
 @media (max-width: 359px) { .top { gap: 6px; } .top .chip { padding: 6px 9px; font-size: 15px; } }
+details.info summary { cursor: pointer; font-size: 14px; color: #6a6592; min-height: 34px; display: flex; align-items: center; list-style: none; }
+details.info summary::-webkit-details-marker { display: none; }

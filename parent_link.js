@@ -137,6 +137,8 @@
     var b = document.querySelector('[data-act="lnkoff"]'), l = S.s.link; if (!l) return;
     if (b && !b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = '정말 끊을까요? 한 번 더 누르면 지워져요'; return; }
     rpc('bb_kid_delete', { p_code: l.code, p_ck: A.kidKey(l) }).then(function () {
+      /* 같이 쓰는 폰이면 이 아이의 부모 화면 연결 정보도 지워요 */
+      var p = getPar(); if (p && p.code === l.code) setPar(null);
       delete S.s.link; S.save(); S.markWipe(); V.toast('연결을 끊고 서버 기록을 지웠어요'); A.parentView();
     }, function () { V.toast(errMsg()); });
   };

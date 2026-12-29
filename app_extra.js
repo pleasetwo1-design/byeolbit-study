@@ -155,14 +155,17 @@ A.setinfo = function () {
 };
 A.reset = function () {
   var el = document.querySelector('[data-act="reset"]');
+  /* 12/29: 부모님과 연결된 폰은 연결(과 서버 기록)을 먼저 지워야 해요. 폰만 지우면 서버에 남고 여기서 다시 지울 수 없어요 */
+  if (S.s.link) {
+    if (!document.getElementById('needoff')) el.insertAdjacentHTML('afterend', '<div id="needoff" style="margin-top:8px"><p class="hint">부모님 연결을 먼저 끊어 주세요.</p><button class="btn mint" data-act="ptab:link">연결 끊으러 가기</button></div>');
+    return;
+  }
   if (el.getAttribute('data-sure')) {
-    /* 같이 쓰는 폰이면 이 아이의 부모 화면 연결도, 깨진 자료 보관본도 함께 지워요 */
-    try { var pl = JSON.parse(localStorage.getItem('bb_parent_v1') || 'null'); if (pl && S.s.link && pl.code === S.s.link.code) localStorage.removeItem('bb_parent_v1'); } catch (e) {}
+    /* 깨진 자료 보관본도 함께 지워요 */
     try { localStorage.removeItem(S.KEY + '.broken'); } catch (e) {}
     A._pcode = null; A.B = null; S.noSave = false; S.markWipe();
     S.s = S.fresh(); S.rollDay(); S.save(); V.toast('모두 지웠어요'); A.home(); return; }
   el.setAttribute('data-sure', '1'); el.textContent = '정말 지울까요? 한 번 더 누르면 지워져요';
-  if (S.s.link) el.insertAdjacentHTML('afterend', '<p class="hint" style="margin-top:8px">이 버튼은 이 폰의 기록만 지워요. 부모 폰으로 보낸 기록은 먼저 설정의 \'부모님 연결 관리\'에서 \'연결 끊고 서버 기록 지우기\'를 눌러 지워 주세요.</p>');
 };
 
 /* PC: 입력 칸에서 Enter를 누르면 그 칸의 단추를 눌러요. 칸마다 짝을 정해 두어 다른 단추가 눌리지 않게 해요 */

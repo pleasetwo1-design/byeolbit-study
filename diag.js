@@ -15,7 +15,7 @@
     }).join('');
     V.render(
       V.top('home', '진단평가') +
-      '<div class="card"><h3>📋 ' + W.grade + '학년 진단평가</h3><div class="hint">학원의 레벨테스트처럼 단원마다 2문제씩 풀어요. 풀 때는 맞았는지 알려 주지 않고, 끝나면 단원별로 잘하는지 · 더 연습할지 알려 줘요.<br>시간 제한은 없어요. 어려우면 끝까지 천천히 풀어 봐요.</div></div>' +
+      '<div class="card"><h3>📋 ' + W.grade + '학년 진단평가</h3><details class="info"><summary>ⓘ 설명</summary><div class="hint">학원의 레벨테스트처럼 단원마다 2문제씩 풀어요. 풀 때는 맞았는지 알려 주지 않고, 끝나면 단원별로 잘하는지 · 더 연습할지 알려 줘요.<br>시간 제한은 없어요. 어려우면 끝까지 천천히 풀어 봐요.</div></details></div>' +
       btns + '<div class="card list"><h3>최근 진단 기록</h3>' + h + '</div>'
     );
   };

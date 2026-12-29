@@ -70,7 +70,7 @@ A.news = function () {
   }).join('') || '<div class="hint">아직 요약이 없어요. 오늘 읽은 신문 기사를 정리해 봐요!</div>';
   V.render(
     V.top('reading', '신문 요약') +
-    '<div class="card"><h3>📰 신문 읽고 요약하기</h3><div class="hint">육하원칙으로 정리하고, 손글씨 요약을 사진으로 찍어 보호자에게 보내요. ' + (S.s.link && S.s.link.pl ? '보호자 도장을 받으면 코인을 받아요!' : '부모님 폰과 연결하면 보호자 도장과 코인도 받을 수 있어요.') + '</div><div style="height:10px"></div>' +
+    '<div class="card"><h3>📰 신문 읽고 요약하기</h3><details class="info"><summary>ⓘ 설명</summary><div class="hint">육하원칙으로 정리하고, 손글씨 요약을 사진으로 찍어 보호자에게 보내요. ' + (S.s.link && S.s.link.pl ? '보호자 도장을 받으면 코인을 받아요!' : '부모님 폰과 연결하면 보호자 도장과 코인도 받을 수 있어요.') + '</div></details><div style="height:10px"></div>' +
     '<button class="btn" data-act="newsnew">새 요약 쓰기</button></div>' +
     '<div class="card list"><h3>내 요약</h3>' + rows + '</div>'
   );
@@ -81,7 +81,7 @@ A.newsNew = function () {
   V.render(
     V.top('news', '새 요약') +
     '<div class="card"><h3>기사 제목</h3><input id="nt" class="field" maxlength="50" placeholder="신문 기사 제목"></div>' +
-    '<div class="card"><h3>육하원칙으로 정리해요</h3><div class="hint">알고 있는 것만 적어도 괜찮아요. 이름, 학교, 전화번호는 적지 마세요.</div><div style="height:6px"></div>' + inputs + '</div>' +
+    '<div class="card"><h3>육하원칙으로 정리해요</h3><div class="hint">이름·학교·전화번호는 적지 마세요.</div><div style="height:6px"></div>' + inputs + '</div>' +
     '<div class="card"><h3>손글씨 요약 사진</h3><div class="hint">공책에 쓴 요약을 사진으로 찍어요.</div><div style="height:8px"></div>' +
     '<div class="grid2"><label class="btn alt filebtn">📷 사진 찍기<input id="np1" type="file" accept="image/*" capture="environment"></label>' +
     '<label class="btn ghost filebtn">🖼️ 앨범에서 고르기<input id="np2" type="file" accept="image/*"></label></div>' +
