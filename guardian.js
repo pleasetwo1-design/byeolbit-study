@@ -234,7 +234,14 @@
     if (!linked() || same()) return;
     document.getElementById('app').insertAdjacentHTML('afterbegin', (parOnly() ? '<div class="parbar"><span>눌러 보는 화면이에요.<br>아이 기록에 포함되지 않아요.</span>' : '<div class="parbar one">') + '<button class="mini" data-act="plview">부모 화면</button></div>');
   }
+  /* 12/29 사장님: 부모 화면은 5학년인데 '아이 화면'의 진단평가가 6학년으로 나옴. 눌러 보는 화면은 이 폰에 따로 저장한 학년을 써서 그래요.
+     눌러 보는 부모 폰에서는 연결된 아이의 학년을 따라가요(아이 폰의 기록은 건드리지 않아요) */
+  function followChild() {
+    var sm = A._plR && A._plR.sum && A._plR.sum.v, g = sm && +sm.grade;
+    if (parOnly() && g && W.byGrade[g]) { S.s.grade = g; W.useGrade(g); S.save(); }
+  }
   A.acts.kidgo = function () {
+    followChild();
     os();
     if (document.querySelector('#app .intro')) parBar();
   };
