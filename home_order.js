@@ -45,7 +45,7 @@
     var ws = Math.min(w.solved, G.solved), wr = Math.min(w.reads, G.reads), fz = '';
     if (s.gotFreeze === S.today()) fz = '🛡️ 7일 연속! 연속 보호권을 받았어요.';
     else if (s.usedFreeze === S.today()) fz = '🛡️ 어제 쉬었지만 보호권으로 연속 기록을 지켰어요.';
-    else fz = '🛡️ 보호권 ' + (s.freeze || 0) + '/2 · 7일 연속으로 오면 받고, 하루 쉬어도 연속 기록을 지켜 줘요.';
+    else fz = '🛡️ 보호권 ' + (s.freeze || 0) + '/2 · 7일 연속으로 공부하면 받고, 하루 쉬어도 연속 기록을 지켜 줘요.';
     return '<div class="card goalc"><h3>오늘의 미션 <small>' + (done === rows.length ? '모두 완료! 🎉' : done + '/' + rows.length) + '</small></h3>' +
       rows.map(function (r) { return row.apply(null, r); }).join('') +
       '<div class="rw"><span' + (c.paid ? ' class="got"' : '') + '>' + (c.paid ? '✓ ' : '') + box + ' 🎁 🪙40</span><span' + (d.bonus ? ' class="got"' : '') + '>' + (d.bonus ? '✓ ' : '') + '문제 10개와 책 읽기 🪙50</span></div>' +

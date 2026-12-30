@@ -8,7 +8,6 @@ A.startStage = function (id) {
   if (!st || !W.unlocked(st)) { V.toast('아직 열리지 않았어요'); return; }
   var h = st.boss ? 4 : 3;
   A.B = { stage: st, mode: 'stage', n: st.n, i: 0, hearts: h, maxHearts: h, hp: st.n, ok: 0, coins: 0, xp: 0, combo: 0, maxCombo: 0, q: null, seen: {}, picked: false, prevLv: S.level() };
-  S.touch();
   Snd.music(A.themeOf(st));
   A.nextQ();
 };
@@ -19,7 +18,6 @@ A.startReview = function () {
   if (!list.length) { V.toast('복습할 문제가 없어요'); return; }
   var st = { id: 'review', name: '오답 복습', world: 'math', boss: false, mon: ['오답 괴물', 'blob'], n: list.length };
   A.B = { stage: st, mode: 'review', list: list, n: list.length, i: 0, hearts: 3, maxHearts: 3, hp: list.length, ok: 0, coins: 0, xp: 0, combo: 0, maxCombo: 0, q: null, seen: {}, picked: false, prevLv: S.level(), freed: 0 };
-  S.touch();
   Snd.music('battle');
   A.nextQ();
 };
@@ -39,6 +37,11 @@ A.monHTML = function (mood) {
   var st = A.B.stage;
   return st.id === 'review' ? Art.monster('review', 'blob', 280, { mood: mood }) : Art.monsterOf(st, { mood: mood });
 };
+/* 위쪽 코인에 이번 판에서 번 것까지 바로 보여 줘요(끝까지 하면 저장) */
+A.coinChip = function () {
+  var el = document.querySelector('#app .top .chip.gold');
+  if (el) el.textContent = '🪙 ' + (S.s.coins + (A.B ? A.B.coins : 0));
+};
 A.question = function () {
   var B = A.B, q = B.q, st = B.stage, h = '';
   for (var i = 0; i < B.maxHearts; i++) h += i < B.hearts ? '❤️' : '🖤';
@@ -55,6 +58,7 @@ A.question = function () {
     '<div class="qbox">' + q.q + ((q.say && !q.sayAfter) ? '<div style="text-align:center;margin-top:6px"><button class="btn ghost" style="display:inline-block;width:auto;padding:8px 16px;font-size:16px" data-act="say">🔊 발음 듣기</button></div>' : '') + '</div>' +
     '<div id="choices">' + ch + '</div><div id="after"></div>'
   );
+  A.coinChip();
 };
 
 A.pick = function (i) {
@@ -72,7 +76,7 @@ A.pick = function (i) {
     if (B.combo > B.maxCombo) B.maxCombo = B.combo;
     if (B.combo > S.s.totals.bestCombo) S.s.totals.bestCombo = B.combo;
     var c = 3 + (B.combo >= 3 ? 2 : 0);
-    B.coins += c; B.xp += 10;
+    B.coins += c; B.xp += 10; A.coinChip();
     V.beep('hit'); setTimeout(function () { V.beep('ok'); }, 120);
     V.float(document.querySelectorAll('.choice')[+i], '+' + c + ' 🪙', 'good');
     if (mon) {
@@ -120,17 +124,19 @@ A.result = function () {
   var B = A.B, st = B.stage, n = B.n, ratio = B.ok / n;
   var win = B.hearts > 0 && ratio >= 0.6;
   var res = { stars: 0, first: false, gained: 0 }, coins = B.coins, xp = B.xp;
+  var parts = A.parts = [['문제', B.coins]];
   if (B.mode === 'stage') {
     res = S.stageDone(st, win ? B.ok : 0, n);
     if (win) {
-      if (B.ok === n) coins += 10;
-      if (res.first) { coins += 15; xp += 30; if (st.boss) coins += 60; }
-      coins += res.gained * 5;
+      if (B.ok === n) { coins += 10; parts.push(['모두 맞힘', 10]); }
+      if (res.first) { coins += 15; xp += 30; parts.push(['첫 클리어', 15]); if (st.boss) { coins += 60; parts.push(['보스', 60]); } }
+      coins += res.gained * 5; if (res.gained) parts.push(['새 별', res.gained * 5]);
     }
-  } else if (B.freed) { coins += B.freed * 5; }
+  } else if (B.freed) { coins += B.freed * 5; parts.push(['복습 졸업', B.freed * 5]); }
   S.addCoins(coins); S.addXp(xp);
+  S.touch();
   var titles = R.check(), extra = '';
-  if (S.allDone() && !S.s.day.bonus) { S.s.day.bonus = true; S.addCoins(50); extra = '<span class="reward">🎉 미션 완료 보너스 🪙50</span>'; }
+  if (S.allDone() && !S.s.day.bonus) { S.s.day.bonus = true; S.addCoins(50); parts.push(['미션', 50]); extra = '<span class="reward">🎉 미션 완료!</span>'; }
   S.logEvent((B.mode === 'review' ? '오답 복습' : st.name) + ' ' + B.ok + '/' + n + (win ? ' 성공' : ' 실패'));
   S.save();
   Snd.music(win ? 'home' : 'home');
@@ -144,7 +150,7 @@ A.result = function () {
       '<div class="intro-mon dim">' + A.monHTML(win ? 'hit' : 'idle') + '</div>';
   } else hero = '<div style="font-size:64px">' + (win ? '🎉' : '💪') + '</div>';
   var stars = B.mode === 'stage' ? '<div class="bigstars">' + V.starsRow(res.stars) + '</div>' : '';
-  var tt = titles.map(function (t) { return '<span class="reward">🏅 칭호 「' + t.name + '」 +20🪙</span>'; }).join('');
+  var tt = titles.map(function (t) { parts.push(['칭호', 20]); return '<span class="reward">🏅 칭호 「' + t.name + '」</span>'; }).join('');
   var nextBtn = '', again = '';
   if (B.mode === 'stage') {
     var list = W.stageList(W.world(st.world)), nx = list[st.idx + 1];
@@ -154,8 +160,8 @@ A.result = function () {
   V.render(
     V.top(null, '결과') +
     '<div class="result">' + hero + stars + '<h2>' + msg + '</h2><div>' +
-    '<span class="reward">맞힌 문제 ' + B.ok + '/' + n + '</span><span class="reward">🪙 +' + coins + '</span><span class="reward">경험치 +' + xp + '</span>' +
-    (B.maxCombo >= 3 ? '<span class="reward">🔥 최고 ' + B.maxCombo + '연속</span>' : '') + (win && res.first ? '<span class="reward">첫 클리어 +15🪙</span>' : '') + lvUp + tt + extra + '</div></div>' +
+    '<span class="reward">맞힌 문제 ' + B.ok + '/' + n + '</span><span class="reward" id="gain">🪙 +' + coins + '</span><span class="reward">경험치 +' + xp + '</span>' +
+    (B.maxCombo >= 3 ? '<span class="reward">🔥 최고 ' + B.maxCombo + '연속</span>' : '') + lvUp + tt + extra + '</div><div class="hint light" id="gainwhy"></div></div>' +
     '<div style="margin-top:18px">' + nextBtn + again +
     (B.mode === 'stage' ? '<button class="btn alt" data-act="world:' + st.world + '">월드로 돌아가기</button>' : '<button class="btn alt" data-act="home">홈으로</button>') + '</div>'
   );

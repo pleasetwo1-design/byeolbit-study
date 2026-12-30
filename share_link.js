@@ -22,7 +22,7 @@
   };
   /* 4~6학년이 혼자 하기는 어려워서 부모님과 함께 하도록 먼저 알려요 */
   function ask() {
-    V.modal('<div class="invbox"><h3>👪 부모님 연결</h3><p class="askp">부모님이 옆에 계실 때 연결해 주세요.<br>부모님께 도와 달라고 말해 보세요.</p>' +
+    V.modal('<div class="invbox"><h3>👪 부모님 연결</h3><p class="askp">부모님이 옆에 계실 때 연결해 주세요.<br>부모님께 도와 달라고 말해 보세요.</p><p class="hint">부모님은 과목별 정답률과 더 연습하면 좋은 단원을 볼 수 있어요.</p>' +
       '<button class="btn" data-act="lnkinvite" data-close>연결 시작하기</button><div style="height:10px"></div><button class="btn ghost" data-close>다음에 할게요</button>' +
       '<button class="lnktxt" data-act="plcode" data-close>아이 폰에서 본 번호 넣기</button></div>');
   }

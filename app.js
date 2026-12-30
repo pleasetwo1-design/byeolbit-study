@@ -80,7 +80,7 @@ A.home = function () {
     '<button id="diagbtn" class="sub-tile" data-act="diag"><span>📋</span>진단평가<small>어디가 약한지 찾아요</small></button>' +
     '<button class="sub-tile" data-act="wrong"><span>🗒️</span>오답 복습<small>오늘 할 문제 ' + due + '개</small></button>' +
     '<button class="sub-tile" data-act="shop"><span>🛍️</span>꾸미기 상점<small>🪙 ' + s.coins + '</small></button>' +
-    '<button class="sub-tile" data-act="coll"><span>🏅</span>도감과 칭호<small>칭호 ' + s.titles.length + '/' + R.titles.length + '</small></button></div>' +
+    '<button class="sub-tile" data-act="ctab:title"><span>🏅</span>칭호<small>' + s.titles.length + '/' + R.titles.length + '</small></button></div>' +
     '<div class="grid2 m6"><button class="btn ghost" data-act="plink">' + (S.s.link && S.s.link.send ? '👪 부모님과 연결됨' : '👪 부모님 연결') + '</button><div id="plbtn"><button class="btn ghost" data-act="kidset">⚙️ 설정</button></div></div></div>'
   );
 };
@@ -91,8 +91,8 @@ A.map = function () {
   A.rback = 'map';
   Snd.music('home');
   var nx = A.nextStage();
-  var go = '<button class="wcard wgo" id="gonext" data-act="stage:' + nx.id + '"><div class="wscene">' + Art.scene(nx.world) + '<div class="wmon">' + Art.monsterOf(nx) + '</div></div>' +
-    '<div class="wtxt"><b>이어서 모험!</b><small>' + V.esc(A.subjName(nx.world) + nx.name) + '</small><small>누르면 바로 시작해요</small></div></button>';
+  var go = '<button class="wcard wgo" id="gonext" data-act="go:' + nx.id + '"><div class="wscene">' + Art.scene(nx.world) + '<div class="wmon">' + Art.monsterOf(nx) + '</div></div>' +
+    '<div class="wtxt"><b>' + (Object.keys(S.s.prog).length ? '이어서 모험!' : '첫 모험 시작!') + '</b><small>' + V.esc(A.subjName(nx.world) + nx.name) + '</small><small>누르면 바로 시작해요</small></div></button>';
   var cards = W.worlds.map(function (w) {
     var list = W.stageList(w), st = 0, cl = 0;
     list.forEach(function (s) { st += W.stars(s.id); if (W.stars(s.id) > 0) cl++; });
@@ -110,7 +110,7 @@ A.world = function (id) {
     var un = W.unlocked(s), stars = W.stars(s.id), seen = stars > 0;
     return '<button class="node ' + (i % 2 ? 'r' : 'l') + (un ? '' : ' locked') + (s.boss ? ' boss' : '') + '" data-act="stage:' + s.id + '">' +
       '<span class="nmon">' + Art.monsterOf(s, { shadow: !seen }) + (un ? '' : '<span class="padlock">🔒</span>') + '</span>' +
-      '<span class="ntxt"><b>' + (seen || un ? V.esc(s.name) : '???') + '</b>' +
+      '<span class="ntxt"><b>' + V.esc(s.name) + '</b>' +
       (s.boss ? '<small>보스전 · ' + s.n + '문제</small>' : '<small>' + (seen ? V.esc(s.mon[0]) : '도전해 봐요') + '</small>') +
       (un ? V.starsRow(stars) + A.lvLabel(s) : '<small>앞 스테이지를 먼저 깨요</small>') + '</span></button>';
   }).join('');
@@ -147,7 +147,7 @@ A.coll = function () {
       return '<div class="li tt ' + (have ? 'have' : '') + '"><b>' + (have ? '🏅 ' : '🔒 ') + t.name + '</b><div class="meta">' + t.desc + (have ? '' : ' · 달성하면 🪙20') + '</div></div>';
     }).join('') + '</div>';
   }
-  V.render(V.top('home', '도감과 칭호') + '<div class="hint light" style="margin-bottom:8px">몬스터 ' + S.cleared() + '/' + W.allStages().length + '종 · 별 ' + S.totalStars() + '개</div>' + tabs + body);
+  V.render(V.top('home', '도감과 칭호') + '<div class="hint light" style="margin-bottom:8px">몬스터 ' + W.allStages().filter(function (s) { return W.stars(s.id) > 0; }).length + '/' + W.allStages().length + '종 · 별 ' + S.totalStars() + '개</div>' + tabs + body);
 };
 A.card = function (id) {
   var s = W.find(id), got = W.stars(id) > 0, m = S.s.mast[id];

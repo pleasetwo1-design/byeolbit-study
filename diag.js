@@ -33,7 +33,7 @@
       }
     });
     if (list.length < 2) { V.toast('문제를 만들지 못했어요'); return; }
-    D.list = list; D.i = 0; D.ans = []; D.world = w; D.done = false; S.touch && S.touch();
+    D.list = list; D.i = 0; D.ans = []; D.world = w; D.done = false;
     A.diagQ();
   };
 
@@ -63,7 +63,7 @@
   };
 
   A.diagFinish = function () {
-    if (D.done) return; D.done = true;
+    if (D.done) return; D.done = true; S.touch();
     var by = {}, order = [], ok = 0, wrong = [];
     D.list.forEach(function (q, i) {
       var good = D.ans[i] === q.ans;

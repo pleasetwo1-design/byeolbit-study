@@ -223,7 +223,6 @@ A.boot = function () {
 /* 아이 화면으로 시작: 출석은 여기로 들어올 때만 세요 */
 A.start = function () {
   if (!S.s.seenIntro) { A.intro(); return; }
-  S.touch(); var att = R.attendance();
+  S.expire();
   A.home();
-  if (att) { S.save(); setTimeout(function () { V.beep('coin'); V.toast('출석 보상 🪙' + att + ' (' + S.s.streak + '일 연속)', 2600); }, 400); }
 };
