@@ -18,7 +18,7 @@
   function growHtml() {
     var all = W.allStages().length, c = S.cleared(), nextMs = [5, 10, 20, 30, 50, 80, 120].filter(function (x) { return x > c; })[0];
     return '<div class="card"><h3>몬스터 도감 <small>' + c + '/' + all + '</small></h3><div class="bar goalbar"><div style="width:' + Math.round(c / all * 100) + '%"></div></div>' +
-      '<div class="hint">' + (nextMs ? (nextMs - c) + '마리만 더 만나면 ' + nextMs + '마리 달성!' : '대단해요! 많은 몬스터를 만났어요.') + '</div></div>';
+      '<div class="hint">' + (c === 0 ? '첫 몬스터를 만나 보세요! 첫 목표는 ' + nextMs + '마리예요.' : nextMs ? (nextMs - c) + '마리만 더 만나면 ' + nextMs + '마리 달성!' : '대단해요! 많은 몬스터를 만났어요.') + '</div></div>';
   }
 
   var oh = A.home;
