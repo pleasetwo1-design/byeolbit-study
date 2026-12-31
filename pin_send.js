@@ -42,7 +42,7 @@
     return '<div class="card lockc" id="pincard"><button type="button" class="lockq" aria-label="설명" aria-expanded="false" data-act="pininfo">ⓘ</button><h3 style="text-align:left;padding-left:0">🔒 아이 폰</h3>' +
       '<p class="hint lockinfo" hidden>아이 폰 설정의 비밀번호를 여기서 새로 정해요. 숫자는 암호로 바꿔 보내서 아이 폰만 알 수 있어요. 두 폰 모두 인터넷이 필요해요.</p>' +
       '<button type="button" class="btn alt" data-act="pinnew"' + (pk ? '' : ' disabled') + '>아이 폰 비밀번호<br>새로 정하기</button>' +
-      (!pk ? '<p class="locksub" style="margin-top:8px">아이 폰에서 별빛공부를 한 번 열면 쓸 수 있어요</p>' : sent ? '<p class="locksub" style="margin-top:8px">보냈어요. 아이가 앱을 열면 바뀌어요</p>' : '') + '</div>';
+      (!pk ? '<p class="locksub" style="margin-top:8px">아이 폰에서 별빛공부를 완전히 닫았다 다시 열면 쓸 수 있어요</p>' : sent ? '<p class="locksub" style="margin-top:8px">보냈어요. 아이가 앱을 열면 바뀌어요</p>' : '') + '</div>';
   }
   var opt = A.plTabs;
   A.plTabs = function () {
@@ -50,7 +50,23 @@
     var r = A._plR, body = document.querySelector('#app .pbody');
     if (!r || !body || A.pltab !== 'set' || !r.consent || document.getElementById('pincard')) return;
     body.insertAdjacentHTML('beforeend', cardHtml(r));
+    tries = 0; look();
   };
+  /* 1/1: 아이 폰의 열쇠가 아직 안 왔으면 '새로고침' 없이 스스로 살펴서 단추를 켜요. 열쇠만 옮기고 다른 기록은 건드리지 않아요 */
+  var wait = 0, asking = false, tries = 0;
+  function look() {
+    clearTimeout(wait);
+    var par = A.getPar(), r = A._plR;
+    if (asking || document.hidden || !document.getElementById('pincard') || !par || !r || !r.sum || !r.sum.v || r.sum.v.pk) return;
+    asking = true;
+    function again() { asking = false; if (++tries < 60) wait = setTimeout(look, 5000); }
+    A.parRpc('bb_parent_get', { p_code: par.code, p_pkey: par.key }).then(function (n) {
+      var pk = n && !n.err && n.sum && n.sum.v && n.sum.v.pk, c = document.getElementById('pincard');
+      if (pk && c && A._plR === r) { r.sum.v.pk = pk; r.cmds = n.cmds; c.outerHTML = cardHtml(r); }
+      again();
+    }, again);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { tries = 0; look(); } });
   A.acts.pininfo = function () {
     var c = document.getElementById('pincard'); if (!c) return;
     var p = c.querySelector('.lockinfo'); p.hidden = !p.hidden; c.querySelector('.lockq').setAttribute('aria-expanded', String(!p.hidden));
