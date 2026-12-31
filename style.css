@@ -384,5 +384,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 @media (max-width: 359px) { .top { gap: 6px; } .top .chip { padding: 6px 9px; font-size: 15px; } }
 details.info summary { cursor: pointer; font-size: 14px; color: #6a6592; min-height: 34px; display: flex; align-items: center; list-style: none; }
 details.info summary::-webkit-details-marker { display: none; }
+/* 풀이에서 답인 수 */
+.fb b.hit { display: inline; font-size: inherit; margin: 0; color: #d6336c; }
 /* 12/30 도감 카드는 눌러서 들어가요 */
 button.growc { display: block; width: 100%; border: 0; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }

@@ -101,7 +101,7 @@ G.g4Pattern = function () {
   var down = G.L > 1 && G.rnd(0, 1); if (down) a = d * 6 + G.rnd(5, 40);
   for (i = 0; i < 5; i++) seq.push(down ? a - d * i : a + d * i);
   v = down ? a - d * 5 : a + d * 5;
-  return G.mk('math', '규칙 찾기', seq.join(', ') + ', <b>?</b>', v, [v + 1, v - 1, down ? v - d : v + d, down ? v + d * 2 : v - d * 2], '① 이웃한 두 수의 차를 구해요: ' + seq[1] + ' − ' + seq[0] + ' = ' + (seq[1] - seq[0]) + '<br>② 계속 ' + d + '씩 ' + (down ? '작아지는' : '커지는') + ' 규칙이에요.<br>③ 마지막 수 ' + seq[seq.length - 1] + (down ? ' − ' : ' + ') + d + ' = ' + v + '이에요.');
+  return G.mk('math', '규칙 찾기', seq.join(', ') + ', <b>?</b>', v, [v + 1, v - 1, down ? v - d : v + d, down ? v + d * 2 : v - d * 2], '① 이웃한 두 수의 차를 구해요: ' + Math.max(seq[0], seq[1]) + ' − ' + Math.min(seq[0], seq[1]) + ' = ' + d + '<br>② 계속 ' + d + '씩 ' + (down ? '작아지는' : '커지는') + ' 규칙이에요.<br>③ 마지막 수 ' + seq[seq.length - 1] + (down ? ' − ' : ' + ') + d + ' = ' + v + '이에요.');
 };
 G.g4Graph = function () {
   var names = ['봄', '여름', '가을', '겨울'], unit = G.lv(1, 2, 5), vals = names.map(function () { return G.rnd(2, 9) * unit; });
@@ -134,7 +134,7 @@ G.g6DecDiv = function () {
   else if (G.L === 2) { ans = G.rnd(2, 12); dv = G.rnd(2, 9); a = ans * dv; q = G.dec(a, 1) + ' ÷ ' + G.dec(dv, 1) + ' = ?'; sa = 0; }
   else { ans = G.rnd(11, 39); dv = G.rnd(11, 25); a = ans * dv; q = G.dec(a, 2) + ' ÷ ' + G.dec(dv, 1) + ' = ?'; sa = 1; }
   var cor = G.dec(ans, sa);
-  return G.mk('math', '소수의 나눗셈', q, cor, [G.dec(ans, sa + 1), G.dec(ans * 10, sa), G.dec(ans + 1, sa), G.dec(ans, Math.max(0, sa - 1)) === cor ? G.dec(ans + 2, sa) : G.dec(ans, Math.max(0, sa - 1))], '① 나누는 수가 자연수가 되도록 두 수의 소수점을 똑같이 오른쪽으로 옮겨요.<br>② 옮긴 뒤 자연수처럼 나눠요. 몫의 소수점은 옮긴 나뉨수의 소수점 위치에 맞춰 찍어요.<br>③ 계산하면 ' + cor + '이에요.<br>💡 어림해서 몫의 크기가 맞는지 확인해 보세요.');
+  return G.mk('math', '소수의 나눗셈', q, cor, [G.dec(ans, sa + 1), G.dec(ans * 10, sa), G.dec(ans + 1, sa), G.dec(ans, Math.max(0, sa - 1)) === cor ? G.dec(ans + 2, sa) : G.dec(ans, Math.max(0, sa - 1))], '① 나누는 수가 자연수가 되도록 두 수의 소수점을 똑같이 오른쪽으로 옮겨요.<br>② 옮긴 뒤 자연수처럼 나눠요. 몫의 소수점은 옮긴 나누어지는 수의 소수점 위치에 맞춰 찍어요.<br>③ 계산하면 ' + cor + '이에요.<br>💡 어림해서 몫의 크기가 맞는지 확인해 보세요.');
 };
 G.g6Prism = function () {
   var names = { 3: '삼각', 4: '사각', 5: '오각', 6: '육각', 7: '칠각', 8: '팔각' };

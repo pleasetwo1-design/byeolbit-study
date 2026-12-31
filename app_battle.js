@@ -23,8 +23,8 @@ A.startReview = function () {
 };
 A.makeQ = function () {
   var B = A.B, q, t = 0, key;
-  do { q = W.make(B.stage); key = q.q + (q.passage || ''); t++; } while (B.seen[key] && t < 40);
-  B.seen[key] = 1;
+  do { q = W.make(B.stage); key = q.q + (q.passage || ''); t++; } while ((B.seen[key] || G.sameRound(q, B.seen)) && t < 40);
+  B.seen[key] = 1; G.markRound(q, B.seen);
   return q;
 };
 A.nextQ = function () {

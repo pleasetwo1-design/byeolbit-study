@@ -11,7 +11,7 @@
     var list = W.stageList(w).filter(function (s) { return !s.boss && W.unlocked(s); });
     Object.keys(st).forEach(function (k) {
       var x = st[k], t = x.r + x.w; if (t < 3 || x.r / t >= 0.7) return;
-      var s = list.filter(function (y) { return y.name === x.topic; })[0];
+      var s = list.filter(function (y) { return y.name === x.topic || y.name.indexOf(x.topic + ':') === 0; })[0];
       if (s && (!weak || x.r / t < weak.rate)) weak = { s: s, rate: x.r / t };
     });
     return weak ? { s: weak.s, d: '자주 틀린 단원' } : { s: A.nextOf(w.id), d: '오늘의 단원' };

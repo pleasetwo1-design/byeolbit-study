@@ -111,15 +111,15 @@ A.world = function (id) {
     return '<button class="node ' + (i % 2 ? 'r' : 'l') + (un ? '' : ' locked') + (s.boss ? ' boss' : '') + '" data-act="stage:' + s.id + '">' +
       '<span class="nmon">' + Art.monsterOf(s, { shadow: !seen }) + (un ? '' : '<span class="padlock">🔒</span>') + '</span>' +
       '<span class="ntxt"><b>' + V.esc(s.name) + '</b>' +
-      (s.boss ? '<small>보스전 · ' + s.n + '문제</small>' : '<small>' + (seen ? V.esc(s.mon[0]) : '도전해 봐요') + '</small>') +
-      (un ? V.starsRow(stars) + A.lvLabel(s) : '<small>앞 스테이지를 먼저 깨요</small>') + '</span></button>';
+      (s.boss ? '<small>보스전 · ' + s.n + '문제</small>' : (un ? '<small>' + (seen ? V.esc(s.mon[0]) : '도전해 봐요') + '</small>' : '')) +
+      (un ? V.starsRow(stars) + A.lvLabel(s) : '<small>' + (s.boss ? '앞 단원을 모두 마치면 열려요' : '앞 단원을 마치면 열려요') + '</small>') + '</span></button>';
   }).join('');
   V.render(V.top('map', w.name) + '<div class="whead">' + Art.scene(w.id) + '<div class="wtitle"><b>' + w.name + '</b><small>' + w.sub + '</small></div></div><div class="path">' + nodes + '</div>');
 };
 
 A.stageIntro = function (id) {
   var s = W.find(id);
-  if (!W.unlocked(s)) { V.toast('앞 스테이지를 먼저 깨야 해요'); return; }
+  if (!W.unlocked(s)) { V.toast(s.boss ? '앞 단원을 모두 마치면 열려요' : '앞 단원을 마치면 열려요'); return; }
   var p = S.s.prog[id], best = p ? p.best + '/' + s.n : '아직 없어요';
   V.modal('<div class="intro-mon">' + Art.monsterOf(s, { shadow: false }) + '</div><h3>' + (s.boss ? '보스전! ' : '') + V.esc(s.name) + '</h3>' +
     '<div class="hint">' + (s.final ? '다섯 과목 문제가 두 개씩 나와요. ' : s.boss ? '이 월드의 모든 단원이 섞여 나와요. ' : '') + s.n + '문제 · 하트 ' + (s.boss ? 4 : 3) + '개 · 최고 기록 ' + best + '</div>' +

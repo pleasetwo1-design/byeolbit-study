@@ -45,8 +45,8 @@
       while (got < 2 && tries++ < 40) {
         var q; try { q = W.make(st); } catch (e) { continue; }
         if (!q || !q.choices) continue;
-        var key = q.q + (q.passage || ''); if (seen[key]) continue;
-        seen[key] = 1; q.fromStage = st.id; q.fromName = st.name; list.push(q); got++;
+        var key = q.q + (q.passage || ''); if (seen[key] || (tries < 30 && G.sameRound(q, seen))) continue;
+        seen[key] = 1; G.markRound(q, seen); q.fromStage = st.id; q.fromName = st.name; list.push(q); got++;
       }
     });
     if (list.length < 2) { V.toast('문제를 만들지 못했어요'); return; }

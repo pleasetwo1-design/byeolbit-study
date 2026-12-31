@@ -43,7 +43,7 @@ W.byGrade[5] = [
   {
     id: 'know', name: '탐험 우주', sub: '과학·사회 기지', hue: 25, skyA: '#e8793a', skyB: '#3a1a4f',
     stages: [
-      { id: 's1', name: '과학', mon: ['실험로봇', 'bug'], gen: function () { return G.knowQ('과학'); } },
+      { id: 's1', name: '과학: 우주·생물·물질', mon: ['실험로봇', 'bug'], gen: function () { return G.knowQ('과학'); } },
       { id: 's2', name: '사회와 역사', mon: ['역사도깨비', 'tall'], gen: function () { return G.knowQ('사회'); } }
     ],
     boss: { name: '우주 대마왕', kind: 'blob' }
@@ -80,7 +80,7 @@ W.knowFor = function (g, w) {
   ];
   if (w.id !== 'know') return null;
   return [
-    { id: 's1', name: g + '학년 과학', mon: ['실험로봇', 'bug'], gen: function () { return G.knowQ('과학', 'know' + g); } },
+    { id: 's1', name: g + '학년 과학: ' + (g === 4 ? '물질·지구·생물' : '지구·생물·전기'), mon: ['실험로봇', 'bug'], gen: function () { return G.knowQ('과학', 'know' + g); } },
     { id: 's2', name: g + '학년 사회', mon: ['지도도깨비', 'tall'], gen: function () { return G.knowQ('사회', 'know' + g); } }
   ];
 };

@@ -1,6 +1,7 @@
 /* 내 말로 설명하기: 틀린 문제의 정답 이유를 아이가 자기 말로 적어 봐요 (이 기기 안에만 저장, 서버로 올리지 않아요) */
 (function () {
-  function strip(h) { return String(h || '').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
+  /* 위아래 분수는 '3분의 1'로 풀어 써야 13처럼 붙지 않아요 */
+  function strip(h) { return String(h || '').replace(/(\d*)<span class="fr"><i>(\d+)<\/i><b>(\d+)<\/b><\/span>/g, function (m, w, n, d) { return (w ? w + '과 ' : '') + d + '분의 ' + n; }).replace(/<br\s*\/?>/g, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
   var cur = null;
 
   var or = A.result;
@@ -17,7 +18,8 @@
   A.acts.sayopen = function () {
     var q = S.s.wrong[0]; if (!q) return;
     cur = { q: strip(q.q).slice(0, 90), a: strip(q.choices[q.ans]).slice(0, 40), topic: q.topic || '' };
-    V.modal('<h3>내 말로 설명해 보기</h3><div style="text-align:left;font-size:15px;line-height:1.5;margin:6px 0"><b>문제</b> ' + V.esc(cur.q) + '<br><b>정답</b> ' + V.esc(cur.a) + '</div>' +
+    /* 화면에는 문제 화면과 같은 분수 모양으로(문제는 앱이 만든 글) */
+    V.modal('<h3>내 말로 설명해 보기</h3><div style="text-align:left;font-size:15px;line-height:1.5;margin:6px 0"><b>문제</b> ' + q.q + '<br><b>정답</b> ' + q.choices[q.ans] + '</div>' +
       '<div class="hint">왜 이 답이 맞을까? 내가 아는 대로 짧게 써 봐요. 키보드의 🎤로 말해도 돼요.</div>' +
       '<textarea id="saytx" maxlength="80" rows="3" style="width:100%;font-size:16px;padding:8px;border-radius:10px;border:2px solid #d8d2f2;margin:8px 0"></textarea>' +
       '<button class="btn" data-act="saysave">저장하기</button><div style="height:8px"></div><button class="btn alt" data-close="1">다음에 할래요</button>');

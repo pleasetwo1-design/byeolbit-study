@@ -1,6 +1,6 @@
 A.subName = function (k) { return { math: '수학', korean: '국어', english: '영어', know: '과학·사회', reading: '독해' }[k] || k; };
 /* 화면 흐름 2: 독서, 오답 복습, 보호자, 시작 */
-A.stripTags = function (h) { return String(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
+A.stripTags = function (h) { return String(h).replace(/(\d*)<span class="fr"><i>(\d+)<\/i><b>(\d+)<\/b><\/span>/g, function (m, w, n, d) { return (w ? w + '과 ' : '') + d + '분의 ' + n; }).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
 A.stopTimer = function () { if (A.timer && A.timer.iv) clearInterval(A.timer.iv); A.timer = null; };
 
 A.reading = function () {
