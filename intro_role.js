@@ -6,6 +6,19 @@
 
   /* 법무(12/23): 비밀번호를 정하기 전에는 처음 번호 1234로도 보호자 화면·연결·선물·학년 바꾸기가 열리지 않아야 해요 */
   var opin = V.pin;
+  /* 12/31 사장님: 쉬운 네 자리를 쓰되 아이가 찍어서 맞히지 못하게, 5번 틀리면 5분 멈춰요 */
+  var TRIES = 5, HOLD = 5 * 60000;
+  function locked() {
+    var left = (S.s.pinLock || 0) - Date.now();
+    if (left > HOLD) { S.s.pinLock = Date.now() + HOLD; S.save(); left = HOLD; } /* 폰 시계를 뒤로 돌린 경우 */
+    return left > 0 ? Math.ceil(left / 60000) : 0;
+  }
+  function count(ok) {
+    if (ok) { if (S.s.pinBad || S.s.pinLock) { delete S.s.pinBad; delete S.s.pinLock; S.save(); } return; }
+    S.s.pinBad = (S.s.pinBad || 0) + 1;
+    if (S.s.pinBad >= TRIES) { delete S.s.pinBad; S.s.pinLock = Date.now() + HOLD; setTimeout(function () { V.toast('5번 틀려서 5분 멈춰요'); }, 50); }
+    S.save();
+  }
   function setPin(done, forgot) {
     var m = V.modal('<h3>보호자 비밀번호 ' + (forgot ? '다시 ' : '') + '정하기</h3><p class="hint">' +
       (forgot ? '새로 정하면 이 폰에서 보던 부모 화면은 연결이 풀려요. 아이의 공부 기록은 그대로예요.' : '여기부터는 보호자님이 쓰는 설정이에요. 보호자님이 아이가 모르는 숫자 4자리로 정해 주세요.') + '</p>' +
@@ -20,7 +33,7 @@
       if (!m.querySelector('#npok').checked) { V.toast('보호자인지 확인해 주세요'); return; }
       /* 아이가 먼저 정해 둔 비밀번호를 다시 정할 때, 이 폰에 연결된 부모 화면 기록은 보이지 않게 해요 */
       if (forgot) { try { localStorage.removeItem('bb_parent_v1'); } catch (e) {} }
-      S.s.pin = a; S.s.setBy = 'parent'; S.save();
+      S.s.pin = a; S.s.setBy = 'parent'; delete S.s.pinBad; delete S.s.pinLock; S.save();
       if (m.parentNode) m.parentNode.removeChild(m);
       V.toast('보호자 비밀번호를 정했어요');
       if (forgot) A.home(); else done(a);
@@ -28,7 +41,9 @@
   }
   V.pin = function (title, done) {
     if (S.s.setBy === 'child') { setPin(done); return; }
-    opin.apply(this, arguments);
+    var wait = locked();
+    if (wait) { V.toast('여러 번 틀렸어요. ' + wait + '분 뒤에 다시 해 주세요'); return; }
+    opin.call(this, title, function (v) { count(v === S.s.pin); done(v); });
     var ms = document.querySelectorAll('.modal'), m = ms[ms.length - 1]; if (!m || !m.querySelector('.keys')) return;
     var f = document.createElement('button'); f.className = 'lnktxt'; f.type = 'button'; f.textContent = '비밀번호를 잊었어요';
     f.addEventListener('click', function (ev) { ev.stopPropagation(); m.remove(); setPin(done, true); });

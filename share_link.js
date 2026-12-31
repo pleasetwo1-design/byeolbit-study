@@ -26,15 +26,19 @@
       '<button class="btn" data-act="lnkinvite" data-close>연결 시작하기</button><div style="height:10px"></div><button class="btn ghost" data-close>다음에 할게요</button>' +
       '<button class="lnktxt" data-act="plcode" data-close>아이 폰에서 본 번호 넣기</button></div>');
   }
+  /* 12/31: 새 부모 폰을 연결할 때도 비밀번호를 물어요. 아이가 다른 폰을 부모 폰으로 연결해 비밀번호를 새로 정하지 못하게 */
   A.acts.lnkinvite = function () {
     if (A.parOnly && A.parOnly()) { V.toast('이 폰은 부모 폰이에요. 연결은 아이 폰에서 해 주세요'); return; }
+    V.pin('보호자 비밀번호', function (v) { if (v === S.s.pin) invite(); else V.toast('비밀번호가 달라요'); });
+  };
+  function invite() {
     var l = S.s.link; if (!l) l = { code: rand(12), seen: [] };
     A.parRpc('bb_invite', { p_code: l.code, p_ck: A.kidKey(l) }).then(function (r) {
-      if (r && r.err === 'denied' && S.s.link) { delete S.s.link; S.save(); A.acts.lnkinvite(); return; }
+      if (r && r.err === 'denied' && S.s.link) { delete S.s.link; S.save(); invite(); return; }
       if (!r || r.err) { V.toast(r && r.err === 'full' ? '부모님 폰은 4대까지 연결할 수 있어요' : '잠시 뒤에 다시 눌러 주세요'); return; }
       l.inv = r.t; S.s.link = l; S.save(); inviteBox(r);
     }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
-  };
+  }
   function copy(t) {
     function old() {
       var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
