@@ -87,6 +87,8 @@ h1, h2, h3, .btn, .big, .tag { font-family: var(--font); font-weight: 400; }
 .fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.1; font-size: .9em; }
 .fr i { font-style: normal; border-bottom: 2px solid currentColor; padding: 0 3px 1px; }
 .fr b { font-weight: 400; padding: 1px 3px 0; }
+/* 풀이 칸의 굵은 글씨 모양이 분수 아래 숫자에 번지지 않게 */
+span.fr b { display: block; font: inherit; margin: 0; }
 
 /* 결과, 상점 */
 .result { text-align: center; color: #fff; }

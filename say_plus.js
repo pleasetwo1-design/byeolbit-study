@@ -1,7 +1,7 @@
 /* 내 말로 설명하기: 틀린 문제의 정답 이유를 아이가 자기 말로 적어 봐요 (이 기기 안에만 저장, 서버로 올리지 않아요) */
 (function () {
   /* 위아래 분수는 '3분의 1'로 풀어 써야 13처럼 붙지 않아요 */
-  function strip(h) { return String(h || '').replace(/(\d*)<span class="fr"><i>(\d+)<\/i><b>(\d+)<\/b><\/span>/g, function (m, w, n, d) { return (w ? w + '과 ' : '') + d + '분의 ' + n; }).replace(/<br\s*\/?>/g, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
+  function strip(h) { return String(h || '').replace(/(\d*)<span class="fr"><i>(\d+)<\/i><b>(\d+)<\/b><\/span>/g, function (m, w, n, d) { return (w ? w + '과 ' : '') + d + '분의 ' + n; }).replace(/<u>\(?(&nbsp;|\s)*\)?<\/u>/g, '(\u00a0\u00a0)').replace(/&nbsp;/g, ' ').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
   var cur = null;
 
   var or = A.result;

@@ -37,10 +37,10 @@ A.monHTML = function (mood) {
   var st = A.B.stage;
   return st.id === 'review' ? Art.monster('review', 'blob', 280, { mood: mood }) : Art.monsterOf(st, { mood: mood });
 };
-/* 위쪽 코인에 이번 판에서 번 것까지 바로 보여 줘요(끝까지 하면 저장) */
+/* 맞힌 코인은 바로 저장해서 중간에 나가도 줄지 않아요. 별·첫 클리어 같은 상은 마쳤을 때 */
 A.coinChip = function () {
   var el = document.querySelector('#app .top .chip.gold');
-  if (el) el.textContent = '🪙 ' + (S.s.coins + (A.B ? A.B.coins : 0));
+  if (el) el.textContent = '🪙 ' + S.s.coins;
 };
 A.question = function () {
   var B = A.B, q = B.q, st = B.stage, h = '';
@@ -76,7 +76,7 @@ A.pick = function (i) {
     if (B.combo > B.maxCombo) B.maxCombo = B.combo;
     if (B.combo > S.s.totals.bestCombo) S.s.totals.bestCombo = B.combo;
     var c = 3 + (B.combo >= 3 ? 2 : 0);
-    B.coins += c; B.xp += 10; A.coinChip();
+    B.coins += c; S.addCoins(c); B.xp += 10; A.coinChip();
     V.beep('hit'); setTimeout(function () { V.beep('ok'); }, 120);
     V.float(document.querySelectorAll('.choice')[+i], '+' + c + ' 🪙', 'good');
     if (mon) {
@@ -133,7 +133,7 @@ A.result = function () {
       coins += res.gained * 5; if (res.gained) parts.push(['새 별', res.gained * 5]);
     }
   } else if (B.freed) { coins += B.freed * 5; parts.push(['복습 졸업', B.freed * 5]); }
-  S.addCoins(coins); S.addXp(xp);
+  S.addCoins(coins - B.coins); S.addXp(xp); /* 문제 코인은 맞힐 때 이미 더했어요 */
   S.touch();
   var titles = R.check(), extra = '';
   if (S.allDone() && !S.s.day.bonus) { S.s.day.bonus = true; S.addCoins(50); parts.push(['미션', 50]); extra = '<span class="reward">🎉 미션 완료!</span>'; }

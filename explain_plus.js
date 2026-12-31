@@ -11,7 +11,7 @@
     var o = mk.apply(G, arguments), base = o.exp, c = o.choices[o.ans], wl = wrongs(o);
     if (subject === 'math') return o;
     if (topic === '맞춤법') {
-      o.exp = '① 헷갈리는 말: “' + wl.join('”, “') + '” ✗ → “' + c + '” ✔<br>② 이유: ' + base + '<br>③ 확인 방법: 고른 말을 문장에 넣어 소리 내어 읽고, 비슷한 말로 바꿔 써도 말이 되는지 살펴봐요.';
+      o.exp = '① 헷갈리는 말: “' + wl.join('”, “') + '” ✗ → “' + c + '” ✔<br>② 이유: ' + base + (c === '웬' || c === '왠지' ? '<br>③ 확인 방법: ‘어떤’으로 바꿔 말이 되면 ‘웬’, ‘왜 그런지’라는 뜻이면 ‘왠지’예요.' : '');
     } else if (topic === '속담') {
       o.exp = '① 정답 풀이<br>' + base + '<br>② 헷갈린 보기<br>' + lines(o) + '<br>💡 속담은 겉으로 나온 말이 아니라 담긴 교훈으로 뜻을 기억해요.';
     } else if (topic === '사자성어') {

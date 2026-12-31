@@ -8,7 +8,8 @@
   function focus() { var d = S.s.diag; return d && Array.isArray(d.focus) ? d.focus : []; }
   function inFocus(id) { return focus().filter(function (f) { return f && f.g === W.grade && f.id === id; }); }
   var ounl = W.unlocked;
-  W.unlocked = function (stage) { return ounl.apply(this, arguments) || W.stars(stage.id) > 0 || inFocus(stage.id).length > 0; };
+  W.unlocked = function (stage) { return ounl.apply(this, arguments) || W.stars(stage.id) > 0 || inFocus(stage.id).length > 0 || isGood(stage.id); };
+  function isGood(id) { var d = S.s.diag; return !!d && Array.isArray(d.good) && d.good.some(function (f) { return f && f.g === W.grade && f.id === id; }); }
   A.focusNext = function () {
     var l = focus(), i, st;
     for (i = 0; i < l.length; i++) if (l[i] && l[i].g === W.grade && !l[i].done && (st = W.find(l[i].id))) return st;
@@ -96,6 +97,9 @@
     /* 같은 과목을 다시 진단하면 그 과목의 목록을 새 결과로 바꿔요. 많이 틀린 단원부터 */
     c.focus = focus().filter(function (f) { return !(f.g === W.grade && f.w === D.world.id); }).concat(
       order.filter(function (u) { return u.ok < u.n; }).sort(function (a, b) { return a.ok - b.ok; }).map(function (u) { return { g: W.grade, w: D.world.id, id: u.id, done: false }; }));
+    /* '잘해요'가 나온 단원은 잠겨 있어도 열어요 */
+    c.good = (c.good || []).filter(function (f) { return !(f.g === W.grade && f.w === D.world.id); }).concat(
+      order.filter(function (u) { return u.ok === u.n; }).map(function (u) { return { g: W.grade, w: D.world.id, id: u.id }; }));
     if (A.focusToday) A.focusToday();
     S.addCoins(ok); S.addXp(ok * 3);
     try { S.logEvent('진단평가 ' + (SUBS[D.world.id] || '') + ' ' + ok + '/' + D.list.length); } catch (e) {}
@@ -111,7 +115,9 @@
       return '<div class="li">' + lv[0] + ' ' + V.esc(u.name) + ' <span class="hint">' + u.ok + '/' + u.n + ' · ' + lv[1] + '</span>' +
         (u.ok < u.n ? '<br><button class="btn mint" style="margin-top:6px;padding:10px 12px;min-height:38px;font-size:15px" data-act="stage:' + u.id + '">이 단원 연습하기</button>' : '') + '</div>';
     }).join('');
-    var msg = R2.weak.length ? '살펴볼 단원 ' + R2.weak.length + '개를 찾았어요. 오늘의 미션에도 나와요.' : '모든 단원을 잘해요!' + (window.APP_CFG && APP_CFG.contest ? ' 경시대회에 도전해 봐도 좋아요.' : ' 다음 단원에도 도전해 봐요.');
+    var c = A.course && A.course(), dy = c && c.steps.filter(function (s) { return s.id === 'dy'; })[0];
+    var inToday = !!dy && !c.paid && !c.done.dy && R2.order.some(function (u) { return u.ok < u.n && u.id === dy.sid; });
+    var msg = R2.weak.length ? '살펴볼 단원 ' + R2.weak.length + '개를 찾았어요. ' + (inToday ? '오늘의 미션에도 나와요.' : '아래에서 바로 연습할 수 있어요. 오늘의 미션에는 한 번에 한 단원씩 나와요.') : '모든 단원을 잘해요!' + (window.APP_CFG && APP_CFG.contest ? ' 경시대회에 도전해 봐도 좋아요.' : ' 다음 단원에도 도전해 봐요.');
     V.render(
       V.top('home', '진단 결과') +
       '<div class="card"><h3>' + (SUBS[D.world.id] || D.world.name) + ' 진단 결과: ' + R2.ok + ' / ' + R2.n + '</h3><div class="hint">' + msg + '</div><div style="margin-top:8px"><span class="reward">🪙 +' + R2.coins + '</span></div></div>' +

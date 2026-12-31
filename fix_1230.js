@@ -19,7 +19,7 @@
 
   var or = A.result;
   A.result = function () {
-    var before = S.s.coins; A.attNow = 0; A.parts = [];
+    var before = S.s.coins - (A.B ? A.B.coins : 0); A.attNow = 0; A.parts = [];
     or.apply(this, arguments);
     var total = S.s.coins - before, el = document.getElementById('gain'), why = document.getElementById('gainwhy');
     if (!el || !why) return;

@@ -1,6 +1,6 @@
 A.subName = function (k) { return { math: '수학', korean: '국어', english: '영어', know: '과학·사회', reading: '독해' }[k] || k; };
 /* 화면 흐름 2: 독서, 오답 복습, 보호자, 시작 */
-A.stripTags = function (h) { return String(h).replace(/(\d*)<span class="fr"><i>(\d+)<\/i><b>(\d+)<\/b><\/span>/g, function (m, w, n, d) { return (w ? w + '과 ' : '') + d + '분의 ' + n; }).replace(/<\/?b>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
+A.stripTags = function (h) { return String(h).replace(/(\d*)<span class="fr"><i>(\d+)<\/i><b>(\d+)<\/b><\/span>/g, function (m, w, n, d) { return (w ? w + '과 ' : '') + d + '분의 ' + n; }).replace(/<u>\(?(&nbsp;|\s)*\)?<\/u>/g, '(\u00a0\u00a0)').replace(/&nbsp;/g, ' ').replace(/<\/?b>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
 A.stopTimer = function () { if (A.timer && A.timer.iv) clearInterval(A.timer.iv); A.timer = null; };
 
 A.reading = function () {
@@ -83,15 +83,15 @@ A.tdone = function () {
 
 /* ---------- 오답 복습 ---------- */
 A.wrong = function () {
-  var w = S.s.wrong;
+  var w = S.s.wrong, due = S.dueWrong().length, now = Math.min(5, due || w.length);
   var list = w.slice(0, 8).map(function (q) {
     var t = A.stripTags(q.q); if (t.length > 40) t = t.slice(0, 40) + '…';
     return '<div class="li">' + V.esc(t) + '<div class="meta">' + A.subName(q.subject) + ' · ' + q.topic + '</div></div>';
   }).join('') || '<div class="hint">틀린 문제가 없어요. 멋져요!</div>';
   V.render(
     V.top('home', '오답 복습') +
-    '<div class="card"><h3>틀린 문제 ' + w.length + '개</h3><div class="hint">다시 맞히면 목록에서 사라져요.</div><div style="height:10px"></div>' +
-    '<button class="btn" data-act="review"' + (w.length ? '' : ' disabled') + '>복습 시작 (최대 5문제)</button></div>' +
+    '<div class="card"><h3>틀린 문제 ' + w.length + '개' + (w.length ? ' · 지금 풀 문제 ' + now + '개' : '') + '</h3><div class="hint">세 번 맞히면 목록에서 사라져요. 맞힌 문제는 며칠 뒤에 다시 나와요.</div><div style="height:10px"></div>' +
+    '<button class="btn" data-act="review"' + (w.length ? '' : ' disabled') + '>복습 시작' + (w.length ? ' (' + now + '문제)' : '') + '</button></div>' +
     '<div class="card list"><h3>목록</h3>' + list + '</div>'
   );
 };
