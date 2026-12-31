@@ -50,7 +50,8 @@
         weak: w.weak.map(function (t) { return { t: t.t, rate: Math.round(t.rate * 100) }; })
       },
       lastWeek: last ? { r: last.r, w: last.w } : null,
-      req: A.reqData && s.link && s.link.cons ? A.reqData() : null
+      req: A.reqData && s.link && s.link.cons ? A.reqData() : null,
+      pk: (s.link && s.link.pub) || null /* 부모 폰이 새 비밀번호를 암호로 바꿀 때 쓰는 아이 폰의 공개 열쇠 */
     };
   }
   A.linkSync = function (force) {

@@ -390,3 +390,14 @@ details.info summary::-webkit-details-marker { display: none; }
 .fb b.hit { display: inline; font-size: inherit; margin: 0; color: #d6336c; }
 /* 12/30 도감 카드는 눌러서 들어가요 */
 button.growc { display: block; width: 100%; border: 0; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+/* 설정 비밀번호 창(12/31 '나' 안) */
+.lockc { position: relative; text-align: center; }
+.lockc h3 { padding: 0 34px; word-break: keep-all; }
+.lockq { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #efeaff; color: var(--ink); font-size: 18px; cursor: pointer; }
+.lockc .lockinfo { text-align: left; margin: 0 0 12px; }
+.lockrow { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.lockrow .btn { flex: 1; min-width: 0; padding-left: 8px; padding-right: 8px; }
+.lockc .btn:disabled { opacity: .45; }
+.lockc .ckl { justify-content: center; align-items: center; margin: 12px 0 0; min-height: 40px; }
+.locksub { margin: 0 0 10px; word-break: keep-all; }
+.locktime { font-family: var(--font); font-size: 34px; letter-spacing: 3px; background: #efeaff; border-radius: 14px; padding: 10px; }

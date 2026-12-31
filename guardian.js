@@ -325,6 +325,8 @@
   };
   function apply(c) {
     var s = S.s;
+    /* 부모 폰이 새로 정한 설정 비밀번호(pin_send.js). 옛 화면은 'news'로 보고 그냥 넘겨요 */
+    if (c.pin) { if (A.pinCmd) A.pinCmd(c.pin); return; }
     if (c.t === 'gift') {
       ensureIds();
       var g = (s.gifts || []).filter(function (x) { return x.id === c.id; })[0]; if (!g || g.done) return;
@@ -436,7 +438,7 @@
     var cur = +q.grade, waitG = (r.cmds || []).filter(function (x) { return x.c && x.c.t === 'grade'; }).pop();
     var btns = grades().map(function (g) { return '<button class="btn ' + (g === cur ? '' : 'ghost') + '" data-act="plc:grade:' + g + '">' + g + '학년</button>'; }).join('');
     return '<div class="card"><h3>⚙️ 학년</h3><div class="hint">지금 ' + (cur || '?') + '학년 공부 중</div><div class="grid2" style="margin-top:8px">' + btns + '</div>' + (waitG ? '<div class="meta">' + esc(waitG.c.g) + '학년으로 바꾸기를 보냈어요 · 아이가 앱을 열면 반영돼요</div>' : '') +
-      '<div class="hint" style="margin-top:10px">별명·보호자 비밀번호·효과음은 아이 폰에서 바꿔요.</div></div>';
+      '<div class="hint" style="margin-top:10px">별명·효과음은 아이 폰에서 바꿔요.</div></div>';
   }
   function newsCard(r, q) {
     var W6 = A.W6 || [];
@@ -452,7 +454,7 @@
   }
   function consentCard() {
     return '<div class="card"><h3>📝 보호자 동의</h3><div class="hint" style="line-height:1.6">부모 폰에서 선물·학년·신문 도장을 처리하려면 아래 정보가 서버(Supabase, 서울)에 저장돼요. 목적은 보호자 확인뿐이에요.</div>' +
-      '<div class="li">① 확인을 기다리는 선물 신청(선물 이름, 코인, 아이가 직접 적은 요청 글)</div><div class="li">② 확인을 기다리는 신문 요약 글(육하원칙 칸의 글, 사진은 보내지 않아요)</div><div class="li">③ 부모 폰에서 보낸 처리 내용(들어주기·거절, 학년, 도장과 칭찬 한마디, 이번 주 약속, 선물 코인과 한마디)</div>' +
+      '<div class="li">① 확인을 기다리는 선물 신청(선물 이름, 코인, 아이가 직접 적은 요청 글)</div><div class="li">② 확인을 기다리는 신문 요약 글(육하원칙 칸의 글, 사진은 보내지 않아요)</div><div class="li">③ 부모 폰에서 보낸 처리 내용(들어주기·거절, 학년, 도장과 칭찬 한마디, 이번 주 약속, 선물 코인과 한마디, 암호로 바꾼 아이 폰 새 비밀번호)</div>' +
       '<div class="hint" style="line-height:1.6;margin:8px 0">처리하면 바로 지워지고, 처리하지 않은 것은 30일 뒤 자동으로 지워져요. 이 폰에서 연결을 해제하면 바로 지워져요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>' +
       '<button class="btn mint" data-act="plconsent">동의하고 쓰기</button></div>';
   }
@@ -461,6 +463,7 @@
     var par = getPar(); if (!par) return;
     rpc('bb_consent', { p_code: par.code, p_pkey: par.key }).then(function (r) {
       if (r && r.err) { V.toast('잠시 뒤에 다시 해 주세요'); return; }
+      try { localStorage.setItem('bb_pinok', par.code); } catch (e) {} /* 새 동의 글에 비밀번호 보내기가 들어 있어요 */
       V.toast('동의했어요. 아이가 앱을 한 번 열면 목록이 보여요'); A.plView();
     }, function () { V.toast('인터넷 연결을 확인해 주세요'); });
   };
