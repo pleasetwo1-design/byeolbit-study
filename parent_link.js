@@ -244,9 +244,19 @@
     shell(h); waitH = h;
     var i = document.getElementById('plgm'); if (i) i.value = m;
   }
+  /* 아이 폰이 올린 숫자 칸은 숫자로만 읽어요. 글자가 섞여 오면 부모 화면에서 실행될 수 있어요(1/1 보안 점검) */
+  function nums(o, keys) { if (o) keys.forEach(function (k) { if (k in o) o[k] = +o[k] || 0; }); return o; }
+  function clean(sm) {
+    if (!sm) return sm;
+    nums(sm, ['streak', 'level', 'grade']); sm.tot = nums(sm.tot || { r: 0, w: 0 }, ['r', 'w']);
+    nums(sm.week, ['n', 'rate']); nums(sm.lastWeek, ['r', 'w']);
+    [sm.subs, sm.week && sm.week.subs].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { nums(m[k], ['r', 'w']); }); });
+    (Array.isArray(sm.weak) ? sm.weak : (sm.weak = [])).forEach(function (t) { nums(t, ['r', 'w']); });
+    return sm;
+  }
   function render(r) {
     A._plR = r;
-    var sm = r.sum && r.sum.v, wCause = A.wkCause || {};
+    var sm = clean(r.sum && r.sum.v), wCause = A.wkCause || {};
     /* 방금 연결했을 때: 아이 폰이 기록을 보내면 바로 보이게 잠시 살펴봐요 */
     if (!sm) { drawWait(r); clearTimeout(waitT); if (++waits < 60) waitT = setTimeout(again, 5000); return; }
     waits = 0;
