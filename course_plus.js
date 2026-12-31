@@ -44,7 +44,7 @@
     if (!c || c.paid || c.done.dy) return;
     old = c.steps.filter(function (s) { return s.id === 'dy'; })[0];
     /* 다시 진단해 살펴볼 단원이 없어지면 예전 단원(다시 잠길 수 있음)을 남기지 않고 오늘의 단원을 새로 골라요 */
-    if (!A.focusNext() && !(old && (old.d === '살펴볼 단원' || !W.unlocked(W.find(old.sid))))) return;
+    if (!A.focusNext() && !(old && (old.d === '살펴볼 단원' || !(W.find(old.sid) && W.unlocked(W.find(old.sid)))))) return;
     y = dayStage(); if (!y.s) return;
     c.steps = c.steps.filter(function (s) { return s.id !== 'dy'; }).concat({ id: 'dy', t: y.s.name, d: y.d, sid: y.s.id, sub: y.s.world });
   };
