@@ -106,7 +106,7 @@
       if (val.length < 8) return;
       var ok = val === S.s.rc; count(ok);
       if (!ok) { val = ''; draw(); V.toast('번호가 달라요'); return; }
-      close(m); delete S.s.rc; setPin(function () { A.home(); });
+      close(m); setPin(function () { A.home(); });
     }
     m.addEventListener('click', function (ev) { var b = ev.target.closest('[data-k]'); if (b) press(b.getAttribute('data-k')); });
     document.addEventListener('keydown', function kd(ev) {
@@ -125,7 +125,7 @@
     function fresh() {
       try { localStorage.removeItem(S.KEY + '.broken'); } catch (e) {}
       A._pcode = null; A.B = null; S.noSave = false; S.markWipe();
-      S.s = S.fresh(); S.s.setBy = 'child'; S.rollDay(); S.save(); close(m); V.toast('모두 지웠어요'); A.home();
+      S.s = S.fresh(); S.s.setBy = 'child'; S.rollDay(); S.save(); close(m); V.toast('모두 지웠어요'); A.intro(); /* 학년·별명부터 다시 */
     }
     m.addEventListener('click', function (ev) {
       var k = ev.target.getAttribute && ev.target.getAttribute('data-k'); if (!k || busy) return;
